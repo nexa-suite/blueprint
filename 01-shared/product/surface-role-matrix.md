@@ -11,6 +11,10 @@ last-reviewed: 2026-09-18
 Surfaces project the shared actor catalog. A surface never creates a Bounded
 Context or becomes authoritative over business state.
 
+This matrix records the baseline at its review date. For the December 2026
+direction and implementation inventory, see [Operación por tenant](operacion-por-tenant.md)
+and the [Web and Mobile inventory](../../04-delivery/as-is/inventario-web-mobile.md).
+
 | Surface | Primary actors | Authorized work projection | Authority boundary | Current status |
 |---|---|---|---|---|
 | Website | Public Interested Company / Prospect; Nexa Commercial & Onboarding Staff | Acquisition, contact and onboarding initiation | No Tenant operational state; no workforce or Buyer data | IMPLEMENTED, Website v1.1.0 |

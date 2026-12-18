@@ -43,7 +43,8 @@ kept with the Blueprint cut; the Structurizr DSL remains the semantic source and
 Regenerate after a deliberate DSL change with the pinned Structurizr image.
 First use `merge` to generate both workspace JSON mirrors from DSL while
 preserving existing layout where available. Then export and render PlantUML
-with PlantUML `1.2026.6` (the renderer used by this cut), copying only the
+with PlantUML `1.2026.6` and Graphviz (version `2.43.0` for the refreshed
+views), copying only the
 non-`-key` views into this directory:
 
 ```sh
@@ -65,8 +66,8 @@ docker run --rm \
   -format plantuml \
   -output /out
 
-plantuml -tsvg "$OUTPUT_DIR"/structurizr-Nexa-*.puml
-plantuml -tpng "$OUTPUT_DIR"/structurizr-Nexa-*.puml
+PLANTUML_LIMIT_SIZE=8192 plantuml -failfast2 -tsvg "$OUTPUT_DIR"/structurizr-Nexa-*.puml
+PLANTUML_LIMIT_SIZE=8192 plantuml -failfast2 -tpng "$OUTPUT_DIR"/structurizr-Nexa-*.puml
 ```
 
 Keep filenames aligned with the Structurizr view keys. Legend/key exports are

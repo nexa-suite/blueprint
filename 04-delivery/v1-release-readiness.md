@@ -1,0 +1,54 @@
+---
+status: reference
+maturity: BASELINED
+scope: v1
+owner: architecture
+last-reviewed: 2026-12-17
+---
+
+# Preparación de la entrega 1.0.0
+
+El alcance funcional y la propiedad de los datos se rigen por las [decisiones vigentes](../01-shared/product/current-decisions.md). Este corte registra evidencia local de la candidata `1.0.0-rc.1` y las condiciones de salida de la suite. La [aceptación del producto](product-acceptance-gate.md) y la [salida a producción](production-gate/production-gate.md) conservan sus autoridades y criterios.
+
+## Estado de la candidata
+
+| Área | Evidencia disponible | Cierre para 1.0.0 |
+| --- | --- | --- |
+| Identidad de la entrega | El verificador de versiones confirmó `1.0.0-rc.1` en API, especificación OpenAPI, despliegue, web y clientes Flutter. API, Web Clients y Mobile Clients publicaron la candidata en `main` de GitHub. Mobile contiene exclusivamente las dos aplicaciones Flutter. Design Lab conserva cambios de trabajo pendientes. | Consolidar un conjunto de referencias revisadas para cada repositorio, repetir la CI y registrar la matriz de compatibilidad. Aplicar la [política de publicación](../01-shared/engineering/governance/publication-policy.md). |
+| DDD | Las 19 pruebas de constitución de arquitectura de la API y la prueba de clasificación RLS pasaron localmente. Las reglas cubren los límites que expresan las pruebas. | Revisar dependencias entre contextos, propietarios de escritura y límites transaccionales de los recorridos de aceptación sobre las referencias candidatas. |
+| Esquema y 4FN | Los linajes disponibles llegan a V204 en la base central y V57 en la comercial. V204 normaliza las asignaciones de roles y conserva el alcance, la unicidad de Company Owner y los permisos efectivos comprobados en dos tenants de prueba. El manifiesto del aprovisionador exige V52 para devoluciones y V53 para fotos de producto. Ambos cambios preservaron datos históricos y denegaron accesos fuera del alcance en bases desechables. V54 separa stock y claves de lote, deriva el alcance de la zona y conserva las cantidades. V55 deriva el alcance de la evidencia desde el intento y conserva tokens, recibos y POD de las bases desechables. V56 deriva el alcance de precios y promociones desde su raíz; V57 deriva el Tenant de documentos desde el Workspace y conserva las referencias privadas dentro de su alcance. Pasaron los controles del manifiesto, el ensayo histórico V33–V57 inicial y 108 pruebas de catálogo, documentos, ventas, arquitectura y aislamiento. La comprobación histórica ampliada V55–V57 preservó precios, documentos, solicitudes y metadatos de almacenamiento; rechazó vínculos cruzados y superó seis pruebas finales de migración y propiedad SQL. La auditoría ejecutó el DDL TARGET de 97 tablas y revisó el catálogo de PostgreSQL de las tres bases de la fixture. Confirmó dependencias de alcance fuera de 4FN estricta. | Resolver los hallazgos de la [auditoría de normalización](../01-shared/data/v1-normalization-audit.md), comprobar escrituras y denegaciones equivalentes y ensayar migración y reversión sobre copias desechables. |
+| Clientes conectados | La evidencia local anterior cubre acceso en Platform y Portal, catálogo en Portal y solicitud de compra en Buyer Flutter sobre una fixture aislada. Operations pasó en Android autenticación, restauración segura, permisos por rol, aislamiento entre dos tenants y el inicio de ruta de una entrega asignada. La prueba separada de adaptadores también verificó almacenamiento seguro, consulta de permiso de ubicación y decodificación de un QR sintético en Android. Platform, Portal y Console compilaron en la candidata. El análisis Flutter de ambas aplicaciones pasó; Buyer superó 255 pruebas con siete omitidas y Operations 276 pruebas con dos omitidas en la repetición local de este corte. Design Lab pasó la validación de tokens y arquitectura y compiló Web y Landing. | Repetir los recorridos y fallos de [aceptación del sistema](system-acceptance/v1-system-acceptance-plan.md) sobre las referencias de publicación. |
+| iOS Simulator | Buyer y Operations compilaron con Xcode 27.3 y pasaron sus pruebas en iOS 27.3. Buyer comprobó selección de alcance y recuperación de borrador con HTTP simulado. Operations verificó aislamiento del caché seguro y consulta de permisos de ubicación. El lector QR desde archivo requiere un iPhone físico para su validación en iOS. | Ejecutar los recorridos conectados y las pruebas de capacidades nativas en iPhone físico con la evidencia del [perfil móvil](../01-shared/engineering/quality/mobile-definition-of-done.md). Validar firma y distribución. |
+| Aislamiento y recuperación | Pasaron 19 pruebas de aislamiento RLS con PostgreSQL y una de rollback de resolución de entrega y outbox. Una fixture local anterior verificó escrituras en bases comerciales distintas. El tenant restaurado conserva un historial V44–V47 divergente. En el tenant mock persistente quedó pendiente el ancla del Workspace. | Verificar aprovisionamiento completo con una fixture versionada, separación entre dos tenants, recuperación fuera del entorno activo y el flujo de arranque de un compañero desde un checkout limpio. |
+
+Antes de etiquetar, conservar un registro del entorno, componentes, versiones, comandos, resultados y omisiones de cada ejecución. Para incorporar colaboradores se puede preparar una rama de trabajo de la candidata con el material revisado para publicación. La estabilidad de la suite requiere evidencia sobre el conjunto exacto de referencias que se publicará.
+
+## Revisión de cuarta forma normal
+
+Revisar por relación y propietario. Registrar las claves candidatas, dependencias funcionales y multivaluadas permitidas por el negocio, y la evidencia en el DDL y en los comandos que escriben la relación. Una dependencia multivaluada no trivial exige que su determinante sea superclave para que la relación cumpla 4FN. Identificar quién puede cambiar cada conjunto de valores y comprobar si cambia con independencia de los demás. Los datos de ejemplo por sí solos no establecen una dependencia. Los snapshots inmutables, las proyecciones y las columnas utilizadas por RLS requieren una justificación explícita y su propio control de integridad.
+
+| Relación revisada | Dependencia y decisión pendiente |
+| --- | --- |
+| BC-01, TARGET `membership_role` | El modelo declara claves `assignment_id` y `(membership_id, role_id)`. La membresía determina `workspace_id`. El alcance explícito permite verificar por claves foráneas compuestas que la membresía y el rol pertenecen al mismo Workspace. Evaluar una representación normalizada y una forma equivalente de imponer esa restricción antes de cambiar el modelo. |
+| BC-01, AS-IS `tenant_management.membership_role_definition` | V36 declara la clave `(membership_id, role_id)` y FKs que enlazan membresía, Workspace y Tenant. `membership_id` determina `workspace_id` y, por esa relación, `tenant_id`. Esto impide certificar la tabla física en 4FN estricta. La revisión debe preservar la verificación del alcance, las decisiones de acceso y las consultas RLS. |
+| BC-01, TARGET roles y capacidades | `membership_role`, `role_capability` y `membership_capability_override` conservan asociaciones separadas. El catálogo de permisos del rol y las excepciones de una membresía tienen ciclos independientes. Conservar esa separación y comprobar que ningún escritor materialice el producto cartesiano de esas asociaciones como fuente de autoridad. |
+
+El inventario de relaciones y los SQL por contexto siguen en el [modelo relacional canónico](../01-shared/data/master-data-model.md). La [auditoría V1](../01-shared/data/v1-normalization-audit.md) inventaría las claves de las 97 tablas, los hallazgos demostrables y las comprobaciones de remediación. Para cada descomposición propuesta, probar unión sin pérdida, preservación de restricciones o mecanismo explícito equivalente, paridad de escrituras y lecturas, y aislamiento con solicitudes de alcance incorrecto. Introducir los cambios físicos mediante migraciones aditivas después de esos controles.
+
+## Preparación para extraer servicios
+
+La topología de V1 utiliza un monolito modular con [once contextos delimitados](../01-shared/domain/bounded-contexts/README.md), PostgreSQL central para identidad y gobierno y una base comercial por Tenant. El paso previo a una extracción es identificar las escrituras autoritativas, aislar los adaptadores y hacer visibles las dependencias a través de contratos de aplicación y eventos publicados.
+
+| Frontera | Criterio antes de considerar una extracción |
+| --- | --- |
+| BC-04 Ventas, BC-05 Inventario y BC-07 Crédito | Mantener juntas las operaciones que requieren confirmar pedido, proteger inventario y reservar crédito de forma atómica. Cualquier separación exige un diseño aceptado que preserve esos invariantes bajo concurrencia, mensajes duplicados y fallos parciales. Consultar la [matriz transaccional](../01-shared/data/transaction-concurrency-matrix.md). |
+| BC-10 Notificaciones o las proyecciones de BC-11 Trazabilidad | Evaluar primero un consumidor posterior al commit cuando exista una necesidad medible de despliegue, escalado o aislamiento de fallos. Verificar contrato de evento, persistencia de outbox, idempotencia, reordenamiento, reintentos, replay y aislamiento por Tenant. La autoridad permanece en el contexto que origina el hecho. |
+| Composición local y datos | Antes de separar un proceso, verificar propiedad de escritura, compatibilidad de contratos, latencia y operación ante caídas, migración reversible, telemetría y recuperación. Registrar el candidato y su evidencia para decisión del propietario según la [constitución de arquitectura](../01-shared/architecture/architecture-constitution.md). |
+
+La extracción de un servicio queda como decisión posterior con evidencia del problema operativo, del beneficio esperado y de las garantías que exige ese contexto.
+
+## Revisión local de material para GitHub
+
+La vista previa de Git completó la enumeración de archivos en los cinco repositorios. La revisión local de nombres, tamaños y patrones de credenciales no encontró rutas privadas, archivos de más de 50 MiB ni coincidencias con los formatos de claves revisados. La revisión de contenido, historial y licencias sigue sujeta a la [política de publicación](../01-shared/engineering/governance/publication-policy.md). El checkout local de Blueprint contiene un `AGENTS.md` ya rastreado, sin cambios en esta revisión. Su inclusión en una publicación requiere autorización del propietario según esa política.
+
+Las verificaciones de GitHub deben correr sobre las referencias que se decida publicar, con los controles de CI de cada repositorio. Buyer y Operations ya incluyen una ejecución de integración con un iPhone Simulator temporal en sus trabajos de iOS. Ambas pruebas de simulador pasaron localmente. La CI de GitHub queda pendiente sobre las referencias de publicación.

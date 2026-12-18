@@ -4,7 +4,7 @@ publicWebsite = container "Nexa Website" "Public product discovery, Contact/Requ
         tags "AS-IS / TARGET"
     }
 }
-applicationApi = container "Nexa API" "Authoritative application and domain behavior, tenant enforcement, workflows, integrations and persistence orchestration" "Java 25 / Spring Boot 4.1 / Spring Modulith" {
+applicationApi = container "Nexa API" "Shared API and modular monolith for all Tenants. Owns business decisions, Tenant/Workspace authorization, workflows and trusted resource routing." "Java 25 / Spring Boot 4.1 / Spring Modulith" {
     apiPresentation = component "API Presentation" "REST controllers, webhook endpoints and Problem Details translation" "Spring MVC / REST"
     apiApplication = component "Application Use Cases" "Commands, queries, transactions and ports coordinating business workflows" "Java application layer"
     apiDomain = component "Domain Policies / Invariants" "Framework-free domain models, policies, state transitions and invariant decisions" "Java domain layer"
@@ -35,21 +35,29 @@ buyerPortal = container "Nexa Buyer Portal" "Authenticated B2B Buyer experience 
     portalApiClients = component "Portal API Clients" "Typed Buyer projections, concurrency headers, idempotency and Problem Details mapping" "HttpClient / OpenAPI-aligned DTOs"
     portalSharedExperience = component "Shared Experience" "Loading, empty, error, forbidden, stale, conflict, i18n and accessibility primitives" "Angular Material"
 }
-postgresqlDatabase = container "PostgreSQL" "Authoritative relational persistence for current Nexa transactional and configuration data" "PostgreSQL"
-objectStorage = container "Object Storage" "Tenant-owned documents, media and evidence through an S3-compatible boundary" "S3-compatible Object Storage"
-
-operationsMobile = container "Nexa Operations Mobile" "TARGET V1 / OWNER-ACCEPTED surface for Warehouse, Dispatch and Driver work. Partial unmerged Android/Kotlin/Compose work remains AS-IS evidence; the canonical construction technology is accepted, while implementation and Product acceptance remain separate gates." "Android / Kotlin / Jetpack Compose" {
-    tags "TARGET V1,OWNER-ACCEPTED"
-    operationsPresentation = component "Operations Presentation" "Compose UI, navigation, ViewModels, UiState, UiActions and accessible loading/error/stale/conflict states" "Jetpack Compose"
-    operationsApplication = component "Operations Application / Use Cases" "Workflow orchestration, command preparation, freshness checks, explicit retry decisions and idempotency-key reuse; no server-domain authority" "Kotlin application layer"
-    operationsRepositories = component "Operations Repositories" "Client data boundary, remote/local mediation, safe cache/staging and mapping" "Kotlin repositories"
-    operationsRemoteDataSource = component "Nexa API Remote Data Source" "Nexa API contracts only" "HTTPS/JSON"
-    operationsLocalState = component "Operations Local State & Staging" "DataStore, Room only where structured persistence is justified, temporary evidence/drafts/retry metadata; no authoritative business truth and no generic offline synchronization" "Android client-local storage"
-    operationsDeviceAdapters = component "Device Capability Adapters" "Camera, Barcode/QR input, secure storage/Keystore, external navigation and connectivity; camera evidence is optional and policy-authorized" "Android platform adapters"
-    operationsBackgroundRetry = component "Background Retry / Work Coordinator" "WorkManager-style persistent retries only for safe retryable client work; refetches and revalidates server state" "Android WorkManager-style coordination"
+postgresqlDatabase = container "PostgreSQL (Shared AS-IS)" "Shared-database integration baseline for identity, Tenant governance and logically isolated Tenant business data" "PostgreSQL" {
+    tags "AS-IS"
 }
-buyerMobile = container "Nexa Buyer Mobile" "TARGET V1 / OWNER-ACCEPTED surface for critical Delivery updates, handoff, receipt and discrepancy. The client is not implemented; Flutter/Dart Android+iOS is the accepted construction technology and Product acceptance remains a separate gate." "Flutter / Dart / Android + iOS" {
+centralIdentityDatabase = container "Central Identity and Tenant Governance Database" "Central relational store for identity, membership, authorization, Tenant registration and trusted resource bindings" "PostgreSQL" {
     tags "TARGET V1,OWNER-ACCEPTED"
+}
+tenantBusinessDatabase = container "Tenant Business Database (one per Tenant)" "Physically independent business database for one Tenant with its own scoped credentials and verified Workspace binding" "PostgreSQL" {
+    tags "TARGET V1,OWNER-ACCEPTED"
+}
+objectStorage = container "Object Storage" "Tenant-owned documents, media and evidence. The isolation TARGET resolves a registered resource with own credentials and effective permissions for each Tenant." "S3-compatible Object Storage"
+
+operationsMobile = container "Nexa Operations Mobile" "Active Flutter implementation for field sales, Warehouse, Dispatch and Driver work. Flutter/Dart is the maintained implementation. Product acceptance remains a separate gate." "Flutter / Dart / Android + iOS" {
+    tags "AS-IS,TARGET V1,OWNER-ACCEPTED"
+    operationsPresentation = component "Operations Presentation" "Flutter views, navigation, view models and accessible loading, error, stale and conflict states" "Flutter presentation"
+    operationsApplication = component "Operations Application / Use Cases" "Workflow orchestration, command preparation, freshness checks, explicit retry decisions and idempotency-key reuse under server authority" "Dart application layer"
+    operationsRepositories = component "Operations Repositories" "Client data boundary, remote/local mediation, safe cache/staging and mapping" "Dart repositories"
+    operationsRemoteDataSource = component "Nexa API Remote Data Source" "Nexa API contracts only" "HTTPS/JSON"
+    operationsLocalState = component "Operations Local State & Staging" "Safe temporary evidence, drafts and retry metadata under current scope; no authoritative business truth and no generic offline synchronization" "Flutter client-local storage"
+    operationsDeviceAdapters = component "Device Capability Adapters" "Camera, barcode/QR input, secure storage, external navigation and connectivity. Camera evidence is optional and policy-authorized." "Flutter platform adapters"
+    operationsBackgroundRetry = component "Retry / Work Coordinator" "Only safe retryable client work under the original authorized scope, with server state refetched and authority revalidated" "Dart client coordination"
+}
+buyerMobile = container "Nexa Buyer Mobile" "Active Flutter implementation for Buyer self-service, including purchasing, payments and Delivery tracking, handoff, receipt and discrepancy. Product acceptance remains a separate gate." "Flutter / Dart / Android + iOS" {
+    tags "AS-IS,TARGET V1,OWNER-ACCEPTED"
     buyerPresentation = component "Buyer Presentation" "Flutter Views/Widgets, ViewModels, UI state/actions and navigation" "Flutter presentation"
     buyerApplication = component "Buyer Application / Use Cases" "Delivery attention, handoff verification, receipt/discrepancy preparation and selected commercial/financial convenience flows under server authority" "Dart application layer"
     buyerRepositories = component "Buyer Repositories" "Safe client state, refresh, mapping and retry/error handling" "Dart repositories"

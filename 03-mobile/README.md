@@ -1,12 +1,10 @@
 # Mobile
 
-Mobile has two accepted TARGET clients: **Nexa Operations Mobile** is native
-Android/Kotlin/Jetpack Compose; **Nexa Buyer Mobile** is Flutter/Dart for
-Android+iOS. Product direction is `ACCEPTED` for the V1 Product Generation
-envelope. Needfinding is complete at 9/9 for problem/task evidence; solution
-validation and Product Acceptance remain open. Operations has partial evidence
-on unmerged feature branches, Buyer is not implemented, and API support is
-`PARTIAL` as recorded in [the live repository baseline](../04-delivery/as-is/live-repository-baseline-2026-09-18.md).
+Nexa Operations Mobile and Nexa Buyer Mobile are implemented in Flutter/Dart
+with Android and iOS targets. [ADR-0022](../01-shared/architecture/decisions/adr/adr-0022-operations-mobile-flutter.md)
+records the Operations transition and the retirement of the earlier Android client.
+See the [local evidence baseline](../04-delivery/as-is/current-suite-architecture.md)
+for what has been observed and the open delivery gates.
 
 - [Product](product/README.md)
 - [Status](product/status.md)

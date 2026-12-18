@@ -1,16 +1,9 @@
 # Nexa Operations Mobile
 
-Product Generation direction is accepted as one of the two Mobile apps.
-Needfinding is complete for problem/task evidence (`9/9`, three interviews per
-segment); solution validation and Product Acceptance remain open. Backend
-support is `PARTIAL`. Operations implementation evidence is also partial
-`AS-IS` evidence on unmerged feature branches and is not an integrated,
-accepted or production runtime. The observed branch evidence uses
-Android/Kotlin/Jetpack Compose. Independently,
-[ADR-0018](../../../01-shared/architecture/decisions/adr/adr-0018-operations-mobile-native-android.md)
-accepts Android/Kotlin/Jetpack Compose as the TARGET construction technology;
-that decision does not turn the partial AS-IS evidence into implementation
-proof, solution validation or Product Acceptance.
+Operations Mobile serves workforce roles in the accepted two-app direction.
+Flutter/Dart for Android+iOS is the accepted construction target under [ADR-0022](../../../01-shared/architecture/decisions/adr/adr-0022-operations-mobile-flutter.md).
+The active Flutter client has local implementation evidence. The earlier Kotlin/Compose client was retired from the repository by Owner decision. Solution validation, device coverage and Product
+Acceptance have separate evidence gates.
 
 ## Projection
 

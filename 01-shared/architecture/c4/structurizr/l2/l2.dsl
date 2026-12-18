@@ -1,4 +1,4 @@
-container nexa "Nexa-Containers-ASIS" "Integrated AS-IS containers exclude the unmerged Operations Mobile preview; Buyer Mobile is absent" {
+container nexa "Nexa-Containers-ASIS" "Current Web and Mobile implementations with the shared-database integration baseline. The isolated Tenant profile is documented separately." {
     include interestedCompany
     include nexaCommercialStaff
     include companyOwner
@@ -7,6 +7,7 @@ container nexa "Nexa-Containers-ASIS" "Integrated AS-IS containers exclude the u
     include salesRepresentative
     include warehouseOperator
     include dispatchCoordinator
+    include driverDeliveryOperator
     include b2bBuyer
     include nexa.publicWebsite
     include nexa.internalWebPlatform
@@ -14,13 +15,15 @@ container nexa "Nexa-Containers-ASIS" "Integrated AS-IS containers exclude the u
     include nexa.applicationApi
     include nexa.postgresqlDatabase
     include nexa.objectStorage
+    include nexa.operationsMobile
+    include nexa.buyerMobile
     include paymentProvider
     include emailDeliveryService
     include mapsGeolocationProvider
     autolayout lr
 }
 
-container nexa "Nexa-Containers-V1-TARGET" "Nexa V1 TARGET containers with owner-accepted Operations and Buyer Mobile surfaces" {
+container nexa "Nexa-Containers-V1-TARGET" "Nexa V1 TARGET with Flutter mobile clients, shared API, central governance and business resources isolated by Tenant" {
     include interestedCompany
     include nexaCommercialStaff
     include companyOwner
@@ -35,7 +38,8 @@ container nexa "Nexa-Containers-V1-TARGET" "Nexa V1 TARGET containers with owner
     include nexa.internalWebPlatform
     include nexa.buyerPortal
     include nexa.applicationApi
-    include nexa.postgresqlDatabase
+    include nexa.centralIdentityDatabase
+    include nexa.tenantBusinessDatabase
     include nexa.objectStorage
     include nexa.operationsMobile
     include nexa.buyerMobile

@@ -74,3 +74,5 @@ Per-Bounded-Context SQL and data dictionaries live with each canonical context
 under [bounded contexts](../domain/bounded-contexts/README.md). Mobile local
 records remain under [Mobile projection data](../../03-mobile/architecture/data/README.md)
 and never enter the PostgreSQL target SQL.
+
+- [Auditoría de cuarta forma normal para V1](v1-normalization-audit.md)

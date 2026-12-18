@@ -11,6 +11,12 @@ last-reviewed: 2026-08-29
 **Purpose:** own Customer Accounts and the authorized relationship between a
 Customer Buyer and a supplier Tenant.
 
+La cuenta registra su vendedor asignado. Sales consulta sus cuentas. BOM
+consulta las cuentas de las membresías Sales que supervisa en el workspace
+activo. El filtro de vendedor acota ese conjunto. Una relación de supervisión
+ausente o inactiva deja la cuenta fuera de su cartera. El API aplica el alcance
+a los detalles, las direcciones y la lectura de conversaciones.
+
 | Contract element | Definition |
 |---|---|
 | Concepts / roots | Customer Account, Customer Contact, Buyer Relationship, relationship status and history |

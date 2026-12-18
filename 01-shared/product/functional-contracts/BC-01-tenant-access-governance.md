@@ -25,6 +25,22 @@ authority, expiry, session rotation and failure outcomes are specified in the
 The existing workspace-scoped Web sign-in remains backward compatible. This is
 the accepted TARGET contract; it does not assert current API implementation.
 
+## Administración técnica y supervisión comercial
+
+- Tenant Administrator administra configuración técnica, accesos internos,
+  roles y herramientas. Company Owner gestiona la identidad legal, las
+  preferencias regionales de la empresa y la auditoría de negocio.
+- Seguridad de acceso permite al Tenant Administrator configurar la vigencia
+  al emitir o reenviar invitaciones, el dominio de correo al crearlas y la
+  longitud mínima de contraseña al aceptarlas. El servidor conserva el
+  control de versión y registra los cambios.
+- Company Owner asigna, reasigna o retira un vendedor a un BOM en el workspace
+  activo. El servidor verifica ambas membresías y sus roles. Un vendedor
+  tiene como máximo un BOM vigente por workspace.
+- Si cambia la versión de una membresía asociada, la asignación requiere
+  revisión y confirmación de Company Owner. Los cambios efectivos registran
+  actor, alcance, vendedor y responsable anterior o nuevo, cuando corresponda.
+
 | Contract element | Definition |
 |---|---|
 | Concepts / roots | Human Identity, Tenant, Workspace, Workforce Membership, Role, Capability, Access Context |

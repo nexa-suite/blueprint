@@ -10,7 +10,8 @@ last-reviewed: 2026-09-20
 
 ## Status
 
-Accepted TARGET.
+Historical accepted TARGET for the Kotlin/Compose client.
+[ADR-0022](adr-0022-operations-mobile-flutter.md) supersedes the active framework assignment.
 
 ## Context
 
@@ -44,4 +45,5 @@ as Bounded Contexts and creating a Mobile backend.
 
 ## Supersedes / Superseded by
 
-Supersedes the open Operations client-framework choice. No superseding ADR.
+Originally closed the Operations client-framework choice. Superseded by
+[ADR-0022](adr-0022-operations-mobile-flutter.md) for the active Operations client.

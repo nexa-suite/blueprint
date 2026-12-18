@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: v1
 owner: domain
-last-reviewed: 2026-09-20
+last-reviewed: 2026-10-21
 ---
 
 # BC-06 Fulfillment & Delivery — Tactical Model
@@ -101,8 +101,12 @@ and is never a new Delivery aggregate.
   Assignment is a separate time-bounded fact; at most one is active.
 - POD original is immutable; correction is an addendum/revision.
 - Driver Outcome is separate from Buyer Receipt. Buyer acceptance/rejection and
-  discrepancy preserve a distinct immutable history; token/QR resolution alone
-  is not acceptance.
+  discrepancy preserve a distinct immutable history. An authenticated Buyer
+  scanning the scoped, unexpired, one-time Driver QR records acceptance
+  automatically and finalizes the linked POD; token resolution without the
+  authenticated Buyer action is not acceptance. Sales Order completion still
+  requires all commercial quantities to be resolved; partial/disputed receipt
+  preserves the remaining obligation and continuation.
 - Photo/signature evidence is required only when policy says so. V1 location is
   external navigation handoff; no stored, background or live Driver tracking.
 - Temperature evidence is manual V1. Excursion places affected quantity on
@@ -134,7 +138,9 @@ temperature persistence **KEEP/REFINE**, failed-attempt/continuation semantics
 security fact owned by the Delivery workflow. It references Delivery, Attempt,
 Customer Account and Buyer Relationship; it is not a QR or Scanner aggregate.
 `BuyerReceiptFact` and Buyer discrepancy are immutable Delivery facts. Buyer
-acceptance does not overwrite Driver Outcome/Attempt/POD history, and QR
-resolution alone is not acceptance. API v0.17.0 provides the handoff token and
-receipt/discrepancy contract in additive V93–V100 migrations. V1 location is
-external navigation handoff, not stored or permanent tracking.
+acceptance does not overwrite Driver Outcome/Attempt history. The 2026-10 Owner
+decision accepts authenticated QR receipt as the automatic handoff into linked
+POD finalization. API v0.17.0 provides the prior handoff token and
+receipt/discrepancy contract in additive V93–V100 migrations; additive API
+changes are required for the accepted receipt/POD/order transition. V1 location
+is external navigation handoff, not stored or permanent tracking.

@@ -20,7 +20,8 @@ Their rendered state may be the UI local single source of truth; Nexa API
 remains business authority. Cache is a Data-source concern, not a top-level
 architecture layer.
 
-Operations uses Compose, screen ViewModels, StateFlow and UDF. Buyer uses
-Flutter Views/Widgets, ViewModels, reactive state and a command/action pattern.
+Both active clients use Flutter Views/Widgets, ViewModels, reactive state
+and a command/action pattern. The retired Kotlin Operations client historically used Compose,
+screen ViewModels, StateFlow and UDF.
 Platform-specific code stays in adapters. Client models are DTOs, projections,
 UI models or staging models, never a second Nexa Domain Model.

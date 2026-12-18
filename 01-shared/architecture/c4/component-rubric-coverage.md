@@ -3,17 +3,15 @@ status: accepted
 maturity: BASELINED
 scope: v1
 owner: architecture
-last-reviewed: 2026-09-27
+last-reviewed: 2026-11-26
 ---
 
 # Bounded Context component-level rubric coverage
 
 The UPC rubric asks for C4 Component diagrams for containers participating in
 each Bounded Context. Existing Structurizr views are reused when they explain
-the relevant logical seams. No new Software System, strategic context or
-container-per-BC architecture is created in this wave. Existing accepted Mobile
-containers remain within Nexa; TARGET deployment explicitly contains separate
-logical Operations Mobile Device and Buyer Mobile Device nodes.
+the relevant logical seams. The Mobile containers remain within Nexa and
+participate in the same eleven Bounded Contexts according to their capabilities.
 
 | BC | Participating container(s) | Existing component view | Coverage decision |
 |---|---|---|---|
@@ -29,19 +27,20 @@ logical Operations Mobile Device and Buyer Mobile Device nodes.
 | BC-10 Notifications | Nexa API, Platform, Buyer Portal, Mobile TARGET V1 surfaces | `Nexa-API-FulfillmentDelivery-TARGET`; `Nexa-API-CreditPaymentDocuments-TARGET`; frontend/Mobile views | PASS — delivery/traceability seam and channel consumers reused |
 | BC-11 Business Traceability | Nexa API, Platform, Buyer Portal, Mobile TARGET V1 surfaces | `Nexa-API-FulfillmentDelivery-TARGET`; `Nexa-API-Overall-ASIS`; frontend/Mobile views | PASS — append-only facts and authorized projections covered |
 
-Mobile entries son superficies de producto `TARGET V1 / OWNER-ACCEPTED`, no
-afirmaciones de cliente integrado: Operations tiene evidencia parcial no
-fusionada y Buyer no está implementada. La tecnología TARGET ya está aceptada:
-Operations Android/Kotlin/Jetpack Compose ([ADR-0018](../decisions/adr/adr-0018-operations-mobile-native-android.md))
-y Buyer Flutter/Dart ([ADR-0019](../decisions/adr/adr-0019-buyer-mobile-flutter.md));
-esto no acredita Product Acceptance. La
-fuente de componentes sigue siendo el [Structurizr DSL](structurizr/workspace.dsl).
+Las vistas Mobile TARGET V1 describen los componentes para las dos superficies
+aceptadas por el Owner. Operations y Buyer tienen implementaciones activas en
+Flutter/Dart para Android e iOS. Kotlin Android queda como referencia
+transitoria de paridad para Operations. La verificación de paridad, la
+ejecución conectada y Product Acceptance requieren evidencias propias.
+[ADR de Operations Flutter](../decisions/adr/adr-0022-operations-mobile-flutter.md)
+y [ADR de Buyer Flutter](../decisions/adr/adr-0019-buyer-mobile-flutter.md).
+La fuente de componentes sigue siendo el [Structurizr DSL](structurizr/workspace.dsl).
 El conjunto SVG/PNG generado bajo [exports](exports/README.md) es evidencia de
 revisión y no reemplaza el DSL ni la representación generada.
 
-Deployment coverage is shared across all rows: `Nexa-Deployment-Local-ASIS`
-proves the local runtime boundary and `Nexa-Deployment-V1-TARGET` projects
-provider-neutral hosting, separate logical Operations Mobile Device and Buyer
-Mobile Device nodes with technology `Mobile device`, and only Payment, Email
-and Maps external boundaries. Push remains Future/OPEN. Deployment nodes remain
-runtime concerns, not Bounded Contexts or one-container-per-BC architecture.
+`Nexa-Deployment-Local-ASIS` shows the shared-database integration baseline.
+`Nexa-Deployment-V1-TARGET` shows provider-neutral hosting, an Android device
+and an iOS device for each Flutter client, a shared API and separate central
+and Tenant business resources. Payment, Email and Maps are the V1 external
+boundaries. Push remains Future/OPEN. Each row reuses the same deployment
+views and maintains its strategic ownership.

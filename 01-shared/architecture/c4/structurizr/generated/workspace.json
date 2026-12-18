@@ -9,132 +9,132 @@
         "containerInstances" : [ {
           "containerId" : "20",
           "environment" : "Local AS-IS",
-          "id" : "175",
+          "id" : "183",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.5e1d7cd4-db36-4eb6-a5b2-8e4aca65b5aa"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.d945712c-5cdd-415a-a249-dc7098d88926"
           },
           "relationships" : [ {
             "description" : "Submits validated contact/demo intake",
-            "destinationId" : "178",
-            "id" : "179",
-            "linkedRelationshipId" : "99",
-            "sourceId" : "175",
+            "destinationId" : "186",
+            "id" : "187",
+            "linkedRelationshipId" : "101",
+            "sourceId" : "183",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "36",
           "environment" : "Local AS-IS",
-          "id" : "176",
+          "id" : "184",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.f92e9aea-fd15-4154-a0d9-f95a2d198c66"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.87ff68f1-e99c-4c3d-84aa-76aa5eb006d2"
           },
           "relationships" : [ {
             "description" : "Uses authoritative API contracts",
-            "destinationId" : "178",
-            "id" : "180",
-            "linkedRelationshipId" : "100",
-            "sourceId" : "176",
+            "destinationId" : "186",
+            "id" : "188",
+            "linkedRelationshipId" : "102",
+            "sourceId" : "184",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "43",
           "environment" : "Local AS-IS",
-          "id" : "177",
+          "id" : "185",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.9342729f-07c2-4d8c-809a-4df40d957ee9"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.e1431278-6c84-4399-a653-996442927a0d"
           },
           "relationships" : [ {
             "description" : "Uses authoritative Buyer contracts",
-            "destinationId" : "178",
-            "id" : "181",
-            "linkedRelationshipId" : "101",
-            "sourceId" : "177",
+            "destinationId" : "186",
+            "id" : "189",
+            "linkedRelationshipId" : "103",
+            "sourceId" : "185",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "22",
           "environment" : "Local AS-IS",
-          "id" : "178",
+          "id" : "186",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.79893c25-e2cb-48f5-9401-9b8f9905e5ad"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.8a98f9e3-31f3-440d-b318-8899672e8756"
           },
           "relationships" : [ {
-            "description" : "Reads and writes scoped transactional state",
-            "destinationId" : "182",
-            "id" : "183",
-            "linkedRelationshipId" : "108",
-            "sourceId" : "178",
-            "technology" : "SQL/JDBC"
+            "description" : "Reads and writes shared, Tenant-scoped state",
+            "destinationId" : "190",
+            "id" : "191",
+            "linkedRelationshipId" : "110",
+            "sourceId" : "186",
+            "technology" : "SQL/JDBC; AS-IS"
           }, {
-            "description" : "Stores and retrieves authorized evidence and documents",
-            "destinationId" : "184",
-            "id" : "185",
-            "linkedRelationshipId" : "109",
-            "sourceId" : "178",
+            "description" : "Stores and retrieves authorized evidence and documents through the configured storage boundary",
+            "destinationId" : "192",
+            "id" : "193",
+            "linkedRelationshipId" : "113",
+            "sourceId" : "186",
             "technology" : "S3-compatible API"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "50",
           "environment" : "Local AS-IS",
-          "id" : "182",
+          "id" : "190",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.e972163a-2f2f-4461-82e3-419374ad26ef"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.77a90b21-ad3b-49ae-a016-c104b878107d"
           },
           "tags" : "Container Instance"
         }, {
-          "containerId" : "51",
+          "containerId" : "53",
           "environment" : "Local AS-IS",
-          "id" : "184",
+          "id" : "192",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.eb574661-1e2e-4df2-8dbc-ddfe364a16d7"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.2e6b385e-4379-4412-b68c-bac447db898c"
           },
           "tags" : "Container Instance"
         } ],
         "environment" : "Local AS-IS",
-        "id" : "174",
+        "id" : "182",
         "infrastructureNodes" : [ {
           "environment" : "Local AS-IS",
-          "id" : "186",
+          "id" : "194",
           "name" : "Mailpit",
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.22bc9f38-bb7b-4aa3-b2f4-480044b9629d"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.f13fb4a4-896d-4932-9cd9-857628d7f3f4"
           },
           "tags" : "Element,Infrastructure Node",
           "technology" : "Local SMTP sink"
         }, {
           "environment" : "Local AS-IS",
-          "id" : "187",
+          "id" : "195",
           "name" : "ClamAV",
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.e5212a63-6c07-44ef-a2c7-871eab25e29b"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.1cf11577-a6bd-470d-8d3c-7d640964be42"
           },
           "tags" : "Element,Infrastructure Node",
           "technology" : "Local malware scanner"
         }, {
           "environment" : "Local AS-IS",
-          "id" : "188",
+          "id" : "196",
           "name" : "OpenTelemetry Collector",
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.61d3f687-5a3f-49d9-a539-ed8e4bde969a"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.77ae78fe-6e77-499e-9a80-b47402b79b6c"
           },
           "tags" : "Element,Infrastructure Node",
           "technology" : "Local telemetry collector"
         }, {
           "environment" : "Local AS-IS",
-          "id" : "189",
+          "id" : "197",
           "name" : "Jaeger",
           "properties" : {
-            "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da.65a69fe7-0e32-4252-b23d-7bc874e3ec4b"
+            "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a.69ab7d5c-cffd-436c-8bc1-4f77648a4ec4"
           },
           "tags" : "Element,Infrastructure Node",
           "technology" : "Local trace viewer"
@@ -142,101 +142,129 @@
         "instances" : "1",
         "name" : "Docker Compose Runtime",
         "properties" : {
-          "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb.f6fb0931-089b-4a68-984f-538643aac4da"
+          "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422.51ff8865-c67a-4910-a2fb-69b9a573789a"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Docker Compose"
       } ],
       "environment" : "Local AS-IS",
-      "id" : "173",
+      "id" : "181",
       "instances" : "1",
       "name" : "Developer Machine",
       "properties" : {
-        "structurizr.dsl.identifier" : "7fd4db42-00f1-46a4-a41c-322dd7381eab.071c2a53-0887-4327-8067-56a6552a34cb"
+        "structurizr.dsl.identifier" : "b71dd3cf-61a3-4ebc-adac-be839f33b885.a036ca60-b4fc-4add-8f17-f1ca65075422"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "macOS workstation"
     }, {
       "containerInstances" : [ {
-        "containerId" : "52",
+        "containerId" : "54",
         "environment" : "V1 TARGET",
-        "id" : "191",
+        "id" : "199",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.446aed90-20a0-44da-b037-27497f992857.bdfc0f9f-d909-433e-8138-e2c7470f79ac"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.21c352b9-b38d-4ba4-8bd8-e7c1663a3555.9160df52-f5d9-41a4-9759-ffab5d4adb7b"
         },
         "relationships" : [ {
-          "description" : "Uses authoritative API contracts; explicit retries refetch and revalidate server state",
-          "destinationId" : "202",
-          "id" : "203",
-          "linkedRelationshipId" : "102",
-          "sourceId" : "191",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "description" : "Uses authoritative workforce API contracts and revalidates server state before retry",
+          "destinationId" : "212",
+          "id" : "213",
+          "linkedRelationshipId" : "104",
+          "sourceId" : "199",
+          "technology" : "HTTPS/JSON"
         } ],
         "tags" : "Container Instance"
       } ],
       "environment" : "V1 TARGET",
-      "id" : "190",
+      "id" : "198",
       "instances" : "1",
       "name" : "Operations Android Device",
       "properties" : {
-        "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.446aed90-20a0-44da-b037-27497f992857"
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.21c352b9-b38d-4ba4-8bd8-e7c1663a3555"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Android device"
     }, {
       "containerInstances" : [ {
-        "containerId" : "60",
+        "containerId" : "54",
         "environment" : "V1 TARGET",
-        "id" : "193",
+        "id" : "201",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.2735930a-07da-451a-955c-2fa521784262.35fc121a-e1b4-4c52-94d8-8ffe72cce100"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.4643a979-4063-48dc-ab54-ce24c69dc7bd.92434751-59d1-4e36-99b4-802d1256392e"
         },
         "relationships" : [ {
-          "description" : "Uses authoritative Buyer API contracts; fresh state is refetched from the server",
-          "destinationId" : "202",
-          "id" : "204",
-          "linkedRelationshipId" : "103",
-          "sourceId" : "193",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "description" : "Uses authoritative workforce API contracts and revalidates server state before retry",
+          "destinationId" : "212",
+          "id" : "214",
+          "linkedRelationshipId" : "104",
+          "sourceId" : "201",
+          "technology" : "HTTPS/JSON"
         } ],
         "tags" : "Container Instance"
       } ],
       "environment" : "V1 TARGET",
-      "id" : "192",
+      "id" : "200",
+      "instances" : "1",
+      "name" : "Operations iOS Device",
+      "properties" : {
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.4643a979-4063-48dc-ab54-ce24c69dc7bd"
+      },
+      "tags" : "Element,Deployment Node",
+      "technology" : "iOS device"
+    }, {
+      "containerInstances" : [ {
+        "containerId" : "62",
+        "environment" : "V1 TARGET",
+        "id" : "203",
+        "instanceId" : 1,
+        "properties" : {
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.c08557cf-da48-473a-b187-55a4829e6fe8.4bb0e743-7f1d-4f15-9825-70adae284202"
+        },
+        "relationships" : [ {
+          "description" : "Uses authoritative Buyer API contracts and refetches current server state",
+          "destinationId" : "212",
+          "id" : "215",
+          "linkedRelationshipId" : "105",
+          "sourceId" : "203",
+          "technology" : "HTTPS/JSON"
+        } ],
+        "tags" : "Container Instance"
+      } ],
+      "environment" : "V1 TARGET",
+      "id" : "202",
       "instances" : "1",
       "name" : "Buyer Android Device",
       "properties" : {
-        "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.2735930a-07da-451a-955c-2fa521784262"
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.c08557cf-da48-473a-b187-55a4829e6fe8"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Android device"
     }, {
       "containerInstances" : [ {
-        "containerId" : "60",
+        "containerId" : "62",
         "environment" : "V1 TARGET",
-        "id" : "195",
+        "id" : "205",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.c0b154a5-511e-43d1-9a6c-dbbb0ed6263e.acf5904d-0b26-49c6-870c-757557b392e3"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.c80e1594-a80d-4173-84dd-50fec4c59ec3.c6611881-7358-48c5-98ae-07a5a2237c79"
         },
         "relationships" : [ {
-          "description" : "Uses authoritative Buyer API contracts; fresh state is refetched from the server",
-          "destinationId" : "202",
-          "id" : "205",
-          "linkedRelationshipId" : "103",
-          "sourceId" : "195",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "description" : "Uses authoritative Buyer API contracts and refetches current server state",
+          "destinationId" : "212",
+          "id" : "216",
+          "linkedRelationshipId" : "105",
+          "sourceId" : "205",
+          "technology" : "HTTPS/JSON"
         } ],
         "tags" : "Container Instance"
       } ],
       "environment" : "V1 TARGET",
-      "id" : "194",
+      "id" : "204",
       "instances" : "1",
       "name" : "Buyer iOS Device",
       "properties" : {
-        "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.c0b154a5-511e-43d1-9a6c-dbbb0ed6263e"
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.c80e1594-a80d-4173-84dd-50fec4c59ec3"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "iOS device"
@@ -245,197 +273,236 @@
         "containerInstances" : [ {
           "containerId" : "20",
           "environment" : "V1 TARGET",
-          "id" : "198",
+          "id" : "208",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.28db89b7-f309-4abb-b876-ec79a0313305.d6695ada-1c86-49ba-b2d4-25d825cf26ce"
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.2fedbe0d-1987-4e52-be1b-18170ddecb9d.524a5ecf-7da0-44c5-9169-f28b27f0572d"
           },
           "relationships" : [ {
             "description" : "Submits validated contact/demo intake",
-            "destinationId" : "202",
-            "id" : "206",
-            "linkedRelationshipId" : "99",
-            "sourceId" : "198",
+            "destinationId" : "212",
+            "id" : "217",
+            "linkedRelationshipId" : "101",
+            "sourceId" : "208",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "36",
           "environment" : "V1 TARGET",
-          "id" : "199",
+          "id" : "209",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.28db89b7-f309-4abb-b876-ec79a0313305.1689a562-f504-4949-a5a0-71a964a04a2f"
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.2fedbe0d-1987-4e52-be1b-18170ddecb9d.26aaa6d9-64ba-43e8-87c9-2551e77be3c0"
           },
           "relationships" : [ {
             "description" : "Uses authoritative API contracts",
-            "destinationId" : "202",
-            "id" : "207",
-            "linkedRelationshipId" : "100",
-            "sourceId" : "199",
+            "destinationId" : "212",
+            "id" : "218",
+            "linkedRelationshipId" : "102",
+            "sourceId" : "209",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         }, {
           "containerId" : "43",
           "environment" : "V1 TARGET",
-          "id" : "200",
+          "id" : "210",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.28db89b7-f309-4abb-b876-ec79a0313305.16bc6567-d49a-49c0-a720-807ac9b70541"
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.2fedbe0d-1987-4e52-be1b-18170ddecb9d.ce53f9b0-906b-4944-a314-de159e451cc2"
           },
           "relationships" : [ {
             "description" : "Uses authoritative Buyer contracts",
-            "destinationId" : "202",
-            "id" : "208",
-            "linkedRelationshipId" : "101",
-            "sourceId" : "200",
+            "destinationId" : "212",
+            "id" : "219",
+            "linkedRelationshipId" : "103",
+            "sourceId" : "210",
             "technology" : "HTTPS/JSON"
           } ],
           "tags" : "Container Instance"
         } ],
         "environment" : "V1 TARGET",
-        "id" : "197",
+        "id" : "207",
         "instances" : "1",
         "name" : "Static Web Hosting / CDN",
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.28db89b7-f309-4abb-b876-ec79a0313305"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.2fedbe0d-1987-4e52-be1b-18170ddecb9d"
         },
         "tags" : "Element,Deployment Node"
       }, {
         "containerInstances" : [ {
           "containerId" : "22",
           "environment" : "V1 TARGET",
-          "id" : "202",
+          "id" : "212",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.b0c84a26-966e-4d93-9212-7c72bb1adaec.b31b15f2-b4be-4cf6-bc7f-cd8cd2574163"
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.756f0b93-2678-4a37-b695-e1c438498ea8.2b8616d0-ed32-4042-9f79-a7575dad757d"
           },
           "relationships" : [ {
-            "description" : "Reads and writes scoped transactional state",
-            "destinationId" : "210",
-            "id" : "211",
-            "linkedRelationshipId" : "108",
-            "sourceId" : "202",
-            "technology" : "SQL/JDBC"
+            "description" : "Resolves authority and trusted provisioned Tenant bindings",
+            "destinationId" : "221",
+            "id" : "222",
+            "linkedRelationshipId" : "111",
+            "sourceId" : "212",
+            "technology" : "SQL/JDBC; TARGET V1"
           }, {
-            "description" : "Stores and retrieves authorized evidence and documents",
-            "destinationId" : "213",
-            "id" : "214",
-            "linkedRelationshipId" : "109",
-            "sourceId" : "202",
+            "description" : "Requires a verified Tenant/Workspace binding and uses only that Tenant's database credentials",
+            "destinationId" : "225",
+            "id" : "226",
+            "linkedRelationshipId" : "112",
+            "sourceId" : "212",
+            "technology" : "SQL/JDBC; TARGET V1"
+          }, {
+            "description" : "Stores and retrieves authorized evidence and documents through the configured storage boundary",
+            "destinationId" : "228",
+            "id" : "229",
+            "linkedRelationshipId" : "113",
+            "sourceId" : "212",
             "technology" : "S3-compatible API"
           }, {
             "description" : "Uses payment ACL",
-            "destinationId" : "216",
-            "id" : "217",
-            "linkedRelationshipId" : "110",
-            "sourceId" : "202",
+            "destinationId" : "231",
+            "id" : "232",
+            "linkedRelationshipId" : "114",
+            "sourceId" : "212",
             "technology" : "Provider API / HTTPS"
           }, {
             "description" : "Uses email ACL",
-            "destinationId" : "218",
-            "id" : "219",
-            "linkedRelationshipId" : "111",
-            "sourceId" : "202",
+            "destinationId" : "233",
+            "id" : "234",
+            "linkedRelationshipId" : "115",
+            "sourceId" : "212",
             "technology" : "Provider API / HTTPS"
           }, {
             "description" : "Uses maps/geolocation ACL",
-            "destinationId" : "220",
-            "id" : "221",
-            "linkedRelationshipId" : "112",
-            "sourceId" : "202",
+            "destinationId" : "235",
+            "id" : "236",
+            "linkedRelationshipId" : "116",
+            "sourceId" : "212",
             "technology" : "Provider API / HTTPS"
           } ],
           "tags" : "Container Instance"
         } ],
         "environment" : "V1 TARGET",
-        "id" : "201",
+        "id" : "211",
         "instances" : "1",
-        "name" : "API Compute",
+        "name" : "Shared API Compute",
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.b0c84a26-966e-4d93-9212-7c72bb1adaec"
-        },
-        "tags" : "Element,Deployment Node"
-      }, {
-        "containerInstances" : [ {
-          "containerId" : "50",
-          "environment" : "V1 TARGET",
-          "id" : "210",
-          "instanceId" : 1,
-          "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.6d3b4205-d77a-48e5-acbe-277c34652024.e97f9013-362c-473f-815a-a518440e4425"
-          },
-          "tags" : "Container Instance"
-        } ],
-        "environment" : "V1 TARGET",
-        "id" : "209",
-        "instances" : "1",
-        "name" : "Managed PostgreSQL",
-        "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.6d3b4205-d77a-48e5-acbe-277c34652024"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.756f0b93-2678-4a37-b695-e1c438498ea8"
         },
         "tags" : "Element,Deployment Node"
       }, {
         "containerInstances" : [ {
           "containerId" : "51",
           "environment" : "V1 TARGET",
-          "id" : "213",
+          "id" : "221",
           "instanceId" : 1,
           "properties" : {
-            "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.e6c70d48-f94d-4d29-baba-dafc1ecfc9cf.cf91f7a0-d075-4288-be98-6ebf29bc9280"
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.9b535115-73df-491a-81ac-6d661f492c72.d63d046c-7ede-4544-bd4e-0bd3ce23ae53"
           },
           "tags" : "Container Instance"
         } ],
         "environment" : "V1 TARGET",
-        "id" : "212",
+        "id" : "220",
         "instances" : "1",
-        "name" : "Object Storage",
+        "name" : "Central Identity and Tenant Governance Data",
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d.e6c70d48-f94d-4d29-baba-dafc1ecfc9cf"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.9b535115-73df-491a-81ac-6d661f492c72"
+        },
+        "tags" : "Element,Deployment Node",
+        "technology" : "PostgreSQL"
+      }, {
+        "children" : [ {
+          "containerInstances" : [ {
+            "containerId" : "52",
+            "environment" : "V1 TARGET",
+            "id" : "225",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.6389b71a-f99c-49fa-b236-0281c3ef58c1.269738ac-b238-4b1d-9f91-9a29989cde2e.2a02a124-c033-4ed5-9ff6-e58276a6ad29"
+            },
+            "tags" : "Container Instance"
+          } ],
+          "environment" : "V1 TARGET",
+          "id" : "224",
+          "instances" : "1",
+          "name" : "Tenant Business Data",
+          "properties" : {
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.6389b71a-f99c-49fa-b236-0281c3ef58c1.269738ac-b238-4b1d-9f91-9a29989cde2e"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "One physical PostgreSQL database per Tenant with scoped credentials and pools"
+        }, {
+          "containerInstances" : [ {
+            "containerId" : "53",
+            "environment" : "V1 TARGET",
+            "id" : "228",
+            "instanceId" : 1,
+            "properties" : {
+              "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.6389b71a-f99c-49fa-b236-0281c3ef58c1.269adb0d-2c8f-49a8-bcd0-9efceb965610.908be260-2236-4d55-9b7c-6a0272f3e92b"
+            },
+            "tags" : "Container Instance"
+          } ],
+          "environment" : "V1 TARGET",
+          "id" : "227",
+          "instances" : "1",
+          "name" : "Tenant Object Storage",
+          "properties" : {
+            "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.6389b71a-f99c-49fa-b236-0281c3ef58c1.269adb0d-2c8f-49a8-bcd0-9efceb965610"
+          },
+          "tags" : "Element,Deployment Node",
+          "technology" : "Registered S3-compatible resource with Tenant-scoped credentials and effective permissions"
+        } ],
+        "environment" : "V1 TARGET",
+        "id" : "223",
+        "instances" : "1",
+        "name" : "Business Resources (one group per Tenant)",
+        "properties" : {
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4.6389b71a-f99c-49fa-b236-0281c3ef58c1"
         },
         "tags" : "Element,Deployment Node"
       } ],
       "environment" : "V1 TARGET",
-      "id" : "196",
+      "id" : "206",
       "instances" : "1",
       "name" : "Provider-neutral Hosting",
       "properties" : {
-        "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.16c09424-467e-477e-aba7-e8acf37eaa0d"
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.320804e4-bc99-41b6-af20-87b7be3031a4"
       },
       "tags" : "Element,Deployment Node"
     }, {
       "environment" : "V1 TARGET",
-      "id" : "215",
+      "id" : "230",
       "instances" : "1",
       "name" : "External Provider Boundary",
       "properties" : {
-        "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.b0cf73d2-4ee6-4f9c-a463-38fde94712f2"
+        "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.2d2edead-2a04-4fc8-bf49-3c71deb0bbdb"
       },
       "softwareSystemInstances" : [ {
         "environment" : "V1 TARGET",
-        "id" : "216",
+        "id" : "231",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.b0cf73d2-4ee6-4f9c-a463-38fde94712f2.9df19185-1deb-4744-b69f-fd7d4f7b9daa"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.2d2edead-2a04-4fc8-bf49-3c71deb0bbdb.a0620bf0-25ff-4d8b-ae39-a4bf0c85e3dc"
         },
         "softwareSystemId" : "11",
         "tags" : "Software System Instance"
       }, {
         "environment" : "V1 TARGET",
-        "id" : "218",
+        "id" : "233",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.b0cf73d2-4ee6-4f9c-a463-38fde94712f2.0bbc88a2-a16c-49c4-b47e-1489444315e9"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.2d2edead-2a04-4fc8-bf49-3c71deb0bbdb.e21c79c1-9ef7-48db-87e3-bac1e39a33bf"
         },
         "softwareSystemId" : "12",
         "tags" : "Software System Instance"
       }, {
         "environment" : "V1 TARGET",
-        "id" : "220",
+        "id" : "235",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "d409e727-b81c-4bf4-8cd4-948310c73c41.b0cf73d2-4ee6-4f9c-a463-38fde94712f2.8fab1aaf-fb4b-4c8b-8a42-5069ef9668a2"
+          "structurizr.dsl.identifier" : "1ebf64a4-5fed-45d7-b502-4a8f233cf6c9.2d2edead-2a04-4fc8-bf49-3c71deb0bbdb.341e7f84-1fb1-4bcd-918f-92e3f92728a9"
         },
         "softwareSystemId" : "13",
         "tags" : "Software System Instance"
@@ -452,14 +519,14 @@
       "relationships" : [ {
         "description" : "Discovers product and requests contact/demo",
         "destinationId" : "19",
-        "id" : "67",
+        "id" : "69",
         "sourceId" : "1",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Discovers Nexa and submits public intake",
         "destinationId" : "20",
-        "id" : "82",
+        "id" : "84",
         "sourceId" : "1",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
@@ -475,14 +542,14 @@
       "relationships" : [ {
         "description" : "Processes assisted commercial/onboarding work",
         "destinationId" : "19",
-        "id" : "68",
+        "id" : "70",
         "sourceId" : "2",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses assisted onboarding surface",
         "destinationId" : "36",
-        "id" : "83",
+        "id" : "85",
         "sourceId" : "2",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
@@ -498,14 +565,14 @@
       "relationships" : [ {
         "description" : "Governs company and workforce",
         "destinationId" : "19",
-        "id" : "69",
+        "id" : "71",
         "sourceId" : "3",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses company governance surface",
         "destinationId" : "36",
-        "id" : "84",
+        "id" : "86",
         "sourceId" : "3",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
@@ -521,24 +588,24 @@
       "relationships" : [ {
         "description" : "Supervises authorized operations",
         "destinationId" : "19",
-        "id" : "70",
+        "id" : "72",
         "sourceId" : "4",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses operational overview and decisions",
         "destinationId" : "36",
-        "id" : "85",
+        "id" : "87",
         "sourceId" : "4",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
-        "description" : "Uses V1 TARGET operational oversight capabilities",
-        "destinationId" : "52",
-        "id" : "95",
+        "description" : "Operational oversight",
+        "destinationId" : "54",
+        "id" : "97",
         "sourceId" : "4",
         "tags" : "Relationship",
-        "technology" : "Mobile client / HTTPS; target"
+        "technology" : "Mobile / HTTPS"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -551,14 +618,14 @@
       "relationships" : [ {
         "description" : "Governs access and capabilities",
         "destinationId" : "19",
-        "id" : "71",
+        "id" : "73",
         "sourceId" : "5",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses access governance surface",
         "destinationId" : "36",
-        "id" : "86",
+        "id" : "88",
         "sourceId" : "5",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
@@ -574,24 +641,24 @@
       "relationships" : [ {
         "description" : "Manages customer and commercial work",
         "destinationId" : "19",
-        "id" : "72",
+        "id" : "74",
         "sourceId" : "6",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses commercial work surface",
         "destinationId" : "36",
-        "id" : "87",
+        "id" : "89",
         "sourceId" : "6",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
-        "description" : "Uses V1 TARGET field-sales capabilities",
-        "destinationId" : "52",
-        "id" : "92",
+        "description" : "Field sales",
+        "destinationId" : "54",
+        "id" : "94",
         "sourceId" : "6",
         "tags" : "Relationship",
-        "technology" : "Mobile client / HTTPS; target"
+        "technology" : "Mobile / HTTPS"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -604,24 +671,24 @@
       "relationships" : [ {
         "description" : "Executes authorized warehouse work",
         "destinationId" : "19",
-        "id" : "73",
+        "id" : "75",
         "sourceId" : "7",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses warehouse work surface",
         "destinationId" : "36",
-        "id" : "88",
+        "id" : "90",
         "sourceId" : "7",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
-        "description" : "Uses V1 TARGET warehouse capabilities",
-        "destinationId" : "52",
-        "id" : "93",
+        "description" : "Warehouse work",
+        "destinationId" : "54",
+        "id" : "95",
         "sourceId" : "7",
         "tags" : "Relationship",
-        "technology" : "Mobile client / HTTPS; target"
+        "technology" : "Mobile / HTTPS"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -634,24 +701,24 @@
       "relationships" : [ {
         "description" : "Coordinates dispatch and delivery handoff",
         "destinationId" : "19",
-        "id" : "74",
+        "id" : "76",
         "sourceId" : "8",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses dispatch work surface",
         "destinationId" : "36",
-        "id" : "89",
+        "id" : "91",
         "sourceId" : "8",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
-        "description" : "Uses V1 TARGET dispatch capabilities",
-        "destinationId" : "52",
-        "id" : "94",
+        "description" : "Dispatch work",
+        "destinationId" : "54",
+        "id" : "96",
         "sourceId" : "8",
         "tags" : "Relationship",
-        "technology" : "Mobile client / HTTPS; target"
+        "technology" : "Mobile / HTTPS"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -664,24 +731,24 @@
       "relationships" : [ {
         "description" : "Uses authorized Buyer self-service",
         "destinationId" : "19",
-        "id" : "75",
+        "id" : "77",
         "sourceId" : "9",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
         "description" : "Uses Buyer web capabilities",
         "destinationId" : "43",
-        "id" : "90",
+        "id" : "92",
         "sourceId" : "9",
         "tags" : "Relationship",
         "technology" : "Browser / HTTPS"
       }, {
-        "description" : "Uses V1 TARGET Buyer Mobile capabilities",
-        "destinationId" : "60",
-        "id" : "91",
+        "description" : "Buyer self-service",
+        "destinationId" : "62",
+        "id" : "93",
         "sourceId" : "9",
         "tags" : "Relationship",
-        "technology" : "Mobile client / HTTPS; target"
+        "technology" : "Mobile / HTTPS"
       } ],
       "tags" : "Element,Person"
     }, {
@@ -693,20 +760,20 @@
       },
       "relationships" : [ {
         "description" : "Executes assigned delivery work",
-        "destinationId" : "52",
-        "id" : "76",
+        "destinationId" : "54",
+        "id" : "78",
         "sourceId" : "10",
         "tags" : "Relationship",
         "technology" : "Mobile client / HTTPS"
       }, {
         "description" : "Executes assigned delivery work",
         "destinationId" : "19",
-        "id" : "77",
-        "linkedRelationshipId" : "76",
+        "id" : "79",
+        "linkedRelationshipId" : "78",
         "sourceId" : "10",
         "technology" : "Mobile client / HTTPS"
       } ],
-      "tags" : "Element,Person,TARGET V1,OWNER-ACCEPTED"
+      "tags" : "Element,Person,AS-IS,TARGET V1,OWNER-ACCEPTED"
     } ],
     "softwareSystems" : [ {
       "description" : "Abstract external payment processing service; provider identity is an implementation decision",
@@ -793,15 +860,15 @@
           "relationships" : [ {
             "description" : "Submits validated contact/demo intake",
             "destinationId" : "23",
-            "id" : "96",
+            "id" : "98",
             "sourceId" : "21",
             "tags" : "Relationship",
             "technology" : "HTTPS/JSON"
           }, {
             "description" : "Submits validated contact/demo intake",
             "destinationId" : "22",
-            "id" : "97",
-            "linkedRelationshipId" : "96",
+            "id" : "99",
+            "linkedRelationshipId" : "98",
             "sourceId" : "21",
             "technology" : "HTTPS/JSON"
           } ],
@@ -818,15 +885,15 @@
         "relationships" : [ {
           "description" : "Submits validated contact/demo intake",
           "destinationId" : "23",
-          "id" : "98",
-          "linkedRelationshipId" : "96",
+          "id" : "100",
+          "linkedRelationshipId" : "98",
           "sourceId" : "20",
           "technology" : "HTTPS/JSON"
         }, {
           "description" : "Submits validated contact/demo intake",
           "destinationId" : "22",
-          "id" : "99",
-          "linkedRelationshipId" : "96",
+          "id" : "101",
+          "linkedRelationshipId" : "98",
           "sourceId" : "20",
           "technology" : "HTTPS/JSON"
         } ],
@@ -844,13 +911,13 @@
           "relationships" : [ {
             "description" : "Resolves authenticated identity and requested scope",
             "destinationId" : "26",
-            "id" : "113",
+            "id" : "117",
             "sourceId" : "23",
             "tags" : "Relationship"
           }, {
             "description" : "Invokes typed commands and queries",
             "destinationId" : "24",
-            "id" : "114",
+            "id" : "118",
             "sourceId" : "23",
             "tags" : "Relationship"
           } ],
@@ -867,67 +934,67 @@
           "relationships" : [ {
             "description" : "Applies domain policies and transitions",
             "destinationId" : "25",
-            "id" : "115",
+            "id" : "119",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Requires authorized execution context",
             "destinationId" : "26",
-            "id" : "116",
+            "id" : "120",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Uses repositories and transaction ports",
             "destinationId" : "27",
-            "id" : "117",
+            "id" : "121",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Uses provider/device ports",
             "destinationId" : "28",
-            "id" : "118",
+            "id" : "122",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Records durable facts and projections",
             "destinationId" : "29",
-            "id" : "119",
+            "id" : "123",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Commercial Commitment ownership to application workflows",
             "destinationId" : "30",
-            "id" : "129",
+            "id" : "137",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Inventory Availability ownership to application workflows",
             "destinationId" : "31",
-            "id" : "130",
+            "id" : "138",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Fulfillment and Delivery ownership to application workflows",
             "destinationId" : "32",
-            "id" : "131",
+            "id" : "139",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Credit and Receivables ownership to application workflows",
             "destinationId" : "33",
-            "id" : "132",
+            "id" : "140",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Payments and Business Documents ownership to application workflows",
             "destinationId" : "34",
-            "id" : "133",
+            "id" : "141",
             "sourceId" : "24",
             "tags" : "Relationship"
           }, {
             "description" : "Maps Notifications and Traceability ownership to application workflows",
             "destinationId" : "35",
-            "id" : "134",
+            "id" : "142",
             "sourceId" : "24",
             "tags" : "Relationship"
           } ],
@@ -944,7 +1011,7 @@
           "relationships" : [ {
             "description" : "Produces domain facts for publication",
             "destinationId" : "29",
-            "id" : "120",
+            "id" : "124",
             "sourceId" : "25",
             "tags" : "Relationship"
           } ],
@@ -961,7 +1028,7 @@
           "relationships" : [ {
             "description" : "Scopes reads/writes and RLS context",
             "destinationId" : "27",
-            "id" : "121",
+            "id" : "125",
             "sourceId" : "26",
             "tags" : "Relationship"
           } ],
@@ -976,11 +1043,26 @@
             "structurizr.dsl.identifier" : "nexa.applicationApi.apiPersistence"
           },
           "relationships" : [ {
-            "description" : "Reads and writes scoped state",
+            "description" : "Reads and writes shared, Tenant-scoped state",
             "destinationId" : "50",
-            "id" : "122",
+            "id" : "126",
             "sourceId" : "27",
-            "tags" : "Relationship"
+            "tags" : "Relationship",
+            "technology" : "AS-IS"
+          }, {
+            "description" : "Resolves identity, membership and trusted Tenant routing bindings",
+            "destinationId" : "51",
+            "id" : "128",
+            "sourceId" : "27",
+            "tags" : "Relationship",
+            "technology" : "TARGET V1"
+          }, {
+            "description" : "Uses the verified Tenant database and denies operations when routing fails",
+            "destinationId" : "52",
+            "id" : "129",
+            "sourceId" : "27",
+            "tags" : "Relationship",
+            "technology" : "TARGET V1"
           } ],
           "tags" : "Element,Component",
           "technology" : "JDBC / JPA / PostgreSQL"
@@ -995,25 +1077,25 @@
           "relationships" : [ {
             "description" : "Uses payment ACL",
             "destinationId" : "11",
-            "id" : "125",
+            "id" : "133",
             "sourceId" : "28",
             "tags" : "Relationship"
           }, {
             "description" : "Uses email ACL",
             "destinationId" : "12",
-            "id" : "126",
+            "id" : "134",
             "sourceId" : "28",
             "tags" : "Relationship"
           }, {
             "description" : "Uses maps/geolocation ACL",
             "destinationId" : "13",
-            "id" : "127",
+            "id" : "135",
             "sourceId" : "28",
             "tags" : "Relationship"
           }, {
-            "description" : "Uses storage and evidence ACL",
-            "destinationId" : "51",
-            "id" : "128",
+            "description" : "Enforces storage and evidence authorization. The isolation profile uses each Tenant's registered resource.",
+            "destinationId" : "53",
+            "id" : "136",
             "sourceId" : "28",
             "tags" : "Relationship"
           } ],
@@ -1030,13 +1112,28 @@
           "relationships" : [ {
             "description" : "Stores outbox, inbox, leases and projections",
             "destinationId" : "50",
-            "id" : "123",
+            "id" : "127",
             "sourceId" : "29",
-            "tags" : "Relationship"
+            "tags" : "Relationship",
+            "technology" : "AS-IS"
+          }, {
+            "description" : "Stores central governance and provisioning work",
+            "destinationId" : "51",
+            "id" : "130",
+            "sourceId" : "29",
+            "tags" : "Relationship",
+            "technology" : "TARGET V1"
+          }, {
+            "description" : "Stores Tenant-local business reliability state",
+            "destinationId" : "52",
+            "id" : "131",
+            "sourceId" : "29",
+            "tags" : "Relationship",
+            "technology" : "TARGET V1"
           }, {
             "description" : "Later publishes committed outbox facts at-least-once after transaction",
             "destinationId" : "28",
-            "id" : "124",
+            "id" : "132",
             "sourceId" : "29",
             "tags" : "Relationship"
           } ],
@@ -1053,19 +1150,19 @@
           "relationships" : [ {
             "description" : "Requires atomic inventory protection",
             "destinationId" : "31",
-            "id" : "135",
+            "id" : "143",
             "sourceId" : "30",
             "tags" : "Relationship"
           }, {
             "description" : "Requires applicable atomic credit decision",
             "destinationId" : "33",
-            "id" : "136",
+            "id" : "144",
             "sourceId" : "30",
             "tags" : "Relationship"
           }, {
             "description" : "Passes confirmed order execution intent",
             "destinationId" : "32",
-            "id" : "137",
+            "id" : "145",
             "sourceId" : "30",
             "tags" : "Relationship"
           } ],
@@ -1082,7 +1179,7 @@
           "relationships" : [ {
             "description" : "Supplies Physical Allocation contract",
             "destinationId" : "32",
-            "id" : "138",
+            "id" : "146",
             "sourceId" : "31",
             "tags" : "Relationship"
           } ],
@@ -1099,7 +1196,7 @@
           "relationships" : [ {
             "description" : "Publishes committed operational facts after transaction",
             "destinationId" : "35",
-            "id" : "140",
+            "id" : "148",
             "sourceId" : "32",
             "tags" : "Relationship"
           } ],
@@ -1126,7 +1223,7 @@
           "relationships" : [ {
             "description" : "Applies confirmed Payment to Receivable by stable reference",
             "destinationId" : "33",
-            "id" : "139",
+            "id" : "147",
             "sourceId" : "34",
             "tags" : "Relationship"
           } ],
@@ -1143,7 +1240,7 @@
           "tags" : "Element,Component",
           "technology" : "Domain ownership mapping"
         } ],
-        "description" : "Authoritative application and domain behavior, tenant enforcement, workflows, integrations and persistence orchestration",
+        "description" : "Shared API and modular monolith for all Tenants. Owns business decisions, Tenant/Workspace authorization, workflows and trusted resource routing.",
         "documentation" : { },
         "id" : "22",
         "name" : "Nexa API",
@@ -1151,37 +1248,51 @@
           "structurizr.dsl.identifier" : "nexa.applicationApi"
         },
         "relationships" : [ {
-          "description" : "Reads and writes scoped transactional state",
+          "description" : "Reads and writes shared, Tenant-scoped state",
           "destinationId" : "50",
-          "id" : "108",
+          "id" : "110",
           "sourceId" : "22",
           "tags" : "Relationship",
-          "technology" : "SQL/JDBC"
+          "technology" : "SQL/JDBC; AS-IS"
         }, {
-          "description" : "Stores and retrieves authorized evidence and documents",
+          "description" : "Resolves authority and trusted provisioned Tenant bindings",
           "destinationId" : "51",
-          "id" : "109",
+          "id" : "111",
+          "sourceId" : "22",
+          "tags" : "Relationship",
+          "technology" : "SQL/JDBC; TARGET V1"
+        }, {
+          "description" : "Requires a verified Tenant/Workspace binding and uses only that Tenant's database credentials",
+          "destinationId" : "52",
+          "id" : "112",
+          "sourceId" : "22",
+          "tags" : "Relationship",
+          "technology" : "SQL/JDBC; TARGET V1"
+        }, {
+          "description" : "Stores and retrieves authorized evidence and documents through the configured storage boundary",
+          "destinationId" : "53",
+          "id" : "113",
           "sourceId" : "22",
           "tags" : "Relationship",
           "technology" : "S3-compatible API"
         }, {
           "description" : "Uses payment ACL",
           "destinationId" : "11",
-          "id" : "110",
+          "id" : "114",
           "sourceId" : "22",
           "tags" : "Relationship",
           "technology" : "Provider API / HTTPS"
         }, {
           "description" : "Uses email ACL",
           "destinationId" : "12",
-          "id" : "111",
+          "id" : "115",
           "sourceId" : "22",
           "tags" : "Relationship",
           "technology" : "Provider API / HTTPS"
         }, {
           "description" : "Uses maps/geolocation ACL",
           "destinationId" : "13",
-          "id" : "112",
+          "id" : "116",
           "sourceId" : "22",
           "tags" : "Relationship",
           "technology" : "Provider API / HTTPS"
@@ -1200,13 +1311,13 @@
           "relationships" : [ {
             "description" : "Applies surface/capability navigation",
             "destinationId" : "39",
-            "id" : "141",
+            "id" : "149",
             "sourceId" : "37",
             "tags" : "Relationship"
           }, {
             "description" : "Selects authenticated shell",
             "destinationId" : "38",
-            "id" : "142",
+            "id" : "150",
             "sourceId" : "37",
             "tags" : "Relationship"
           } ],
@@ -1223,7 +1334,7 @@
           "relationships" : [ {
             "description" : "Hosts feature projections",
             "destinationId" : "40",
-            "id" : "143",
+            "id" : "151",
             "sourceId" : "38",
             "tags" : "Relationship"
           } ],
@@ -1240,7 +1351,7 @@
           "relationships" : [ {
             "description" : "Controls action availability",
             "destinationId" : "40",
-            "id" : "144",
+            "id" : "152",
             "sourceId" : "39",
             "tags" : "Relationship"
           } ],
@@ -1257,13 +1368,13 @@
           "relationships" : [ {
             "description" : "Loads and mutates API state",
             "destinationId" : "41",
-            "id" : "145",
+            "id" : "153",
             "sourceId" : "40",
             "tags" : "Relationship"
           }, {
             "description" : "Renders state and accessibility primitives",
             "destinationId" : "42",
-            "id" : "148",
+            "id" : "156",
             "sourceId" : "40",
             "tags" : "Relationship"
           } ],
@@ -1280,14 +1391,14 @@
           "relationships" : [ {
             "description" : "Uses HTTP/API contracts",
             "destinationId" : "23",
-            "id" : "146",
+            "id" : "154",
             "sourceId" : "41",
             "tags" : "Relationship"
           }, {
             "description" : "Uses HTTP/API contracts",
             "destinationId" : "22",
-            "id" : "147",
-            "linkedRelationshipId" : "146",
+            "id" : "155",
+            "linkedRelationshipId" : "154",
             "sourceId" : "41"
           } ],
           "tags" : "Element,Component",
@@ -1313,14 +1424,14 @@
         "relationships" : [ {
           "description" : "Uses authoritative API contracts",
           "destinationId" : "22",
-          "id" : "100",
+          "id" : "102",
           "sourceId" : "36",
           "tags" : "Relationship",
           "technology" : "HTTPS/JSON"
         }, {
           "description" : "Uses authoritative API presentation contracts",
           "destinationId" : "23",
-          "id" : "104",
+          "id" : "106",
           "sourceId" : "36",
           "tags" : "Relationship",
           "technology" : "HTTPS/JSON"
@@ -1339,13 +1450,13 @@
           "relationships" : [ {
             "description" : "Applies relationship navigation",
             "destinationId" : "46",
-            "id" : "149",
+            "id" : "157",
             "sourceId" : "44",
             "tags" : "Relationship"
           }, {
             "description" : "Selects authenticated Buyer shell",
             "destinationId" : "45",
-            "id" : "150",
+            "id" : "158",
             "sourceId" : "44",
             "tags" : "Relationship"
           } ],
@@ -1362,7 +1473,7 @@
           "relationships" : [ {
             "description" : "Hosts Buyer projections",
             "destinationId" : "47",
-            "id" : "151",
+            "id" : "159",
             "sourceId" : "45",
             "tags" : "Relationship"
           } ],
@@ -1379,7 +1490,7 @@
           "relationships" : [ {
             "description" : "Controls allowed actions",
             "destinationId" : "47",
-            "id" : "152",
+            "id" : "160",
             "sourceId" : "46",
             "tags" : "Relationship"
           } ],
@@ -1396,13 +1507,13 @@
           "relationships" : [ {
             "description" : "Loads and mutates Buyer API state",
             "destinationId" : "48",
-            "id" : "153",
+            "id" : "161",
             "sourceId" : "47",
             "tags" : "Relationship"
           }, {
             "description" : "Renders state and accessibility primitives",
             "destinationId" : "49",
-            "id" : "156",
+            "id" : "164",
             "sourceId" : "47",
             "tags" : "Relationship"
           } ],
@@ -1419,14 +1530,14 @@
           "relationships" : [ {
             "description" : "Uses Buyer HTTP/API contracts",
             "destinationId" : "23",
-            "id" : "154",
+            "id" : "162",
             "sourceId" : "48",
             "tags" : "Relationship"
           }, {
             "description" : "Uses Buyer HTTP/API contracts",
             "destinationId" : "22",
-            "id" : "155",
-            "linkedRelationshipId" : "154",
+            "id" : "163",
+            "linkedRelationshipId" : "162",
             "sourceId" : "48"
           } ],
           "tags" : "Element,Component",
@@ -1452,14 +1563,14 @@
         "relationships" : [ {
           "description" : "Uses authoritative Buyer contracts",
           "destinationId" : "22",
-          "id" : "101",
+          "id" : "103",
           "sourceId" : "43",
           "tags" : "Relationship",
           "technology" : "HTTPS/JSON"
         }, {
           "description" : "Uses authoritative Buyer API presentation contracts",
           "destinationId" : "23",
-          "id" : "105",
+          "id" : "107",
           "sourceId" : "43",
           "tags" : "Relationship",
           "technology" : "HTTPS/JSON"
@@ -1467,19 +1578,39 @@
         "tags" : "Element,Container",
         "technology" : "Angular 22 / TypeScript"
       }, {
-        "description" : "Authoritative relational persistence for current Nexa transactional and configuration data",
+        "description" : "Shared-database integration baseline for identity, Tenant governance and logically isolated Tenant business data",
         "documentation" : { },
         "id" : "50",
-        "name" : "PostgreSQL",
+        "name" : "PostgreSQL (Shared AS-IS)",
         "properties" : {
           "structurizr.dsl.identifier" : "nexa.postgresqlDatabase"
         },
-        "tags" : "Element,Container",
+        "tags" : "Element,Container,AS-IS",
         "technology" : "PostgreSQL"
       }, {
-        "description" : "Tenant-owned documents, media and evidence through an S3-compatible boundary",
+        "description" : "Central relational store for identity, membership, authorization, Tenant registration and trusted resource bindings",
         "documentation" : { },
         "id" : "51",
+        "name" : "Central Identity and Tenant Governance Database",
+        "properties" : {
+          "structurizr.dsl.identifier" : "nexa.centralIdentityDatabase"
+        },
+        "tags" : "Element,Container,TARGET V1,OWNER-ACCEPTED",
+        "technology" : "PostgreSQL"
+      }, {
+        "description" : "Physically independent business database for one Tenant with its own scoped credentials and verified Workspace binding",
+        "documentation" : { },
+        "id" : "52",
+        "name" : "Tenant Business Database (one per Tenant)",
+        "properties" : {
+          "structurizr.dsl.identifier" : "nexa.tenantBusinessDatabase"
+        },
+        "tags" : "Element,Container,TARGET V1,OWNER-ACCEPTED",
+        "technology" : "PostgreSQL"
+      }, {
+        "description" : "Tenant-owned documents, media and evidence. The isolation TARGET resolves a registered resource with own credentials and effective permissions for each Tenant.",
+        "documentation" : { },
+        "id" : "53",
         "name" : "Object Storage",
         "properties" : {
           "structurizr.dsl.identifier" : "nexa.objectStorage"
@@ -1488,78 +1619,78 @@
         "technology" : "S3-compatible Object Storage"
       }, {
         "components" : [ {
-          "description" : "Compose UI, navigation, ViewModels, UiState, UiActions and accessible loading/error/stale/conflict states",
+          "description" : "Flutter views, navigation, view models and accessible loading, error, stale and conflict states",
           "documentation" : { },
-          "id" : "53",
+          "id" : "55",
           "name" : "Operations Presentation",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsPresentation"
           },
           "relationships" : [ {
             "description" : "Invokes explicit client use cases",
-            "destinationId" : "54",
-            "id" : "157",
-            "sourceId" : "53",
+            "destinationId" : "56",
+            "id" : "165",
+            "sourceId" : "55",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
-          "technology" : "Jetpack Compose"
+          "technology" : "Flutter presentation"
         }, {
-          "description" : "Workflow orchestration, command preparation, freshness checks, explicit retry decisions and idempotency-key reuse; no server-domain authority",
+          "description" : "Workflow orchestration, command preparation, freshness checks, explicit retry decisions and idempotency-key reuse under server authority",
           "documentation" : { },
-          "id" : "54",
+          "id" : "56",
           "name" : "Operations Application / Use Cases",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsApplication"
           },
           "relationships" : [ {
             "description" : "Uses client data boundary",
-            "destinationId" : "55",
-            "id" : "158",
-            "sourceId" : "54",
+            "destinationId" : "57",
+            "id" : "166",
+            "sourceId" : "56",
             "tags" : "Relationship"
           }, {
             "description" : "Uses device capabilities through adapters",
-            "destinationId" : "58",
-            "id" : "159",
-            "sourceId" : "54",
+            "destinationId" : "60",
+            "id" : "167",
+            "sourceId" : "56",
             "tags" : "Relationship"
           }, {
-            "description" : "Schedules only safe retryable client work",
-            "destinationId" : "59",
-            "id" : "160",
-            "sourceId" : "54",
+            "description" : "Coordinates only safe retryable client work",
+            "destinationId" : "61",
+            "id" : "168",
+            "sourceId" : "56",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
-          "technology" : "Kotlin application layer"
+          "technology" : "Dart application layer"
         }, {
           "description" : "Client data boundary, remote/local mediation, safe cache/staging and mapping",
           "documentation" : { },
-          "id" : "55",
+          "id" : "57",
           "name" : "Operations Repositories",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsRepositories"
           },
           "relationships" : [ {
             "description" : "Reads and writes API contract data",
-            "destinationId" : "56",
-            "id" : "161",
-            "sourceId" : "55",
+            "destinationId" : "58",
+            "id" : "169",
+            "sourceId" : "57",
             "tags" : "Relationship"
           }, {
             "description" : "Reads/writes safe client-local state and staging",
-            "destinationId" : "57",
-            "id" : "162",
-            "sourceId" : "55",
+            "destinationId" : "59",
+            "id" : "170",
+            "sourceId" : "57",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
-          "technology" : "Kotlin repositories"
+          "technology" : "Dart repositories"
         }, {
           "description" : "Nexa API contracts only",
           "documentation" : { },
-          "id" : "56",
+          "id" : "58",
           "name" : "Nexa API Remote Data Source",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsRemoteDataSource"
@@ -1567,94 +1698,94 @@
           "relationships" : [ {
             "description" : "Uses authoritative Nexa API contracts",
             "destinationId" : "23",
-            "id" : "164",
-            "sourceId" : "56",
+            "id" : "172",
+            "sourceId" : "58",
             "tags" : "Relationship"
           }, {
             "description" : "Uses authoritative Nexa API contracts",
             "destinationId" : "22",
-            "id" : "165",
-            "linkedRelationshipId" : "164",
-            "sourceId" : "56"
+            "id" : "173",
+            "linkedRelationshipId" : "172",
+            "sourceId" : "58"
           } ],
           "tags" : "Element,Component",
           "technology" : "HTTPS/JSON"
         }, {
-          "description" : "DataStore, Room only where structured persistence is justified, temporary evidence/drafts/retry metadata; no authoritative business truth and no generic offline synchronization",
+          "description" : "Safe temporary evidence, drafts and retry metadata under current scope; no authoritative business truth and no generic offline synchronization",
           "documentation" : { },
-          "id" : "57",
+          "id" : "59",
           "name" : "Operations Local State & Staging",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsLocalState"
           },
           "tags" : "Element,Component",
-          "technology" : "Android client-local storage"
+          "technology" : "Flutter client-local storage"
         }, {
-          "description" : "Camera, Barcode/QR input, secure storage/Keystore, external navigation and connectivity; camera evidence is optional and policy-authorized",
+          "description" : "Camera, barcode/QR input, secure storage, external navigation and connectivity. Camera evidence is optional and policy-authorized.",
           "documentation" : { },
-          "id" : "58",
+          "id" : "60",
           "name" : "Device Capability Adapters",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsDeviceAdapters"
           },
           "tags" : "Element,Component",
-          "technology" : "Android platform adapters"
+          "technology" : "Flutter platform adapters"
         }, {
-          "description" : "WorkManager-style persistent retries only for safe retryable client work; refetches and revalidates server state",
+          "description" : "Only safe retryable client work under the original authorized scope, with server state refetched and authority revalidated",
           "documentation" : { },
-          "id" : "59",
-          "name" : "Background Retry / Work Coordinator",
+          "id" : "61",
+          "name" : "Retry / Work Coordinator",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.operationsMobile.operationsBackgroundRetry"
           },
           "relationships" : [ {
             "description" : "Reuses explicit retry and freshness policy",
-            "destinationId" : "55",
-            "id" : "163",
-            "sourceId" : "59",
+            "destinationId" : "57",
+            "id" : "171",
+            "sourceId" : "61",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
-          "technology" : "Android WorkManager-style coordination"
+          "technology" : "Dart client coordination"
         } ],
-        "description" : "TARGET V1 / OWNER-ACCEPTED surface for Warehouse, Dispatch and Driver work. Partial unmerged Android/Kotlin/Compose work remains AS-IS evidence; the canonical construction technology is accepted, while implementation and Product acceptance remain separate gates.",
+        "description" : "Active Flutter implementation for field sales, Warehouse, Dispatch and Driver work. Flutter/Dart is the maintained implementation. Product acceptance remains a separate gate.",
         "documentation" : { },
-        "id" : "52",
+        "id" : "54",
         "name" : "Nexa Operations Mobile",
         "properties" : {
           "structurizr.dsl.identifier" : "nexa.operationsMobile"
         },
         "relationships" : [ {
-          "description" : "Uses authoritative API contracts; explicit retries refetch and revalidate server state",
+          "description" : "Uses authoritative workforce API contracts and revalidates server state before retry",
           "destinationId" : "22",
-          "id" : "102",
-          "sourceId" : "52",
+          "id" : "104",
+          "sourceId" : "54",
           "tags" : "Relationship",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "technology" : "HTTPS/JSON"
         }, {
           "description" : "Uses authoritative API presentation contracts",
           "destinationId" : "23",
-          "id" : "106",
-          "sourceId" : "52",
+          "id" : "108",
+          "sourceId" : "54",
           "tags" : "Relationship",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "technology" : "HTTPS/JSON"
         } ],
-        "tags" : "Element,Container,TARGET V1,OWNER-ACCEPTED",
-        "technology" : "Android / Kotlin / Jetpack Compose"
+        "tags" : "Element,Container,AS-IS,TARGET V1,OWNER-ACCEPTED",
+        "technology" : "Flutter / Dart / Android + iOS"
       }, {
         "components" : [ {
           "description" : "Flutter Views/Widgets, ViewModels, UI state/actions and navigation",
           "documentation" : { },
-          "id" : "61",
+          "id" : "63",
           "name" : "Buyer Presentation",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerPresentation"
           },
           "relationships" : [ {
             "description" : "Invokes explicit client use cases",
-            "destinationId" : "62",
-            "id" : "166",
-            "sourceId" : "61",
+            "destinationId" : "64",
+            "id" : "174",
+            "sourceId" : "63",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
@@ -1662,22 +1793,22 @@
         }, {
           "description" : "Delivery attention, handoff verification, receipt/discrepancy preparation and selected commercial/financial convenience flows under server authority",
           "documentation" : { },
-          "id" : "62",
+          "id" : "64",
           "name" : "Buyer Application / Use Cases",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerApplication"
           },
           "relationships" : [ {
             "description" : "Uses client data boundary",
-            "destinationId" : "63",
-            "id" : "167",
-            "sourceId" : "62",
+            "destinationId" : "65",
+            "id" : "175",
+            "sourceId" : "64",
             "tags" : "Relationship"
           }, {
             "description" : "Uses platform capabilities through adapters",
-            "destinationId" : "66",
-            "id" : "168",
-            "sourceId" : "62",
+            "destinationId" : "68",
+            "id" : "176",
+            "sourceId" : "64",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
@@ -1685,22 +1816,22 @@
         }, {
           "description" : "Safe client state, refresh, mapping and retry/error handling",
           "documentation" : { },
-          "id" : "63",
+          "id" : "65",
           "name" : "Buyer Repositories",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerRepositories"
           },
           "relationships" : [ {
             "description" : "Reads and writes API contract data",
-            "destinationId" : "64",
-            "id" : "169",
-            "sourceId" : "63",
+            "destinationId" : "66",
+            "id" : "177",
+            "sourceId" : "65",
             "tags" : "Relationship"
           }, {
             "description" : "Reads/writes safe projections and harmless drafts",
-            "destinationId" : "65",
-            "id" : "170",
-            "sourceId" : "63",
+            "destinationId" : "67",
+            "id" : "178",
+            "sourceId" : "65",
             "tags" : "Relationship"
           } ],
           "tags" : "Element,Component",
@@ -1708,7 +1839,7 @@
         }, {
           "description" : "Portal/Nexa API native-client contracts",
           "documentation" : { },
-          "id" : "64",
+          "id" : "66",
           "name" : "Nexa API Remote Services",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerRemoteServices"
@@ -1716,22 +1847,22 @@
           "relationships" : [ {
             "description" : "Uses authoritative Portal/Nexa API contracts",
             "destinationId" : "23",
-            "id" : "171",
-            "sourceId" : "64",
+            "id" : "179",
+            "sourceId" : "66",
             "tags" : "Relationship"
           }, {
             "description" : "Uses authoritative Portal/Nexa API contracts",
             "destinationId" : "22",
-            "id" : "172",
-            "linkedRelationshipId" : "171",
-            "sourceId" : "64"
+            "id" : "180",
+            "linkedRelationshipId" : "179",
+            "sourceId" : "66"
           } ],
           "tags" : "Element,Component",
           "technology" : "HTTPS/JSON"
         }, {
           "description" : "Safe recent projections, harmless receipt/discrepancy drafts, freshness/retry metadata and no business authority",
           "documentation" : { },
-          "id" : "65",
+          "id" : "67",
           "name" : "Buyer Local State & Drafts",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerLocalState"
@@ -1741,7 +1872,7 @@
         }, {
           "description" : "Camera/QR input, secure platform storage, deep links and notifications only when accepted",
           "documentation" : { },
-          "id" : "66",
+          "id" : "68",
           "name" : "Buyer Platform Adapters",
           "properties" : {
             "structurizr.dsl.identifier" : "nexa.buyerMobile.buyerPlatformAdapters"
@@ -1749,29 +1880,29 @@
           "tags" : "Element,Component",
           "technology" : "Flutter platform adapters"
         } ],
-        "description" : "TARGET V1 / OWNER-ACCEPTED surface for critical Delivery updates, handoff, receipt and discrepancy. The client is not implemented; Flutter/Dart Android+iOS is the accepted construction technology and Product acceptance remains a separate gate.",
+        "description" : "Active Flutter implementation for Buyer self-service, including purchasing, payments and Delivery tracking, handoff, receipt and discrepancy. Product acceptance remains a separate gate.",
         "documentation" : { },
-        "id" : "60",
+        "id" : "62",
         "name" : "Nexa Buyer Mobile",
         "properties" : {
           "structurizr.dsl.identifier" : "nexa.buyerMobile"
         },
         "relationships" : [ {
-          "description" : "Uses authoritative Buyer API contracts; fresh state is refetched from the server",
+          "description" : "Uses authoritative Buyer API contracts and refetches current server state",
           "destinationId" : "22",
-          "id" : "103",
-          "sourceId" : "60",
+          "id" : "105",
+          "sourceId" : "62",
           "tags" : "Relationship",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "technology" : "HTTPS/JSON"
         }, {
           "description" : "Uses authoritative Buyer API presentation contracts",
           "destinationId" : "23",
-          "id" : "107",
-          "sourceId" : "60",
+          "id" : "109",
+          "sourceId" : "62",
           "tags" : "Relationship",
-          "technology" : "HTTPS/JSON; V1 TARGET"
+          "technology" : "HTTPS/JSON"
         } ],
-        "tags" : "Element,Container,TARGET V1,OWNER-ACCEPTED",
+        "tags" : "Element,Container,AS-IS,TARGET V1,OWNER-ACCEPTED",
         "technology" : "Flutter / Dart / Android + iOS"
       } ],
       "description" : "Multi-tenant B2B SaaS platform coordinating B2B commercial commitments, inventory availability, fulfillment and delivery for importers and distributors",
@@ -1784,28 +1915,28 @@
       "relationships" : [ {
         "description" : "Uses abstract payment services",
         "destinationId" : "11",
-        "id" : "78",
+        "id" : "80",
         "sourceId" : "19",
         "tags" : "Relationship",
         "technology" : "Provider API / HTTPS"
       }, {
         "description" : "Uses abstract email delivery",
         "destinationId" : "12",
-        "id" : "79",
+        "id" : "81",
         "sourceId" : "19",
         "tags" : "Relationship",
         "technology" : "Provider API / HTTPS"
       }, {
         "description" : "Uses abstract maps/geolocation services",
         "destinationId" : "13",
-        "id" : "80",
+        "id" : "82",
         "sourceId" : "19",
         "tags" : "Relationship",
         "technology" : "Provider API / HTTPS"
       }, {
         "description" : "Future/open provider runway; selection and Product channel acceptance remain open",
         "destinationId" : "14",
-        "id" : "81",
+        "id" : "83",
         "sourceId" : "19",
         "tags" : "Relationship",
         "technology" : "Provider API / HTTPS; future"
@@ -1830,7 +1961,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "Observed API technical component view; target semantics remain explicitly separated",
+      "description" : "Shared-database API integration baseline",
       "elements" : [ {
         "id" : "11",
         "x" : 0,
@@ -1876,7 +2007,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "51",
+        "id" : "53",
         "x" : 0,
         "y" : 0
       } ],
@@ -1885,14 +2016,6 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 6,
       "relationships" : [ {
-        "id" : "113"
-      }, {
-        "id" : "114"
-      }, {
-        "id" : "115"
-      }, {
-        "id" : "116"
-      }, {
         "id" : "117"
       }, {
         "id" : "118"
@@ -1915,7 +2038,15 @@
       }, {
         "id" : "127"
       }, {
-        "id" : "128"
+        "id" : "132"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "134"
+      }, {
+        "id" : "135"
+      }, {
+        "id" : "136"
       } ]
     }, {
       "automaticLayout" : {
@@ -1926,7 +2057,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "TARGET API technical architecture: presentation, application, domain, access, persistence, integrations and reliability",
+      "description" : "Shared API resolves authorization centrally and routes each operation to its verified Tenant database and registered resources",
       "elements" : [ {
         "id" : "11",
         "x" : 0,
@@ -1968,11 +2099,15 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "51",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "51",
+        "id" : "52",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "53",
         "x" : 0,
         "y" : 0
       } ],
@@ -1981,14 +2116,6 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 7,
       "relationships" : [ {
-        "id" : "113"
-      }, {
-        "id" : "114"
-      }, {
-        "id" : "115"
-      }, {
-        "id" : "116"
-      }, {
         "id" : "117"
       }, {
         "id" : "118"
@@ -2007,11 +2134,23 @@
       }, {
         "id" : "125"
       }, {
-        "id" : "126"
-      }, {
-        "id" : "127"
-      }, {
         "id" : "128"
+      }, {
+        "id" : "129"
+      }, {
+        "id" : "130"
+      }, {
+        "id" : "131"
+      }, {
+        "id" : "132"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "134"
+      }, {
+        "id" : "135"
+      }, {
+        "id" : "136"
       } ]
     }, {
       "automaticLayout" : {
@@ -2061,23 +2200,7 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 8,
       "relationships" : [ {
-        "id" : "115"
-      }, {
-        "id" : "129"
-      }, {
-        "id" : "130"
-      }, {
-        "id" : "131"
-      }, {
-        "id" : "132"
-      }, {
-        "id" : "133"
-      }, {
-        "id" : "134"
-      }, {
-        "id" : "135"
-      }, {
-        "id" : "136"
+        "id" : "119"
       }, {
         "id" : "137"
       }, {
@@ -2086,6 +2209,22 @@
         "id" : "139"
       }, {
         "id" : "140"
+      }, {
+        "id" : "141"
+      }, {
+        "id" : "142"
+      }, {
+        "id" : "143"
+      }, {
+        "id" : "144"
+      }, {
+        "id" : "145"
+      }, {
+        "id" : "146"
+      }, {
+        "id" : "147"
+      }, {
+        "id" : "148"
       } ]
     }, {
       "automaticLayout" : {
@@ -2096,7 +2235,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "Target identity, Tenant access and Buyer relationship seams",
+      "description" : "Target identity and Tenant access resolve centrally before business routing",
       "elements" : [ {
         "id" : "23",
         "x" : 0,
@@ -2117,23 +2256,29 @@
         "id" : "29",
         "x" : 0,
         "y" : 0
+      }, {
+        "id" : "51",
+        "x" : 0,
+        "y" : 0
       } ],
       "externalContainerBoundariesVisible" : false,
       "key" : "Nexa-API-IdentityTenantCustomer-TARGET",
       "name" : "Component View: Nexa - Nexa API",
       "order" : 9,
       "relationships" : [ {
-        "id" : "113"
+        "id" : "117"
       }, {
-        "id" : "114"
-      }, {
-        "id" : "115"
-      }, {
-        "id" : "116"
+        "id" : "118"
       }, {
         "id" : "119"
       }, {
         "id" : "120"
+      }, {
+        "id" : "123"
+      }, {
+        "id" : "124"
+      }, {
+        "id" : "130"
       } ]
     }, {
       "automaticLayout" : {
@@ -2144,7 +2289,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "Target Sales Commitment and Inventory Availability seams",
+      "description" : "Target Sales Commitment and Inventory Availability use the scoped Tenant business database",
       "elements" : [ {
         "id" : "24",
         "x" : 0,
@@ -2170,7 +2315,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "51",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -2179,23 +2328,25 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 10,
       "relationships" : [ {
-        "id" : "115"
-      }, {
         "id" : "119"
-      }, {
-        "id" : "120"
       }, {
         "id" : "123"
       }, {
-        "id" : "129"
+        "id" : "124"
       }, {
         "id" : "130"
       }, {
-        "id" : "132"
+        "id" : "131"
       }, {
-        "id" : "135"
+        "id" : "137"
       }, {
-        "id" : "136"
+        "id" : "138"
+      }, {
+        "id" : "140"
+      }, {
+        "id" : "143"
+      }, {
+        "id" : "144"
       } ]
     }, {
       "automaticLayout" : {
@@ -2206,7 +2357,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "Target Fulfillment, Dispatch, Delivery and continuation seams",
+      "description" : "Target Fulfillment, Dispatch, Delivery and continuation use the scoped Tenant business database",
       "elements" : [ {
         "id" : "29",
         "x" : 0,
@@ -2224,7 +2375,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -2233,11 +2384,11 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 11,
       "relationships" : [ {
-        "id" : "123"
+        "id" : "131"
       }, {
-        "id" : "138"
+        "id" : "146"
       }, {
-        "id" : "140"
+        "id" : "148"
       } ]
     }, {
       "automaticLayout" : {
@@ -2248,7 +2399,7 @@
         "vertices" : true
       },
       "containerId" : "22",
-      "description" : "Target Credit, Payments and Business Documents seams",
+      "description" : "Target Credit, Payments and Business Documents use the scoped Tenant business database",
       "elements" : [ {
         "id" : "11",
         "x" : 0,
@@ -2274,11 +2425,15 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "51",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "51",
+        "id" : "52",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "53",
         "x" : 0,
         "y" : 0
       } ],
@@ -2287,15 +2442,17 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 12,
       "relationships" : [ {
-        "id" : "123"
+        "id" : "130"
       }, {
-        "id" : "124"
+        "id" : "131"
       }, {
-        "id" : "125"
+        "id" : "132"
       }, {
-        "id" : "128"
+        "id" : "133"
       }, {
-        "id" : "139"
+        "id" : "136"
+      }, {
+        "id" : "147"
       } ]
     }, {
       "automaticLayout" : {
@@ -2336,7 +2493,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "51",
+        "id" : "53",
         "x" : 0,
         "y" : 0
       } ],
@@ -2345,21 +2502,21 @@
       "name" : "Component View: Nexa - Nexa API",
       "order" : 13,
       "relationships" : [ {
-        "id" : "118"
-      }, {
-        "id" : "119"
+        "id" : "122"
       }, {
         "id" : "123"
       }, {
-        "id" : "124"
-      }, {
-        "id" : "125"
-      }, {
-        "id" : "126"
-      }, {
         "id" : "127"
       }, {
-        "id" : "128"
+        "id" : "132"
+      }, {
+        "id" : "133"
+      }, {
+        "id" : "134"
+      }, {
+        "id" : "135"
+      }, {
+        "id" : "136"
       } ]
     }, {
       "automaticLayout" : {
@@ -2405,19 +2562,19 @@
       "name" : "Component View: Nexa - Nexa Platform",
       "order" : 14,
       "relationships" : [ {
-        "id" : "141"
+        "id" : "149"
       }, {
-        "id" : "142"
+        "id" : "150"
       }, {
-        "id" : "143"
+        "id" : "151"
       }, {
-        "id" : "144"
+        "id" : "152"
       }, {
-        "id" : "145"
+        "id" : "153"
       }, {
-        "id" : "146"
+        "id" : "154"
       }, {
-        "id" : "148"
+        "id" : "156"
       } ]
     }, {
       "automaticLayout" : {
@@ -2463,19 +2620,19 @@
       "name" : "Component View: Nexa - Nexa Buyer Portal",
       "order" : 15,
       "relationships" : [ {
-        "id" : "149"
+        "id" : "157"
       }, {
-        "id" : "150"
+        "id" : "158"
       }, {
-        "id" : "151"
+        "id" : "159"
       }, {
-        "id" : "152"
+        "id" : "160"
       }, {
-        "id" : "153"
+        "id" : "161"
       }, {
-        "id" : "154"
+        "id" : "162"
       }, {
-        "id" : "156"
+        "id" : "164"
       } ]
     }, {
       "automaticLayout" : {
@@ -2501,7 +2658,7 @@
       "name" : "Component View: Nexa - Nexa Website",
       "order" : 16,
       "relationships" : [ {
-        "id" : "96"
+        "id" : "98"
       } ]
     }, {
       "automaticLayout" : {
@@ -2511,18 +2668,10 @@
         "rankSeparation" : 100,
         "vertices" : true
       },
-      "containerId" : "52",
-      "description" : "OWNER-ACCEPTED V1 Operations Mobile construction decomposition; Android/Kotlin/Compose is canonical, while implementation and Product acceptance remain separate gates",
+      "containerId" : "54",
+      "description" : "Owner-accepted V1 Operations Mobile construction decomposition in Flutter and Dart for Android and iOS",
       "elements" : [ {
         "id" : "23",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "53",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "54",
         "x" : 0,
         "y" : 0
       }, {
@@ -2545,27 +2694,35 @@
         "id" : "59",
         "x" : 0,
         "y" : 0
+      }, {
+        "id" : "60",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "61",
+        "x" : 0,
+        "y" : 0
       } ],
       "externalContainerBoundariesVisible" : false,
       "key" : "Nexa-Operations-Mobile-TARGET",
       "name" : "Component View: Nexa - Nexa Operations Mobile",
       "order" : 17,
       "relationships" : [ {
-        "id" : "157"
+        "id" : "165"
       }, {
-        "id" : "158"
+        "id" : "166"
       }, {
-        "id" : "159"
+        "id" : "167"
       }, {
-        "id" : "160"
+        "id" : "168"
       }, {
-        "id" : "161"
+        "id" : "169"
       }, {
-        "id" : "162"
+        "id" : "170"
       }, {
-        "id" : "163"
+        "id" : "171"
       }, {
-        "id" : "164"
+        "id" : "172"
       } ]
     }, {
       "automaticLayout" : {
@@ -2575,18 +2732,10 @@
         "rankSeparation" : 100,
         "vertices" : true
       },
-      "containerId" : "60",
-      "description" : "OWNER-ACCEPTED V1 Buyer Mobile construction decomposition; Flutter/Dart Android+iOS is canonical, the client is not implemented and Product acceptance remains a separate gate",
+      "containerId" : "62",
+      "description" : "Owner-accepted V1 Buyer Mobile construction decomposition in Flutter and Dart for Android and iOS",
       "elements" : [ {
         "id" : "23",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "61",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "62",
         "x" : 0,
         "y" : 0
       }, {
@@ -2605,23 +2754,31 @@
         "id" : "66",
         "x" : 0,
         "y" : 0
+      }, {
+        "id" : "67",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "68",
+        "x" : 0,
+        "y" : 0
       } ],
       "externalContainerBoundariesVisible" : false,
       "key" : "Nexa-Buyer-Mobile-TARGET",
       "name" : "Component View: Nexa - Nexa Buyer Mobile",
       "order" : 18,
       "relationships" : [ {
-        "id" : "166"
+        "id" : "174"
       }, {
-        "id" : "167"
+        "id" : "175"
       }, {
-        "id" : "168"
+        "id" : "176"
       }, {
-        "id" : "169"
+        "id" : "177"
       }, {
-        "id" : "170"
+        "id" : "178"
       }, {
-        "id" : "171"
+        "id" : "179"
       } ]
     } ],
     "configuration" : {
@@ -2685,129 +2842,7 @@
         "rankSeparation" : 100,
         "vertices" : true
       },
-      "description" : "Integrated AS-IS containers exclude the unmerged Operations Mobile preview; Buyer Mobile is absent",
-      "elements" : [ {
-        "id" : "1",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "2",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "3",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "4",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "5",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "6",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "7",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "8",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "9",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "11",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "12",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "13",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "20",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "22",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "36",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "43",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "50",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "51",
-        "x" : 0,
-        "y" : 0
-      } ],
-      "externalSoftwareSystemBoundariesVisible" : false,
-      "key" : "Nexa-Containers-ASIS",
-      "name" : "Container View: Nexa",
-      "order" : 4,
-      "relationships" : [ {
-        "id" : "100"
-      }, {
-        "id" : "101"
-      }, {
-        "id" : "108"
-      }, {
-        "id" : "109"
-      }, {
-        "id" : "110"
-      }, {
-        "id" : "111"
-      }, {
-        "id" : "112"
-      }, {
-        "id" : "82"
-      }, {
-        "id" : "83"
-      }, {
-        "id" : "84"
-      }, {
-        "id" : "85"
-      }, {
-        "id" : "86"
-      }, {
-        "id" : "87"
-      }, {
-        "id" : "88"
-      }, {
-        "id" : "89"
-      }, {
-        "id" : "90"
-      }, {
-        "id" : "99"
-      } ],
-      "softwareSystemId" : "19"
-    }, {
-      "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
-        "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
-      },
-      "description" : "Nexa V1 TARGET containers with owner-accepted Operations and Buyer Mobile surfaces",
+      "description" : "Current Web and Mobile implementations with the shared-database integration baseline. The isolated Tenant profile is documented separately.",
       "elements" : [ {
         "id" : "1",
         "x" : 0,
@@ -2881,46 +2916,44 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "51",
+        "id" : "53",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "52",
+        "id" : "54",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "60",
+        "id" : "62",
         "x" : 0,
         "y" : 0
       } ],
       "externalSoftwareSystemBoundariesVisible" : false,
-      "key" : "Nexa-Containers-V1-TARGET",
+      "key" : "Nexa-Containers-ASIS",
       "name" : "Container View: Nexa",
-      "order" : 5,
+      "order" : 4,
       "relationships" : [ {
-        "id" : "100"
-      }, {
         "id" : "101"
       }, {
         "id" : "102"
       }, {
         "id" : "103"
       }, {
-        "id" : "108"
+        "id" : "104"
       }, {
-        "id" : "109"
+        "id" : "105"
       }, {
         "id" : "110"
       }, {
-        "id" : "111"
+        "id" : "113"
       }, {
-        "id" : "112"
+        "id" : "114"
       }, {
-        "id" : "76"
+        "id" : "115"
       }, {
-        "id" : "82"
+        "id" : "116"
       }, {
-        "id" : "83"
+        "id" : "78"
       }, {
         "id" : "84"
       }, {
@@ -2946,7 +2979,165 @@
       }, {
         "id" : "95"
       }, {
-        "id" : "99"
+        "id" : "96"
+      }, {
+        "id" : "97"
+      } ],
+      "softwareSystemId" : "19"
+    }, {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Nexa V1 TARGET with Flutter mobile clients, shared API, central governance and business resources isolated by Tenant",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "20",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "22",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "36",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "43",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "51",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "52",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "53",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "54",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "62",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "Nexa-Containers-V1-TARGET",
+      "name" : "Container View: Nexa",
+      "order" : 5,
+      "relationships" : [ {
+        "id" : "101"
+      }, {
+        "id" : "102"
+      }, {
+        "id" : "103"
+      }, {
+        "id" : "104"
+      }, {
+        "id" : "105"
+      }, {
+        "id" : "111"
+      }, {
+        "id" : "112"
+      }, {
+        "id" : "113"
+      }, {
+        "id" : "114"
+      }, {
+        "id" : "115"
+      }, {
+        "id" : "116"
+      }, {
+        "id" : "78"
+      }, {
+        "id" : "84"
+      }, {
+        "id" : "85"
+      }, {
+        "id" : "86"
+      }, {
+        "id" : "87"
+      }, {
+        "id" : "88"
+      }, {
+        "id" : "89"
+      }, {
+        "id" : "90"
+      }, {
+        "id" : "91"
+      }, {
+        "id" : "92"
+      }, {
+        "id" : "93"
+      }, {
+        "id" : "94"
+      }, {
+        "id" : "95"
+      }, {
+        "id" : "96"
+      }, {
+        "id" : "97"
       } ],
       "softwareSystemId" : "19"
     } ],
@@ -2958,29 +3149,9 @@
         "rankSeparation" : 100,
         "vertices" : true
       },
-      "description" : "Nexa local Docker Compose deployment evidence",
+      "description" : "Nexa local Docker Compose shared-database integration baseline",
       "elements" : [ {
-        "id" : "173",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "174",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "175",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "176",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "177",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "178",
+        "id" : "181",
         "x" : 0,
         "y" : 0
       }, {
@@ -2988,7 +3159,15 @@
         "x" : 0,
         "y" : 0
       }, {
+        "id" : "183",
+        "x" : 0,
+        "y" : 0
+      }, {
         "id" : "184",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "185",
         "x" : 0,
         "y" : 0
       }, {
@@ -2996,57 +3175,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "187",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "188",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "189",
-        "x" : 0,
-        "y" : 0
-      } ],
-      "environment" : "Local AS-IS",
-      "key" : "Nexa-Deployment-Local-ASIS",
-      "name" : "Deployment View: Nexa - Local AS-IS",
-      "order" : 26,
-      "relationships" : [ {
-        "id" : "179"
-      }, {
-        "id" : "180"
-      }, {
-        "id" : "181"
-      }, {
-        "id" : "183"
-      }, {
-        "id" : "185"
-      } ],
-      "softwareSystemId" : "19"
-    }, {
-      "automaticLayout" : {
-        "edgeSeparation" : 50,
-        "nodeSeparation" : 50,
-        "rankDirection" : "LeftRight",
-        "rankSeparation" : 100,
-        "vertices" : true
-      },
-      "description" : "Nexa provider-neutral V1 deployment projection with separate logical Operations and Buyer Mobile devices",
-      "elements" : [ {
         "id" : "190",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "191",
-        "x" : 0,
-        "y" : 0
-      }, {
         "id" : "192",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "193",
         "x" : 0,
         "y" : 0
       }, {
@@ -3065,7 +3198,33 @@
         "id" : "197",
         "x" : 0,
         "y" : 0
+      } ],
+      "environment" : "Local AS-IS",
+      "key" : "Nexa-Deployment-Local-ASIS",
+      "name" : "Deployment View: Nexa - Local AS-IS",
+      "order" : 26,
+      "relationships" : [ {
+        "id" : "187"
       }, {
+        "id" : "188"
+      }, {
+        "id" : "189"
+      }, {
+        "id" : "191"
+      }, {
+        "id" : "193"
+      } ],
+      "softwareSystemId" : "19"
+    }, {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Provider-neutral V1 projection with Android and iOS for each Flutter client, shared API, central governance and per-Tenant resources",
+      "elements" : [ {
         "id" : "198",
         "x" : 0,
         "y" : 0
@@ -3086,6 +3245,30 @@
         "x" : 0,
         "y" : 0
       }, {
+        "id" : "203",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "204",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "205",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "206",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "207",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "208",
+        "x" : 0,
+        "y" : 0
+      }, {
         "id" : "209",
         "x" : 0,
         "y" : 0
@@ -3094,27 +3277,55 @@
         "x" : 0,
         "y" : 0
       }, {
+        "id" : "211",
+        "x" : 0,
+        "y" : 0
+      }, {
         "id" : "212",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "213",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "215",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "216",
-        "x" : 0,
-        "y" : 0
-      }, {
-        "id" : "218",
-        "x" : 0,
-        "y" : 0
-      }, {
         "id" : "220",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "221",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "223",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "224",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "225",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "227",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "228",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "230",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "231",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "233",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "235",
         "x" : 0,
         "y" : 0
       } ],
@@ -3123,27 +3334,31 @@
       "name" : "Deployment View: Nexa - V1 TARGET",
       "order" : 27,
       "relationships" : [ {
-        "id" : "203"
-      }, {
-        "id" : "204"
-      }, {
-        "id" : "205"
-      }, {
-        "id" : "206"
-      }, {
-        "id" : "207"
-      }, {
-        "id" : "208"
-      }, {
-        "id" : "211"
+        "id" : "213"
       }, {
         "id" : "214"
       }, {
+        "id" : "215"
+      }, {
+        "id" : "216"
+      }, {
         "id" : "217"
+      }, {
+        "id" : "218"
       }, {
         "id" : "219"
       }, {
-        "id" : "221"
+        "id" : "222"
+      }, {
+        "id" : "226"
+      }, {
+        "id" : "229"
+      }, {
+        "id" : "232"
+      }, {
+        "id" : "234"
+      }, {
+        "id" : "236"
       } ],
       "softwareSystemId" : "19"
     } ],
@@ -3198,7 +3413,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -3208,67 +3423,67 @@
       "order" : 19,
       "relationships" : [ {
         "description" : "1. Submit Purchase Request",
-        "id" : "90",
+        "id" : "92",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send authorized command",
-        "id" : "105",
+        "id" : "107",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke submit use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Establish Commercial Commitment",
-        "id" : "129",
+        "id" : "137",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. Protect inventory atomically",
-        "id" : "135",
+        "id" : "143",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Evaluate applicable credit atomically",
-        "id" : "136",
+        "id" : "144",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. BEGIN local transaction and persist business mutations",
-        "id" : "117",
+        "id" : "121",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Write authoritative scoped state",
-        "id" : "122",
+        "id" : "129",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. Insert outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "11",
         "response" : false
       }, {
         "description" : "12. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "12",
         "response" : false
       }, {
         "description" : "13. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "13",
         "response" : false
       } ]
@@ -3323,7 +3538,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -3333,67 +3548,67 @@
       "order" : 20,
       "relationships" : [ {
         "description" : "1. Confirm direct-order intent",
-        "id" : "90",
+        "id" : "92",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send authorized command",
-        "id" : "105",
+        "id" : "107",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke confirm use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Create confirmed Commercial Commitment/Sales Order boundary",
-        "id" : "129",
+        "id" : "137",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. Establish inventory protection in same decision",
-        "id" : "135",
+        "id" : "143",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Establish applicable credit protection in same decision",
-        "id" : "136",
+        "id" : "144",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. BEGIN local transaction and persist all-or-nothing result",
-        "id" : "117",
+        "id" : "121",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Write authoritative scoped state",
-        "id" : "122",
+        "id" : "129",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. Insert outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "11",
         "response" : false
       }, {
         "description" : "12. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "12",
         "response" : false
       }, {
         "description" : "13. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "13",
         "response" : false
       } ]
@@ -3448,7 +3663,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -3458,67 +3673,67 @@
       "order" : 21,
       "relationships" : [ {
         "description" : "1. Review accepted Purchase Request",
-        "id" : "87",
+        "id" : "89",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send conversion command",
-        "id" : "104",
+        "id" : "106",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke conversion use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Continue Commercial Commitment",
-        "id" : "129",
+        "id" : "137",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. Preserve inventory protection",
-        "id" : "135",
+        "id" : "143",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Preserve/adjust applicable credit protection",
-        "id" : "136",
+        "id" : "144",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. BEGIN local transaction and persist Sales Order conversion",
-        "id" : "117",
+        "id" : "121",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Write conversion without release/re-reserve gap",
-        "id" : "122",
+        "id" : "129",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. Insert outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "11",
         "response" : false
       }, {
         "description" : "12. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "12",
         "response" : false
       }, {
         "description" : "13. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "13",
         "response" : false
       } ]
@@ -3565,11 +3780,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "52",
+        "id" : "54",
         "x" : 0,
         "y" : 0
       } ],
@@ -3579,62 +3794,62 @@
       "order" : 22,
       "relationships" : [ {
         "description" : "1. Start authorized warehouse work",
-        "id" : "93",
+        "id" : "95",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send operational command",
-        "id" : "106",
+        "id" : "108",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke fulfillment use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Resolve Physical Allocation contract",
-        "id" : "130",
+        "id" : "138",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. Supply allocation to execution",
-        "id" : "138",
+        "id" : "146",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. BEGIN local transaction and persist fulfillment/dispatch fact",
-        "id" : "117",
+        "id" : "121",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. Write scoped execution state",
-        "id" : "122",
+        "id" : "129",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Insert outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "11",
         "response" : false
       }, {
         "description" : "12. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "12",
         "response" : false
       } ]
@@ -3677,11 +3892,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "52",
+        "id" : "54",
         "x" : 0,
         "y" : 0
       } ],
@@ -3691,57 +3906,57 @@
       "order" : 23,
       "relationships" : [ {
         "description" : "1. Record Delivery attempt",
-        "id" : "76",
+        "id" : "78",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send idempotent operational command",
-        "id" : "106",
+        "id" : "108",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke finalize-attempt use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Preserve immutable attempt outcome",
-        "id" : "131",
+        "id" : "139",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. BEGIN local transaction and create idempotent parent-to-child continuation link",
-        "id" : "117",
+        "id" : "121",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Write Delivery and child relationship",
-        "id" : "122",
+        "id" : "129",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. Insert partial/continuation outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "11",
         "response" : false
       } ]
@@ -3784,11 +3999,11 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "60",
+        "id" : "62",
         "x" : 0,
         "y" : 0
       } ],
@@ -3798,57 +4013,57 @@
       "order" : 24,
       "relationships" : [ {
         "description" : "1. Open authorized Delivery attention",
-        "id" : "91",
+        "id" : "93",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send handoff/receipt command",
-        "id" : "107",
+        "id" : "109",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Resolve bounded command",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Verify handoff and record Buyer Receipt/Discrepancy separately",
-        "id" : "131",
+        "id" : "139",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. BEGIN local transaction and persist immutable Buyer Receipt/Discrepancy fact",
-        "id" : "117",
+        "id" : "121",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Write scoped fact and evidence",
-        "id" : "122",
+        "id" : "129",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. Insert immutable fact outbox entry in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "11",
         "response" : false
       } ]
@@ -3903,7 +4118,7 @@
         "x" : 0,
         "y" : 0
       }, {
-        "id" : "50",
+        "id" : "52",
         "x" : 0,
         "y" : 0
       } ],
@@ -3913,72 +4128,72 @@
       "order" : 25,
       "relationships" : [ {
         "description" : "1. Report payment intent/status",
-        "id" : "90",
+        "id" : "92",
         "order" : "1",
         "response" : false
       }, {
         "description" : "2. Send authorized request",
-        "id" : "105",
+        "id" : "107",
         "order" : "2",
         "response" : false
       }, {
         "description" : "3. Invoke payment use case",
-        "id" : "114",
+        "id" : "118",
         "order" : "3",
         "response" : false
       }, {
         "description" : "4. Use provider ACL",
-        "id" : "118",
+        "id" : "122",
         "order" : "4",
         "response" : false
       }, {
         "description" : "5. Verify provider result",
-        "id" : "125",
+        "id" : "133",
         "order" : "5",
         "response" : false
       }, {
         "description" : "6. Record confirmed Payment fact",
-        "id" : "133",
+        "id" : "141",
         "order" : "6",
         "response" : false
       }, {
         "description" : "7. Apply Payment to Receivable idempotently",
-        "id" : "139",
+        "id" : "147",
         "order" : "7",
         "response" : false
       }, {
         "description" : "8. BEGIN local transaction and persist immutable financial result",
-        "id" : "117",
+        "id" : "121",
         "order" : "8",
         "response" : false
       }, {
         "description" : "9. Write scoped financial history",
-        "id" : "122",
+        "id" : "129",
         "order" : "9",
         "response" : false
       }, {
         "description" : "10. Insert outbox fact in the same local transaction",
-        "id" : "119",
+        "id" : "123",
         "order" : "10",
         "response" : false
       }, {
         "description" : "11. Write outbox beside authoritative state",
-        "id" : "123",
+        "id" : "131",
         "order" : "11",
         "response" : false
       }, {
         "description" : "12. COMMIT authoritative state and outbox atomically",
-        "id" : "122",
+        "id" : "129",
         "order" : "12",
         "response" : false
       }, {
         "description" : "13. Later publisher reads committed outbox",
-        "id" : "123",
+        "id" : "131",
         "order" : "13",
         "response" : false
       }, {
         "description" : "14. Publish at-least-once after commit",
-        "id" : "124",
+        "id" : "132",
         "order" : "14",
         "response" : false
       } ]
@@ -3991,7 +4206,7 @@
         "rankSeparation" : 100,
         "vertices" : true
       },
-      "description" : "Integrated AS-IS excludes the unmerged Operations Mobile engineering preview; Buyer Mobile is absent",
+      "description" : "Nexa system context for current implementation, including Driver through Operations Mobile",
       "elements" : [ {
         "id" : "1",
         "x" : 0,
@@ -4029,6 +4244,10 @@
         "x" : 0,
         "y" : 0
       }, {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
         "id" : "11",
         "x" : 0,
         "y" : 0
@@ -4050,10 +4269,6 @@
       "name" : "System Context View: Nexa",
       "order" : 1,
       "relationships" : [ {
-        "id" : "67"
-      }, {
-        "id" : "68"
-      }, {
         "id" : "69"
       }, {
         "id" : "70"
@@ -4068,11 +4283,17 @@
       }, {
         "id" : "75"
       }, {
-        "id" : "78"
+        "id" : "76"
+      }, {
+        "id" : "77"
       }, {
         "id" : "79"
       }, {
         "id" : "80"
+      }, {
+        "id" : "81"
+      }, {
+        "id" : "82"
       } ],
       "softwareSystemId" : "19"
     }, {
@@ -4146,10 +4367,6 @@
       "name" : "System Context View: Nexa",
       "order" : 2,
       "relationships" : [ {
-        "id" : "67"
-      }, {
-        "id" : "68"
-      }, {
         "id" : "69"
       }, {
         "id" : "70"
@@ -4164,13 +4381,17 @@
       }, {
         "id" : "75"
       }, {
-        "id" : "77"
+        "id" : "76"
       }, {
-        "id" : "78"
+        "id" : "77"
       }, {
         "id" : "79"
       }, {
         "id" : "80"
+      }, {
+        "id" : "81"
+      }, {
+        "id" : "82"
       } ],
       "softwareSystemId" : "19"
     }, {
@@ -4264,10 +4485,6 @@
       "name" : "System Context View: Nexa",
       "order" : 3,
       "relationships" : [ {
-        "id" : "67"
-      }, {
-        "id" : "68"
-      }, {
         "id" : "69"
       }, {
         "id" : "70"
@@ -4282,15 +4499,19 @@
       }, {
         "id" : "75"
       }, {
-        "id" : "77"
+        "id" : "76"
       }, {
-        "id" : "78"
+        "id" : "77"
       }, {
         "id" : "79"
       }, {
         "id" : "80"
       }, {
         "id" : "81"
+      }, {
+        "id" : "82"
+      }, {
+        "id" : "83"
       } ],
       "softwareSystemId" : "19"
     } ]

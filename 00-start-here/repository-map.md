@@ -5,19 +5,20 @@ documents boundaries; it does not contain application source or a monorepo
 checkout. Repository URLs are stable references. Branches, local SHAs and
 working-tree state belong to each repository's own audit.
 
-## Canonical repositories
+## Suite repositories
 
-| Repository | Role | Status |
-|---|---|---|
-| [Blueprint](https://github.com/nexa-suite/blueprint) | Product, Domain, Design governance, C4, evidence and delivery documentation | Canonical documentation |
-| [Design Lab](https://github.com/nexa-suite/design-lab) | Executable Design System source and visual validation companion | Canonical implementation source for design |
-| [API](https://github.com/nexa-suite/api) | Business and integration authority | Application; read-only from Blueprint |
-| [Platform](https://github.com/nexa-suite/platform) | Internal Tenant Web Platform | Application; read-only from Blueprint |
-| [Portal](https://github.com/nexa-suite/portal) | Buyer Portal | Application; read-only from Blueprint |
-| [Website](https://github.com/nexa-suite/website) | Public acquisition and contact/demo entry point | Application; read-only from Blueprint |
-| [Mobile](https://github.com/nexa-suite/mobile) | Operations Mobile and Buyer Mobile product projection | Operations partial evidence is on unmerged feature branches; Buyer implementation is not verified; read-only from Blueprint |
-| [Mobile academic report](https://github.com/nexa-suite/mobile-report) | Current AV1 academic report and research evidence source | Academic/research evidence; not Product, Domain or Architecture authority |
-| [Historical Web academic repository](https://github.com/upc-pre-202610-1asi0730-12242-king/nexa-ecosystem-report) | Historical coursework and Web research evidence | Historical reference; not current Mobile authority |
+| Repository | Role |
+|---|---|
+| `blueprint` | Product, Domain, design governance, C4, relational models and evidence |
+| `api` | Shared business authority, tenancy and integration contracts |
+| `web-clients` | Separate Angular apps for Platform and Buyer Portal |
+| `mobile-clients` | Operations and Buyer Flutter/Dart applications for Android and iOS |
+| `design-lab` | General, Web and Landing visual evidence and token sources |
+
+The [implementation baseline](../04-delivery/as-is/current-suite-architecture.md)
+records the refs and evidence for the application repositories. Historical
+Website, standalone Platform/Portal and research/report repositories remain
+provenance for prior delivery cuts and design work.
 
 ## Authority order
 
@@ -41,19 +42,15 @@ working-tree state.
 
 ## Local checkout convention
 
-Preferred local layout is one direct checkout per repository under the local
-workspace, for example:
+The working layout has one independent checkout per repository:
 
 ```text
-nexa-suite/
+suite/
 ├── blueprint/
-├── design/
 ├── api/
-├── platform/
-├── portal/
-├── website/
-├── mobile/
-└── legacy/
+├── web-clients/
+├── mobile-clients/
+└── design-lab/
 ```
 
 These are independent Git roots. Do not initialize a parent repository, nest

@@ -1,4 +1,4 @@
-component nexa.buyerMobile "Nexa-Buyer-Mobile-TARGET" "OWNER-ACCEPTED V1 Buyer Mobile construction decomposition; Flutter/Dart Android+iOS is canonical, the client is not implemented and Product acceptance remains a separate gate" {
+component nexa.buyerMobile "Nexa-Buyer-Mobile-TARGET" "Owner-accepted V1 Buyer Mobile construction decomposition in Flutter and Dart for Android and iOS" {
     include nexa.buyerMobile.buyerPresentation
     include nexa.buyerMobile.buyerApplication
     include nexa.buyerMobile.buyerRepositories

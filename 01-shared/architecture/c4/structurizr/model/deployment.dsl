@@ -30,6 +30,10 @@ deploymentEnvironment "V1 TARGET" {
         technology "Android device"
         containerInstance nexa.operationsMobile
     }
+    deploymentNode "Operations iOS Device" {
+        technology "iOS device"
+        containerInstance nexa.operationsMobile
+    }
     deploymentNode "Buyer Android Device" {
         technology "Android device"
         containerInstance nexa.buyerMobile
@@ -44,14 +48,22 @@ deploymentEnvironment "V1 TARGET" {
             containerInstance nexa.internalWebPlatform
             containerInstance nexa.buyerPortal
         }
-        deploymentNode "API Compute" {
+        deploymentNode "Shared API Compute" {
             containerInstance nexa.applicationApi
         }
-        deploymentNode "Managed PostgreSQL" {
-            containerInstance nexa.postgresqlDatabase
+        deploymentNode "Central Identity and Tenant Governance Data" {
+            technology "PostgreSQL"
+            containerInstance nexa.centralIdentityDatabase
         }
-        deploymentNode "Object Storage" {
-            containerInstance nexa.objectStorage
+        deploymentNode "Business Resources (one group per Tenant)" {
+            deploymentNode "Tenant Business Data" {
+                technology "One physical PostgreSQL database per Tenant with scoped credentials and pools"
+                containerInstance nexa.tenantBusinessDatabase
+            }
+            deploymentNode "Tenant Object Storage" {
+                technology "Registered S3-compatible resource with Tenant-scoped credentials and effective permissions"
+                containerInstance nexa.objectStorage
+            }
         }
     }
     deploymentNode "External Provider Boundary" {

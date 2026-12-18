@@ -2,14 +2,14 @@
 
 Blueprint owns shared policy. Design Lab owns executable visual evidence.
 
-Current Design Lab reference: `d27e158569211a3afec171b1c9606f06906fc99a`;
-repository: [nexa-suite/design-lab](https://github.com/nexa-suite/design-lab).
-Design Lab v1.0.1 is Angular-focused and exposes `projects/nexa-ui` as its
-public consumption boundary. It is not Product, domain or application runtime
-authority.
+The working `design-lab` checkout was recovered from
+`5eee7e13813898fbec7189551bcefbc94e4fcb49`. General Design covers shared
+foundations, Web Design exposes `web-style/projects/nexa-ui` as its public
+Angular consumption boundary and Landing Design covers Nexafy.
 
-Web and future Mobile implementations may use different renderers, but must
-preserve shared semantic intent. A token or component becomes shared only when
+Web and Mobile renderers preserve shared semantic intent. Current Mobile visual
+evidence comes from Buyer and Operations Flutter running on emulators or physical
+devices. A token or component becomes shared only when
 documented here and exposed through an approved consumption boundary.
 
 Contribution: propose policy in Blueprint, prove visual behavior in Design Lab,

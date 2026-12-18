@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: cross-cutting
 owner: architecture
-last-reviewed: 2026-09-20
+last-reviewed: 2026-11-26
 ---
 
 # Architecture Decision Records
@@ -35,12 +35,16 @@ Accepted ADRs use Status, Context, Decision, Consequences, Alternatives, Evidenc
 
 ## Wave 3 construction decisions
 
-- [ADR-0018 Operations Mobile Native Android](adr-0018-operations-mobile-native-android.md)
+- [ADR-0018 Operations Mobile Native Android](adr-0018-operations-mobile-native-android.md) (superseded technology assignment)
 - [ADR-0019 Buyer Mobile Flutter](adr-0019-buyer-mobile-flutter.md)
 - [ADR-0020 Mobile Client Layering](adr-0020-mobile-client-layering.md)
 - [ADR-0021 Mobile Local Persistence Is Non-Authoritative](adr-0021-mobile-local-persistence-boundary.md)
 
+## Current Operations framework
+
+- [ADR-0022 Operations Mobile Flutter](adr-0022-operations-mobile-flutter.md)
+
 The older PRE-V1 records remain historical accepted decisions where labeled.
-The Wave 3 records baseline current client technology and architecture. Provider,
+ADR-0019 through ADR-0022 describe current client technology and architecture. Provider,
 cloud, retention, RPO/RTO, SLO and responder organization remain Production Gate
 items.

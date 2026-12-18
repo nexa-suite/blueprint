@@ -16,9 +16,34 @@ class Product <<Aggregate Root>> {
   +retire(): void
 }
 
+class ProductFamily <<Aggregate Root>> {
+  -productFamilyId: ProductFamilyId
+  -tenantId: TenantId
+  -workspaceId: WorkspaceId
+  -familyCode: FamilyCode
+  -categoryId: CategoryId
+  -brandId: BrandId
+  -status: ProductFamilyStatus
+  +addVariant(variant: ProductVariant): void
+  +changeVariant(variantId: ProductVariantId): void
+  +retireVariant(variantId: ProductVariantId): void
+}
+
+class ProductVariant <<Entity>> {
+  -variantId: ProductVariantId
+  -familyId: ProductFamilyId
+  -code: VariantCode
+  -name: VariantName
+  -status: ProductVariantStatus
+  +rename(name: VariantName): void
+  +retire(): void
+}
+
 class Sku <<Aggregate Root>> {
   -skuId: SkuId
   -productId: ProductId
+  -productFamilyId: ProductFamilyId
+  -variantId: ProductVariantId [0..1]
   -code: SkuCode
   -temperatureBand: TemperatureBand
   -status: SkuStatus
@@ -122,10 +147,15 @@ interface PricePolicyRepository <<Repository>> {
 }
 
 enum ProductStatus <<Enum>>
+enum ProductFamilyStatus <<Enum>>
+enum ProductVariantStatus <<Enum>>
 enum SkuStatus <<Enum>>
 enum PriceListStatus <<Enum>>
 enum PromotionStatus <<Enum>>
 Product --> Sku : stable SkuId
+ProductFamily "1" *-- "0..*" ProductVariant : manages options
+Sku --> ProductFamily : stable ProductFamilyId
+Sku --> ProductVariant : optional VariantId; same family
 Product "1" *-- "0..*" CatalogMedia : media
 PriceList "1" *-- "0..*" PriceListItem : prices
 Promotion "1" *-- "0..*" PromotionSku : scope

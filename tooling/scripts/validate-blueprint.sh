@@ -114,7 +114,7 @@ for stale_compose in (
     "tooling/structurizr/compose.yml",
 ):
     if (root / stale_compose).exists():
-        failures.append(f"Structurizr runtime must remain local-only under complementary/structurizr: {stale_compose}")
+        failures.append(f"Use the documented ephemeral Structurizr runtime in tooling/structurizr/README.md: {stale_compose}")
 
 for rel in paths:
     if not (root / rel).exists():
@@ -257,8 +257,8 @@ try:
     if "Tenant Workforce" in actual_people:
         failures.append("generic Tenant Workforce must not replace granular C4 actors")
     driver = next((person for person in people if person.get("name") == "Driver / Delivery Operator"), None)
-    if not driver or not {"TARGET V1", "OWNER-ACCEPTED"} <= set(driver.get("tags", "").split(",")):
-        failures.append("Driver / Delivery Operator must remain an owner-accepted TARGET V1 actor")
+    if not driver or not {"AS-IS", "TARGET V1", "OWNER-ACCEPTED"} <= set(driver.get("tags", "").split(",")):
+        failures.append("Driver / Delivery Operator must appear in current source and the owner-accepted TARGET V1 actor set")
 
     systems_by_id = {str(item["id"]): item for item in systems}
     container_name_by_id = {}
@@ -287,9 +287,15 @@ try:
 
     expected_as_is = {
         "Nexa Website", "Nexa Platform", "Nexa Buyer Portal",
-        "Nexa API", "PostgreSQL", "Object Storage",
+        "Nexa API", "PostgreSQL (Shared AS-IS)", "Object Storage",
+        "Nexa Operations Mobile", "Nexa Buyer Mobile",
     }
-    expected_target = expected_as_is | {"Nexa Operations Mobile", "Nexa Buyer Mobile"}
+    expected_target = {
+        "Nexa Website", "Nexa Platform", "Nexa Buyer Portal", "Nexa API",
+        "Central Identity and Tenant Governance Database",
+        "Tenant Business Database (one per Tenant)", "Object Storage",
+        "Nexa Operations Mobile", "Nexa Buyer Mobile",
+    }
     expected_v1_external = {
         "Payment Provider", "Email Delivery Service", "Maps & Geolocation Provider",
     }
@@ -299,8 +305,8 @@ try:
     as_is_l2 = find_view("containerViews", "Nexa-Containers-ASIS")
     target_l2 = find_view("containerViews", "Nexa-Containers-V1-TARGET")
 
-    if people_in(as_is_l1) != expected_people - {"Driver / Delivery Operator"}:
-        failures.append("AS-IS L1 people must exclude only the TARGET Driver / Delivery Operator")
+    if people_in(as_is_l1) != expected_people:
+        failures.append("AS-IS L1 people must include the Driver / Delivery Operator from Operations Mobile")
     if people_in(target_l1) != expected_people:
         failures.append("TARGET V1 L1 people differ from the accepted granular actor set")
     if external_systems_in(as_is_l1) != expected_v1_external:
@@ -321,33 +327,29 @@ try:
     if external_systems_in(target_l2) != expected_v1_external:
         failures.append("TARGET V1 L2 external systems must be Payment, Email and Maps")
 
-    mobile_by_name = {container.get("name"): container for container in system.get("containers", [])}
+    container_by_name = {container.get("name"): container for container in system.get("containers", [])}
     for mobile_name in ("Nexa Operations Mobile", "Nexa Buyer Mobile"):
-        mobile = mobile_by_name.get(mobile_name)
+        mobile = container_by_name.get(mobile_name)
         if not mobile:
             failures.append(f"missing {mobile_name} C4 container")
             continue
         tags = set(mobile.get("tags", "").split(","))
-        if not {"TARGET V1", "OWNER-ACCEPTED"} <= tags or {"PLANNED", "PROPOSED"} & tags:
-            failures.append(f"{mobile_name} must be TARGET V1 / OWNER-ACCEPTED, not a planned/proposed tag")
-    operations_mobile = mobile_by_name.get("Nexa Operations Mobile", {})
-    buyer_mobile = mobile_by_name.get("Nexa Buyer Mobile", {})
-    operations_description = f"{operations_mobile.get('description', '')} {operations_mobile.get('technology', '')}".lower()
-    buyer_description = f"{buyer_mobile.get('description', '')} {buyer_mobile.get('technology', '')}".lower()
-    if operations_mobile.get("technology") != "Android / Kotlin / Jetpack Compose":
-        failures.append("Operations Mobile technology must be Android / Kotlin / Jetpack Compose")
-    if buyer_mobile.get("technology") != "Flutter / Dart / Android + iOS":
-        failures.append("Buyer Mobile technology must be Flutter / Dart / Android + iOS")
-    if "partial unmerged android/kotlin/compose" not in operations_description or "accepted" not in operations_description:
-        failures.append("Operations Mobile must retain partial unmerged AS-IS evidence and accepted construction technology")
-    if "not implemented" not in buyer_description or "accepted" not in buyer_description:
-        failures.append("Buyer Mobile must retain not-implemented evidence and accepted construction technology")
+        if not {"AS-IS", "TARGET V1", "OWNER-ACCEPTED"} <= tags or {"PLANNED", "PROPOSED"} & tags:
+            failures.append(f"{mobile_name} must reflect active source and the owner-accepted TARGET V1 surface")
+        if mobile.get("technology") != "Flutter / Dart / Android + iOS":
+            failures.append(f"{mobile_name} technology must be Flutter / Dart / Android + iOS")
+        if "Product acceptance remains a separate gate" not in mobile.get("description", ""):
+            failures.append(f"{mobile_name} must distinguish implementation from Product acceptance")
+    operations_mobile = container_by_name.get("Nexa Operations Mobile", {})
+    buyer_mobile = container_by_name.get("Nexa Buyer Mobile", {})
+    if "Flutter/Dart is the maintained implementation" not in operations_mobile.get("description", ""):
+        failures.append("Operations Mobile must record the maintained Flutter implementation")
     operations_components = operations_mobile.get("components", [])
     if {component.get("name") for component in operations_components} != {
         "Operations Presentation", "Operations Application / Use Cases",
         "Operations Repositories", "Nexa API Remote Data Source",
         "Operations Local State & Staging", "Device Capability Adapters",
-        "Background Retry / Work Coordinator",
+        "Retry / Work Coordinator",
     }:
         failures.append("Operations Mobile component decomposition differs from the canonical construction set")
     buyer_components = buyer_mobile.get("components", [])
@@ -367,7 +369,7 @@ try:
     if any("policy-required camera evidence" in component.get("description", "").lower() for component in operations_components):
         failures.append("Operations Mobile must not make camera evidence universally mandatory")
 
-    api_components = {component.get("name"): component for component in mobile_by_name.get("Nexa API", {}).get("components", [])}
+    api_components = {component.get("name"): component for component in container_by_name.get("Nexa API", {}).get("components", [])}
     expected_api_technical_components = {
         "API Presentation", "Application Use Cases", "Domain Policies / Invariants",
         "Tenant Access Context", "Persistence Adapters", "External Integration Adapters",
@@ -400,7 +402,10 @@ try:
             failures.append(f"dynamic view has no ordered workflow relationships: {view.get('key')}")
 
     c4_source_text = "\n".join((root / path).read_text(encoding="utf-8") for path in expected_c4_files if path.endswith(".dsl"))
-    for stale in ("PRE-V1 target logical component", "Mobile client technology — final selection open"):
+    for stale in (
+        "PRE-V1 target logical component", "Mobile client technology — final selection open",
+        "Buyer Mobile is absent", "Android/Kotlin/Compose is canonical",
+    ):
         if stale in c4_source_text:
             failures.append(f"active C4 source retains stale technology label: {stale}")
 
@@ -428,6 +433,7 @@ try:
     v1_by_name = {node.get("name"): node for node in v1_nodes}
     for node_name, technology, container_name in (
         ("Operations Android Device", "Android device", "Nexa Operations Mobile"),
+        ("Operations iOS Device", "iOS device", "Nexa Operations Mobile"),
         ("Buyer Android Device", "Android device", "Nexa Buyer Mobile"),
         ("Buyer iOS Device", "iOS device", "Nexa Buyer Mobile"),
     ):
@@ -441,17 +447,21 @@ try:
         }
         if instances != {container_name}:
             failures.append(f"{node_name} must contain only {container_name}")
-    buyer_nodes = [v1_by_name.get(name) for name in ("Buyer Android Device", "Buyer iOS Device")]
-    buyer_container_ids = {
-        str(instance.get("containerId"))
-        for node in buyer_nodes
-        if node
-        for instance in node.get("containerInstances", [])
-    }
-    if len(buyer_container_ids) != 1 or {
-        container_name_by_id.get(container_id) for container_id in buyer_container_ids
-    } != {"Nexa Buyer Mobile"}:
-        failures.append("Buyer Android and Buyer iOS must deploy the same Nexa Buyer Mobile C4 Container")
+    tenant_group = v1_by_name.get("Business Resources (one group per Tenant)", {})
+    if {node.get("name") for node in tenant_group.get("children", [])} != {"Tenant Business Data", "Tenant Object Storage"}:
+        failures.append("V1 deployment must group independent business data and scoped object storage per Tenant")
+    for node_name, container_name in (
+        ("Shared API Compute", "Nexa API"),
+        ("Central Identity and Tenant Governance Data", "Central Identity and Tenant Governance Database"),
+        ("Tenant Business Data", "Tenant Business Database (one per Tenant)"),
+        ("Tenant Object Storage", "Object Storage"),
+    ):
+        instances = [
+            container_name_by_id.get(str(instance.get("containerId")))
+            for instance in v1_by_name.get(node_name, {}).get("containerInstances", [])
+        ]
+        if instances != [container_name]:
+            failures.append(f"{node_name} must contain one instance of {container_name}")
     if any("structurizr" in f"{node.get('name', '')} {node.get('technology', '')}".lower() for node in v1_nodes):
         failures.append("Structurizr tooling must not appear in the Nexa V1 deployment model")
     v1_external_instances = {
@@ -567,8 +577,8 @@ current_authority_markers = {
         "explicit device deployment nodes",
     ),
     "01-shared/architecture/c4/component-rubric-coverage.md": (
-        "No new Software System",
-        "separate logical Operations Mobile Device",
+        "Mobile containers remain within Nexa",
+        "an iOS device for each Flutter client",
     ),
 }
 for relative, markers in current_authority_markers.items():
@@ -601,8 +611,8 @@ for relative, phrases in stale_current_phrases.items():
             failures.append(f"{relative} retains stale current-authority phrase {phrase!r}")
 
 adr_count = len(list((root / "01-shared/architecture/decisions/adr").glob("adr-*.md")))
-if adr_count != 21:
-    failures.append(f"expected 21 ADRs, found {adr_count}")
+if adr_count != 22:
+    failures.append(f"expected 22 ADRs, found {adr_count}")
 
 web_requirements = "\n".join(
     p.read_text(encoding="utf-8")
@@ -707,25 +717,25 @@ for path in global_mobile_docs:
 
 current_mobile_technology_docs = {
     "03-mobile/product/applications/README.md": (
-        "ADR-0018", "ADR-0019", "Android/Kotlin/Jetpack Compose TARGET", "Flutter/Dart for Android+iOS TARGET",
+        "ADR-0022", "ADR-0019", "Flutter/Dart for Android+iOS TARGET",
     ),
     "03-mobile/product/applications/operations-mobile.md": (
-        "ADR-0018", "Android/Kotlin/Jetpack Compose", "does not turn the partial AS-IS evidence into implementation proof",
+        "ADR-0022", "Flutter/Dart for Android+iOS", "retired from the repository",
     ),
     "03-mobile/product/applications/buyer-mobile.md": (
         "ADR-0019", "Flutter/Dart for Android+iOS", "does not prove implementation",
     ),
     "03-mobile/requirements/requirements-status.md": (
-        "Client technology", "ACCEPTED TARGET", "Operations = Android/Kotlin/Jetpack Compose", "Buyer = Flutter/Dart for Android+iOS",
+        "Client technology", "ACCEPTED TARGET", "Operations and Buyer = Flutter/Dart for Android+iOS",
     ),
     "03-mobile/requirements/mobile-spike-reconciliation.md": (
         "SPIKE-002", "CLOSED / SUPERSEDED", "unrelated device/provider research remains OPEN",
     ),
     "03-mobile/requirements/mobile-technical-reconciliation.md": (
-        "Client technology is already accepted", "framework assignment is closed by ADR-0018/ADR-0019",
+        "Client technology is already accepted", "framework assignment is closed by ADR-0022/ADR-0019",
     ),
     "03-mobile/requirements/story-to-design-readiness.md": (
-        "Client technology is already accepted by ADR-0018", "Accepted client technology does not prove",
+        "Client technology is already accepted by ADR-0022", "Accepted client technology does not prove",
     ),
 }
 academic_mobile_technology_docs = {

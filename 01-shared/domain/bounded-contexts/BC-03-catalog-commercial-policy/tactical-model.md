@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: v1
 owner: domain
-last-reviewed: 2026-09-20
+last-reviewed: 2026-10-21
 ---
 
 # BC-03 Catalog & Commercial Policy — Tactical Model
@@ -12,10 +12,19 @@ last-reviewed: 2026-09-20
 remain distinct; downstream contexts reference SKU identity, not a Product
 aggregate graph.
 
+The Owner accepted on 2026-10-21 that Product Family manages controlled
+`Variant` options and a sellable SKU may reference a Variant from its own
+family. Category remains a separate classification. This refines the existing
+Product/SKU language; it does not make Variant a new Bounded Context or authorize
+client-side catalog authority. The target relational SQL records controlled
+family options and validates SKU-to-Variant membership with a scoped composite
+foreign key.
+
 ## Purpose and product participation
 
-Own authoritative offer inputs: Product, SKU, visibility, media metadata, Base
-Price, Price List, Customer Terms, Promotion and SKU cold-chain requirement.
+Own authoritative offer inputs: Product, Product Family, Variant, SKU, visibility,
+media metadata, Base Price, Price List, Customer Terms, Promotion and SKU
+cold-chain requirement.
 Platform manages catalog; Portal and both OWNER-ACCEPTED Mobile target surfaces
 consume safe projections. API resolves the authoritative offer; Operations has
 partial unmerged evidence and Buyer Mobile is not implemented.
@@ -25,7 +34,8 @@ partial unmerged evidence and Buyer Mobile is not implemented.
 | Aggregate Root | Boundary and invariant | External references |
 |---|---|---|
 | `Product` | merchandising identity and lifecycle; media and SKU references remain bounded | none to Sales/Inventory |
-| `SKU` | sellable identity, packaging and cold-chain policy; independently addressable | Product ID within BC |
+| `ProductFamily` | family classification and controlled Variant options; each option belongs to one family | category and brand IDs within BC |
+| `SKU` | sellable identity, packaging and cold-chain policy; independently addressable; selected Variant must belong to its family | Product, ProductFamily and optional Variant IDs within BC |
 | `PriceList` | effective price items and time validity | SKU IDs within BC |
 | `CustomerTerms` | permitted terms for one Customer Account reference | CustomerAccount ID from BC-02 |
 | `Promotion` | one transformation eligibility/rule; promotions do not stack | SKU and CustomerAccount IDs |
@@ -38,7 +48,9 @@ multiple policy roots without owning any one root.
 | Class | Category | Key attributes | Business behavior | Relationships / status |
 |---|---|---|---|---|
 | `Product` | Aggregate Root | product ID, tenant/workspace, name, status, category/brand IDs, version | `publish()`, `changeDescription()`, `archive()` | references SKU IDs; TARGET, AS-IS partial |
-| `SKU` | Aggregate Root | SKU ID/code, product ID, presentation, UOM, lifecycle, version | `activate()`, `changePackaging()`, `setColdChainRequirement()`, `discontinue()` | independent downstream identity; REFINE AS-IS |
+| `ProductFamily` | Aggregate Root | family ID/code, scope, category/brand IDs, storage family, lifecycle, version | `addVariant()`, `changeVariant()`, `retireVariant()` | owns controlled Variant options; TARGET, AS-IS family table |
+| `ProductVariant` | Entity | variant ID/code, family ID, name, lifecycle, version | `rename()`, `retire()` | belongs to one ProductFamily; not a category or free-text SKU attribute |
+| `SKU` | Aggregate Root | SKU ID/code, product/family ID, optional Variant ID, presentation, UOM, lifecycle, version | `activate()`, `changePackaging()`, `setColdChainRequirement()`, `discontinue()` | independent downstream identity; selected Variant must belong to its family |
 | `CatalogMedia` | Entity | media ID, storage ref, alt text, hash, sort order | `replaceReference()` | composed by Product; Object Storage bytes external |
 | `PriceList` | Aggregate Root | ID/code, scope, validity, status, version | `activate()`, `addPrice()`, `close()` | composes PriceListItem; TARGET |
 | `PriceListItem` | Entity | SKU ID, amount, currency, validity | `changeAmount()`, `expire()` | composed by PriceList; TARGET |
@@ -48,7 +60,7 @@ multiple policy roots without owning any one root.
 | `ColdChainRequirement` | Value Object | required flag, min/max temperature, shelf life | `accepts(reading)` | used by SKU; TARGET |
 | `PriceResolver` | Domain Service | none | `resolve(base, list, terms, promotion, instant)` | deterministic precedence; TARGET |
 | `ResolvedOfferSnapshot` | Value Object / Published Language contract | `skuId`, `unitPrice`, `termsSnapshot`, `promotionId` [0..1], `effectiveAt` | `freeze()` | authoritative BC-03 output consumed by BC-04; immutable after resolution; not a Published Integration Event or shared aggregate |
-| `ProductRepository` / `SkuRepository` | Repository interfaces | none | `save()`, `byId()`, `search()` | roots only; TARGET |
+| `ProductRepository` / `ProductFamilyRepository` / `SkuRepository` | Repository interfaces | none | `save()`, `byId()`, `search()` | roots only; TARGET |
 | `OfferPublished` | Domain Event | SKU/product IDs, effectiveAt | immutable fact | no new published event; TARGET |
 
 ## Application Layer dictionary
@@ -56,6 +68,7 @@ multiple policy roots without owning any one root.
 | Class | Capability | Orchestration |
 |---|---|---|
 | `ManageProductHandler` | create/publish/archive Product | coordinates product and media ports; checks tenant capability |
+| `ManageProductFamilyHandler` | create family and maintain controlled Variant options | validates family scope and applies variant membership rules |
 | `ManageSkuHandler` | register/maintain SKU | validates independent SKU identity and cold-chain policy |
 | `ResolveCatalogPriceHandler` | preview or authoritative resolution | invokes `PriceResolver`; returns `ResolvedOfferSnapshot` and marks preview as non-commitment |
 | `ManagePriceListHandler` | maintain effective list | versioned interval mutation; no overlapping active price |
@@ -65,7 +78,7 @@ multiple policy roots without owning any one root.
 
 | Class | Role | AS-IS / TARGET |
 |---|---|---|
-| `CatalogManagementController` | Platform product/taxonomy mutation | AS-IS; KEEP/REFINE |
+| `CatalogManagementController` | Platform product, family, Variant and taxonomy mutation | AS-IS; KEEP/REFINE |
 | `CatalogQueryController` | Portal/Platform catalog projection | AS-IS; KEEP |
 | `CatalogPricingController` | price/terms view | AS-IS; REFINE toward policy language |
 | `CatalogSkuController` | SKU lifecycle boundary | AS-IS; KEEP |
@@ -93,10 +106,11 @@ multiple policy roots without owning any one root.
 
 ## Persistence concurrency guards
 
-`product`, `sku`, `price_list`, `customer_terms` and `promotion` use SQL
+`product`, `product_family`, `sku`, `price_list`, `customer_terms` and `promotion` use SQL
 `version` CAS: each mutable update includes
 `WHERE <root_id> = :id AND version = :expectedVersion` and increments
-`version`. `PriceListItem`, `BasePrice`, `CatalogMedia` and `PromotionSku`
+`version`. ProductVariant membership changes use the ProductFamily guard.
+`PriceListItem`, `BasePrice`, `CatalogMedia` and `PromotionSku`
 mutate through their owning root guard; the scope-bearing bridge FKs prevent a
 Price List or Promotion item from linking to a SKU in another scope.
 

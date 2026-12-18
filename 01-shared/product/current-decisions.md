@@ -3,7 +3,7 @@ status: accepted
 maturity: FROZEN
 scope: cross-cutting
 owner: governance
-last-reviewed: 2026-10-26
+last-reviewed: 2026-11-26
 ---
 
 # Current accepted decisions
@@ -21,33 +21,33 @@ silently changes TARGET.
 - Fresh Nexa, Generic Tenant and ICISA Reference Tenant use the same product and release line. ICISA is explanatory evidence, never a required seed.
 - Tenant is the maximum business/data isolation boundary. V1 uses `Tenant 1:1 Workspace`; Workspace is the Tenant's operational environment, not a C4 Container.
 - Public Website handles acquisition and onboarding initiation only. Internal Web Platform serves workforce operations. Buyer Portal serves an authorized Buyer relationship for the current supplier Tenant.
-- Mobile product direction is OWNER-ACCEPTED for a two-app projection. From
-  2026-09-18, **Nexa V1** means the first coherent course-end Product
-  Generation, including Web V1 and Mobile V1 surface generations. The
-  canonical Mobile catalog has 73 functional stories in the Mobile V1 planning
-  envelope. The old 28/35/9/1 grouping is historical planning provenance,
-  SUPERSEDED AS CURRENT PRODUCT RELEASE NOMENCLATURE. Implementation, research
-  solution validation and Product Acceptance remain independent and open where
-  not evidenced. IoT automation, SUNAT fiscal integration,
-  multi-currency, full returns/RMA, Control Center, Support, Plans,
-  Subscriptions, Entitlements and Feature tiers are deferred or runway items,
-  not implemented V1 claims.
+- Mobile has two Owner-accepted application projections. The canonical Mobile
+  catalog retains 73 functional stories for the V1 Product Generation. The
+  historical 28/35/9/1 grouping records planning provenance.
+- The suite currently develops on version `1.0.0-rc.1`. Version `1.0.0` is reserved
+  for a stable API, Web and Mobile suite. Product Generation V1 defines scope;
+  Git tags and release publication have separate evidence.
+- IoT automation, fiscal integration, multi-currency, full returns/RMA,
+  subscriptions and entitlement tiers remain deferred or runway capabilities.
+  The internal operator console is a separately scoped direction. Browser
+  operator identity and safe activation are open technical gates.
 
-The UPC course projection is isolated under `90-academic/mobile/course-1acc0238/`.
-Its requirements, milestones, technology constraints, evidence obligations and
-rubric statuses are academic planning evidence; they do not alter Product,
-Domain, C4 or production authority. The owner delivery goal is an Android-native
-Mobile foundation and representative core flow within approximately four weeks;
-this is a delivery target, not an implementation claim. The accepted TARGET
-assignments are **Nexa Operations Mobile = native Android / Kotlin / Jetpack
-Compose** and **Nexa Buyer Mobile = Flutter / Dart for Android + iOS**. They
-are construction decisions, not proof of client implementation, solution
-validation or Product Acceptance. Exact technology/build baselines live in
-[Technology baseline](../architecture/technology-baseline.md).
+The academic projection remains available under
+`90-academic/mobile/course-1acc0238/` as historical research and delivery
+evidence. Current client construction is **Flutter/Dart for Android+iOS** for
+both applications. [ADR-0022](../architecture/decisions/adr/adr-0022-operations-mobile-flutter.md)
+records the Operations transition from Kotlin/Compose. The Owner retired the earlier Android client from the repository on 2026-12-18; only the two Flutter applications are maintained. [ADR-0019](../architecture/decisions/adr/adr-0019-buyer-mobile-flutter.md)
+governs Buyer. See the [Technology baseline](../architecture/technology-baseline.md)
+for platform gates and the [active local implementation](../../04-delivery/as-is/current-suite-architecture.md)
+for observed evidence.
 
 The [2026-10 Owner decision](owner-decisions-2026-10.md) makes MOB-US-009 an Operations Direct Order creation flow over the existing server contract. It supersedes the prior Purchase Request-only story wording without changing the approval-required Purchase Request workflow or the separate verification and acceptance gates.
 
 The [2026-10 Owner decisions](owner-decisions-2026-10.md) also authorize construction of remaining role workflows, including Buyer Mobile, and restrict Driver execution to Operations Mobile with no Driver Web interface. They accept BC-08 ownership of supplier-scoped rechargeable PEN funds separate from commercial credit, with order reservation/consumption/release and explicit refunds, excluding withdrawals and inter-supplier transfers. Internal customer-data support is restricted to read-only sessions of at most one hour with Company Owner consent, independent internal approval, revocation and audit. These decisions do not establish implementation, standing cross-tenant access, release or Production Readiness; operational and regulatory wallet release conditions remain OPEN.
+
+The [2026-10 Owner decisions](owner-decisions-2026-10.md) also accept authenticated Buyer QR receipt as the automatic handoff into linked POD finalization. A one-time QR must resolve to the active scoped delivery/attempt and current Buyer relationship. Sales Order completion remains quantity-complete only; partial or disputed receipts remain open and preserve their remaining obligation. This supersedes the former QR-is-not-acceptance rule without merging Driver Outcome and Buyer Receipt facts.
+
+The [2026-10 Owner decisions](owner-decisions-2026-10.md) also define product variety as a family-managed `Variant` linked to its sellable SKU, separate from category. The BC-03 target relational lens encodes this relationship; implementation, verification and acceptance remain distinct gates.
 
 ## Identity, relationship and governance language
 
@@ -56,6 +56,8 @@ The [2026-10 Owner decisions](owner-decisions-2026-10.md) also authorize constru
 - A Customer Account may exist without Portal identity. V1 allows one principal active Buyer Identity per Customer Account; multi-user Buyer organizations are future scope.
 - Buyer Relationship states are `PENDING / INVITED`, `ACTIVE`, `SUSPENDED` and `REVOKED`.
 - V1 has one Company Owner, zero or more Business Operations Managers and one Internal Web Platform. Tenant Administrator governs technical access; Company Owner governs company identity, sensitive organization data and workforce roles; Business Operations Manager governs cross-functional operations. The 2026-10 Owner decision grants the Business Operations Manager primary authority and Company Owner secondary authority for the narrow CAP-11 command to configure a Customer Account's Credit Limit and Credit Account active state. Both require a verified active `PLATFORM` membership, `client.credit.configuration.manage` and current Tenant/Workspace scope; this does not create a global role hierarchy. The broader `client.credit.manage` capability does not grant this configuration command.
+- El 2 de diciembre de 2026 el propietario delimitó Tenant Administrator a la administración técnica del workspace, usuarios internos, roles, seguridad y herramientas. Company Owner gobierna la identidad legal, las preferencias de empresa que incluyen la moneda operativa y la auditoría de negocio. Tenant Administrator opera sobre configuración y accesos del equipo.
+- El 2 de diciembre de 2026 el propietario asignó a Company Owner la creación, reasignación y retirada de la relación entre Sales y BOM en el mismo workspace, con auditoría. La relación vigente acota la cartera del BOM. Cada recurso comercial conserva sus controles de autorización.
 - Company Owner and Tenant Administrator may explicitly grant or revoke one Warehouse at a time for the exact active reserved `SYSTEM_WORKFLOW` membership representing `NEXA_AUTOMATION` in the current Tenant/Workspace. No automatic or global Warehouse grants are authorized. Existing INTERNAL grant behavior remains; this is accepted construction TARGET, not implementation or verification evidence.
 
 ## Mobile rebaseline
@@ -64,8 +66,8 @@ Operations Mobile and Buyer Mobile are accepted TARGET client projections over
 the shared domain. They do not add a Bounded Context, a C4 Software System, a
 business authority, a backend/domain model or a database authority. They **are
 C4 Containers inside the one Nexa Software System**; their device deployment
-nodes are separate, and Android/iOS deployments of Buyer Mobile are instances
-of the same C4 Container. C4 Container does not mean Docker container. All 73
+nodes are separate. Each application projects its Android and iOS deployments
+as instances of the application’s C4 Container. C4 Container does not mean Docker container. All 73
 `MOB-US-001..073` stories target Product Generation V1; the master lifecycle
 registry separately records Historical Planning Band, Academic Sprint and
 status. The old 28/35/9/1 release interpretation is preserved as provenance,
@@ -80,24 +82,20 @@ The accepted surface/transport mapping is:
 `NATIVE` is a transport marker, not a third business `ClientSurface`. No new
 API surface, C4 System or Bounded Context is created.
 
-Final AV1 Needfinding evidence is available for the three Mobile segments
-(`9/9` interviews), but solution validation, Product Acceptance, System
-Acceptance and Production Readiness remain open. Mobile `main` is
-documentation/runway only; unmerged Operations feature branches are
-implementation evidence, not Product acceptance.
+The preserved Needfinding evidence covers problems and tasks for three
+Mobile segments. Solution validation, physical-device checks, Product
+Acceptance, System Acceptance and Production Readiness remain independent
+gates. The active Mobile repository contains both Flutter applications.
+The [implementation baseline](../../04-delivery/as-is/current-suite-architecture.md)
+identifies the local evidence and its limits.
 
-API v0.17.0 is backend candidate evidence for SKU/GTIN/lot resolution,
-FEFO/picking validation, bounded handoff tokens, immutable Buyer
-receipt/discrepancy facts and provider-neutral push subscription reliability.
-It does not prove a Mobile client, generic offline synchronization, continuous
-tracking, advanced transfer/receiving, GS1, provider credentials or Product
-Acceptance. Offline queues may preserve safe drafts/evidence only; payment,
-credit, PR/SO, authorization, inventory and Delivery-finalization success stay
-server-authoritative.
+Client-local queues preserve eligible drafts or evidence. Payment, credit,
+Purchase Requests, Sales Orders, authorization, inventory and Delivery
+finalization stay server-authoritative.
 
 ## Accepted Strategic DDD
 
-The [2026-10 Owner decisions](owner-decisions-2026-10.md) authorize a central identity/Tenant-governance database and a physically independent business database per Tenant. This is the construction TARGET; current shared PostgreSQL/RLS implementation remains AS-IS until migration and cutover are verified. Database routing must derive from verified authority and trusted provisioning, fail closed without cross-Tenant fallback, and preserve published migrations and business consistency. The decision changes deployment isolation, not the eleven-context strategic catalog.
+The [2026-10 Owner decisions](owner-decisions-2026-10.md) authorize a central identity/Tenant-governance database and a physically independent business database per Tenant. This is the construction TARGET. Physically isolated local fixtures and selected runtime composition are documented as [AS-IS evidence](../../04-delivery/as-is/current-suite-architecture.md). Legacy shared PostgreSQL/RLS remains migration provenance; deployed cutover requires separate evidence. Database routing must derive from verified authority and trusted provisioning, fail closed without cross-Tenant fallback, and preserve published migrations and business consistency. The decision changes deployment isolation, not the eleven-context strategic catalog.
 
 The V1 TARGET has **11 frozen Bounded Contexts**. Existing Java packages, Spring Modulith modules, PostgreSQL schemas, endpoints and frontend folders are AS-IS implementation evidence only.
 
@@ -163,10 +161,12 @@ BC-07 owns the Financial Adjustment effect on obligation and exposure. BC-09 own
 ## Architecture and production gate
 
 - C4 L1/L2 are baselined. Selective C4 L3 TARGET views are baselined where they explain strategic ownership, synchronous invariant boundaries and asynchronous propagation; they are technical views, not one-container-per-BC claims.
-- V1 remains a Spring Boot modular monolith over shared PostgreSQL with Object Storage behind application ports. Strategic BC, Spring Modulith module, Java package, PostgreSQL schema and deployment unit are different concepts.
+- V1 remains a Spring Boot modular monolith, with a central PostgreSQL database for identity/governance and a dedicated business PostgreSQL database per Tenant. Object Storage stays behind application ports with Tenant-scoped resources and credentials. Strategic BC, Spring Modulith module, Java package, PostgreSQL schema and deployment unit are different concepts.
 - Target architecture uses KEEP -> REFINE -> REWORK. REWRITE requires extraordinary evidence. This Blueprint authorizes repository-specific construction planning and implementation under its TARGET; it does not mutate application repositories or authorize production deployment.
 - Production/provider decisions remain **OPEN-NON-BLOCKER / PRODUCTION GATE**: cloud, managed PostgreSQL, object storage, email, observability, secret manager, RPO/RTO, retention, SLA/SLO and responder organization. Staging, restore, rollback, migration, outage, rotation, incident, break-glass and failed-worker proof remain required later gates.
 
 ## Authority and evidence boundary
+
+The [report reconciliation](../../91-reference/source-material/repository-snapshots/report-decisions-reconciliation.md) links recovered evidence and current decisions by layer.
 
 Accepted decisions and canonical Blueprint outrank verified implementation evidence. Current repository refs, tests, runtime and browser captures are AS-IS evidence. Legacy is historical evidence. Unverified facts are labeled `UNVERIFIED`; implementation completeness, production readiness and V1 release are not implied by this document.

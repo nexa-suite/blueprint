@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: v1
 owner: product
-last-reviewed: 2026-08-29
+last-reviewed: 2026-10-21
 ---
 
 # BC-06 — Fulfillment & Delivery functional contract
@@ -18,7 +18,7 @@ Attempts, handoff and immutable physical outcome evidence.
 | Boundary | Owns execution and delivery facts; BC-05 remains physical allocation authority and BC-09 owns document metadata. |
 | Commands | PlanFulfillment, ConfirmPicking, RecordDispatchHandoff, DispatchDelivery, StartAttempt, RecordDeliveryOutcome, CreateContinuation, CapturePOD, IssueHandoffToken, RecordBuyerReceipt, RecordDiscrepancy |
 | Queries | ReadFulfillment, ReadAssignedDeliveries, ReadDelivery, ReadAttemptHistory, ValidateHandoffToken |
-| Invariants | Allocation binding precedes pick; handoff != POD; QR/token != acceptance; Driver outcome != Buyer receipt; partial/rejection preserves offered/accepted/rejected quantities and continuation. |
+| Invariants | Allocation binding precedes pick; authenticated Buyer QR acceptance records receipt and linked POD automatically; QR resolution without authenticated Buyer acceptance is not acceptance; Driver outcome != Buyer receipt; partial/rejection preserves offered/accepted/rejected quantities and continuation. |
 | Actors / surfaces | Warehouse Operator, Dispatch Coordinator, Driver / Delivery Operator, Customer Buyer; Platform, Operations Mobile, Buyer Portal/Mobile. |
 | Synchronous dependencies | BC-05 allocation; BC-02 Buyer Relationship for handoff/receipt; BC-09 evidence references. |
 | Events / consumers | `FulfillmentShortage.v1`, `DeliveryCompleted.v1`, `ContinuationDeliveryCreated.v1`; handoff/receipt/discrepancy are internal facts. |

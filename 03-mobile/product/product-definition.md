@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: runway
 owner: product
-last-reviewed: 2026-09-18
+last-reviewed: 2026-10-21
 ---
 
 # Mobile Product Definition
@@ -38,9 +38,11 @@ mobile IA, device permissions, accessibility, connectivity recovery and priority
 
 - Tenant is the maximum isolation boundary; Tenant 1:1 Workspace in V1.
 - Draft != PR != SO. Direct Order is an explicit path, not a fake PR.
-- Payment Reported != Payment Confirmed. Buyer receipt, Driver outcome and POD
-  are separate facts.
-- QR resolves an ephemeral handoff; it does not equal acceptance.
+- Payment Reported != Payment Confirmed. Buyer receipt and Driver outcome are
+  separate facts. An authenticated Buyer QR receipt automatically finalizes its
+  linked POD; the Sales Order is complete only after all commercial quantities
+  are resolved.
+- QR resolution without an authenticated Buyer action is not acceptance.
 - V1 is online-first. Offline may cache, preserve a harmless draft or stage
   temporary evidence, never fake payment, credit, PR, SO, inventory or
   Delivery-finalization success.

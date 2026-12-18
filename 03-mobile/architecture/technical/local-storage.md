@@ -2,12 +2,11 @@
 
 Status: ACCEPTED TARGET BOUNDARY / NON-AUTHORITATIVE. Allowed device state is
 a secure session reference, active context reference, safe cache, harmless
-draft/evidence staging, freshness metadata and retry metadata. Operations may
-use Android Keystore, DataStore and Room where structured local staging/cache is
-justified. Buyer uses a secure platform-storage abstraction; specific Flutter
-package selection remains implementation-level.
-WorkManager may carry safe, durable retry/background work after an intent is
-persisted; it does not make local state authoritative.
+draft/evidence staging, freshness metadata and retry metadata. The Flutter
+clients use secure platform-storage abstractions and scoped recovery metadata.
+The retired Kotlin client used the Android Keystore boundary, DataStore, Room where
+justified and WorkManager for safe background retry. Client-local data remains
+non-authoritative in both generations.
 
 Forbidden authority includes passwords, bearer tokens, provider secrets,
 payment credentials, Inventory/Allocation/Pick/Dispatch/Delivery finalization,

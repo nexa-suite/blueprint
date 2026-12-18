@@ -25,7 +25,7 @@ if len(bc_dirs) != 11:
 expected = {
     "BC-01": ["tenant", "workspace", "human_identity", "company_onboarding_request", "workforce_membership", "role_definition", "capability_definition", "membership_role", "role_capability", "membership_capability_override"],
     "BC-02": ["customer_account", "customer_contact", "customer_address", "buyer_relationship", "buyer_relationship_history"],
-    "BC-03": ["product", "sku", "catalog_media", "price_list", "price_list_item", "base_price", "customer_terms", "promotion", "promotion_sku"],
+    "BC-03": ["product", "product_family", "product_variant", "sku", "catalog_media", "price_list", "price_list_item", "base_price", "customer_terms", "promotion", "promotion_sku"],
     "BC-04": ["request_draft", "request_draft_line", "purchase_request", "purchase_request_line", "material_change_proposal", "commercial_commitment", "commercial_commitment_line", "sales_order", "sales_order_line", "commitment_owner_transfer", "sales_commitment_adjustment"],
     "BC-05": ["warehouse", "inventory_lot", "inventory_position", "inventory_movement", "safety_stock_policy", "inventory_backing", "inventory_backing_line", "physical_allocation", "physical_allocation_line", "inventory_adjustment", "warehouse_transfer", "warehouse_transfer_line", "lot_disposition"],
     "BC-06": ["fulfillment", "fulfillment_line", "picking_result", "picking_discrepancy", "delivery", "delivery_assignment", "delivery_attempt", "delivery_attempt_line", "delivery_quantity_outcome", "delivery_handoff_token", "buyer_receipt_fact", "proof_of_delivery", "proof_of_delivery_addendum", "temperature_evidence", "temperature_excursion", "continuation_delivery"],
@@ -40,7 +40,7 @@ shared = ["outbox_event", "inbox_deduplication", "idempotency_record", "worker_l
 expected_aggregate_roots = {
     "BC-01": {"Tenant", "HumanIdentity", "CompanyOnboardingRequest", "WorkforceMembership", "RoleDefinition"},
     "BC-02": {"CustomerAccount", "BuyerRelationship"},
-    "BC-03": {"Product", "Sku", "PriceList", "CustomerTerms", "Promotion"},
+    "BC-03": {"Product", "ProductFamily", "Sku", "PriceList", "CustomerTerms", "Promotion"},
     "BC-04": {"RequestDraft", "PurchaseRequest", "CommercialCommitment", "SalesOrder"},
     "BC-05": {"Warehouse", "InventoryLot", "InventoryPosition", "InventoryReservation", "PhysicalAllocation", "WarehouseTransfer"},
     "BC-06": {"Fulfillment", "Delivery", "ProofOfDelivery", "TemperatureEvidence"},
@@ -303,6 +303,9 @@ for name in domain_story_sources:
 
 semantic_markers = {
     "01-shared/domain/bounded-contexts/BC-03-catalog-commercial-policy/tactical-model.md": (
+        "`ProductFamily`",
+        "`ProductVariant`",
+        "selected Variant must belong to its family",
         "ResolvedOfferSnapshot",
         "Published Language",
         "`skuId`",
@@ -342,6 +345,8 @@ for relative, markers in semantic_markers.items():
 
 uml_semantic_markers = {
     "01-shared/domain/bounded-contexts/BC-03-catalog-commercial-policy/diagrams/domain-model.puml": (
+        "class ProductFamily <<Aggregate Root>>",
+        "class ProductVariant <<Entity>>",
         "class ResolvedOfferSnapshot",
         "-skuId: SkuId",
         "-unitPrice: Money",
@@ -422,6 +427,8 @@ scope_integrity_contracts = {
     ),
     "BC-03-catalog-commercial-policy": (
         "UNIQUE (sku_id, tenant_id, workspace_id)",
+        "FOREIGN KEY (product_family_id, tenant_id, workspace_id) REFERENCES product_family (product_family_id, tenant_id, workspace_id)",
+        "FOREIGN KEY (variant_id, tenant_id, workspace_id, product_family_id) REFERENCES product_variant (variant_id, tenant_id, workspace_id, product_family_id)",
         "FOREIGN KEY (price_list_id, tenant_id, workspace_id) REFERENCES price_list (price_list_id, tenant_id, workspace_id)",
         "FOREIGN KEY (promotion_id, tenant_id, workspace_id) REFERENCES promotion (promotion_id, tenant_id, workspace_id)",
         "FOREIGN KEY (sku_id, tenant_id, workspace_id) REFERENCES sku (sku_id, tenant_id, workspace_id)",
@@ -517,6 +524,7 @@ root_guard_contracts = {
     },
     "BC-03": {
         "Product": ("product", "version", None),
+        "ProductFamily": ("product_family", "version", None),
         "Sku": ("sku", "version", None),
         "PriceList": ("price_list", "version", None),
         "CustomerTerms": ("customer_terms", "version", None),
@@ -728,7 +736,7 @@ if failures:
 
 print("TACTICAL DATA MODEL: PASS")
 print(f"- bounded contexts: {len(bc_dirs)}")
-print(f"- target tables: {len(all_target) + len(shared)} (90 BC + 5 shared)")
+print(f"- target tables: {len(all_target) + len(shared)} (92 BC + 5 shared)")
 print("- primary PlantUML: 11 BC + 2 Mobile; rendered SVG + PNG present")
 print("- matrices: requirements, C4 and academic coverage present")
 print("- C4 exports: 27 SVG + 27 PNG (including 7 dynamic and 2 deployment views)")

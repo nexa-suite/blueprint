@@ -13,10 +13,11 @@ enforce a gate. No numeric startup, jank or SLO target is accepted before a
 measured baseline exists. Do not optimize by weakening authorization,
 freshness, idempotency or evidence integrity.
 
-Operations Android uses Baseline Profiles and Macrobenchmark for representative
-critical journeys; meaningful acceptance measurements run on physical Android
-devices. Buyer Flutter uses profile/release mode and Flutter DevTools frame,
-startup and runtime metrics; debug mode is not meaningful performance evidence.
+The retired Operations Kotlin client used Baseline Profiles and Macrobenchmark for
+representative critical journeys. Operations and Buyer Flutter use
+profile/release mode and Flutter DevTools for frame, startup and runtime
+metrics. Performance acceptance uses physical devices in representative
+conditions.
 Measure startup, authorized API flow, network recovery, camera/manual fallback
 and background retry as applicable.
 

@@ -3,7 +3,7 @@ status: planned
 maturity: BASELINED
 scope: runway
 owner: product
-last-reviewed: 2026-10-08
+last-reviewed: 2026-11-26
 ---
 
 # Mobile product status
@@ -13,8 +13,8 @@ last-reviewed: 2026-10-08
 | Product direction | ACCEPTED | Two-app direction and the 73-story Mobile V1 Product Generation envelope are accepted; implementation and acceptance remain separate. |
 | Product research | RESEARCH EVIDENCE AVAILABLE | Needfinding is COMPLETE at 9/9 interviews for problem/task evidence; solution validation remains OPEN. |
 | Requirements | BASELINED | 73 functional IDs in V1 Product Generation; old 28/35/9/1 bands are historical provenance only. |
-| Backend support | PARTIAL | API v0.17.0 provides selected contracts; exclusions and operational gaps remain explicit. |
-| Mobile client | PARTIAL / OPERATIONS RELEASED | Operations Android `v1.1.0` is integrated and published for controlled direct distribution against the validation API. Buyer remains NOT IMPLEMENTED; post-release corrective work is unmerged. Release publication does not establish Product/UX Acceptance, System Acceptance or Production Readiness. |
+| Backend support | PARTIAL | Active API provides scoped contracts for both apps. See the [local architecture baseline](../../04-delivery/as-is/current-suite-architecture.md). |
+| Mobile client | AS-IS LOCAL EVIDENCE | Operations and Buyer Flutter are in `mobile-clients`. Both Android debug APKs built and installed on distinct emulators. Workflow/device acceptance, iOS verification and distribution cutover remain separate. |
 | Design | OPEN | Design Lab is executable Design System evidence; solution prototype validation and Product/UX Acceptance remain open. |
 | Production | OPEN | Cloud providers, secrets, push, observability, recovery and acceptance gates remain open. |
 
@@ -23,7 +23,7 @@ Mobile projects critical Delivery updates, handoff, receipt and discrepancy
 work while Buyer Portal remains feature-complete for broader commerce. Both
 reuse the same API and eleven accepted Bounded Contexts.
 
-## Operations implementation evidence — 2026-10-08
+## Historical Kotlin Operations evidence — 2026-10-08
 
 - Operations Mobile [release v1.1.0](https://github.com/nexa-suite/mobile/releases/tag/v1.1.0)
   is published at immutable Mobile commit
@@ -37,4 +37,4 @@ reuse the same API and eleven accepted Bounded Contexts.
   separately verified and integrated.
 - This is AS-IS implementation/publication evidence only. It does not close
   solution validation, physical-device evidence, Product/UX Acceptance,
-  System Acceptance or Production Readiness. Buyer runtime remains absent.
+  System Acceptance or Production Readiness. The current Flutter baseline is recorded above.

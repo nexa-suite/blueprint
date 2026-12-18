@@ -16,7 +16,7 @@ globally, counting Monday through Friday. No holiday calendar is required.
 This counting rule does not itself prohibit a requested delivery date that
 falls on a weekend after the minimum has elapsed.
 
-On 2026-10-29 the Owner confirmed the academic checkpoint rule: use the
+On 2026-10-29 the Owner confirmed the calendar rule: use the
 calendar date in `America/Lima` as the reference, exclude that date, and start
 counting on the next business day. The policy is global and is not configurable
 by Tenant or Workspace. API makes the final decision; clients present the
@@ -78,6 +78,12 @@ Construction must preserve supplier isolation and server authority. No client-pr
 
 The Owner subsequently accepted BC-08 ownership of an immutable stored-funds ledger per Buyer and supplier Tenant in PEN. BC-04 requests a reservation when placing a supplier order and consumes the reservation upon authoritative order confirmation. Cancellation releases an unconsumed reservation. Explicit refund movements restore consumed funds to that supplier balance without rewriting prior facts. BC-07 commercial credit remains separate. Cash withdrawals and transfers between supplier balances are excluded from this initial scope.
 
+### Accepted wallet refund workflow — 2026-10-10
+
+The Owner accepted the Business Operations Manager as the primary operator for explicit Buyer wallet refunds and the Company Owner as the backup operator. Both require `payment.reconcile` in the verified Platform Tenant and Workspace. A refund is allowed only for a `CANCELLED` Sales Order. Cancellation itself never issues an automatic refund. An operator may refund all or part of the amount consumed for that order, in PEN, to the original Buyer's wallet with the same supplier Tenant. Each refund requires a reason and creates an immutable ledger entry retaining the acting membership, reason and durable idempotency identity. Cumulative refunds for an order may not exceed its consumed amount. This scoped authority grants neither general Sales Order read access nor a client-selected Buyer or Tenant.
+
+Source revision of this Owner decision is `60be8907d757c906e58ce0f0bdc86be89ae3783c` in the historical Blueprint branch `feature/wallet-order-refund`.
+
 This closes the Product decisions on ownership, reservation, consumption, release, refund destination and excluded transfers. Provider confirmation, concurrency, durable callback deduplication, reconciliation and integration contracts require implementation and verification. Operational and regulatory release conditions remain OPEN; construction authorization is not Production Readiness or a release authorization.
 
 ## Internal Nexa console — onboarding, health and authorized support
@@ -99,3 +105,17 @@ The Owner subsequently accepted initial customer-data support sessions restricte
 On 2026-10-10 the Owner approved Company Owner and Tenant Administrator commands to grant and revoke Warehouse access explicitly for the active `SYSTEM_WORKFLOW` membership in the exact Tenant/Workspace. Each grant names one Warehouse; no global or automatic Warehouse grant is authorized. The target must resolve to the persisted `NEXA_AUTOMATION` identity with its active reserved `system_workflow` role.
 
 This is accepted construction TARGET. It authorizes explicit per-Warehouse access configuration only; it does not authorize impersonation, a human-issued token for the technical actor, a new system principal or automatic grant provisioning. Existing INTERNAL grant behavior remains. This decision does not establish implementation, Technical Verification, Product Acceptance, System Acceptance or Production Readiness.
+
+## Buyer QR receipt completes the delivery handoff
+
+On 2026-10-21 the Owner explicitly decided that Driver presents a one-time QR for the active delivery attempt and the authenticated Buyer scans it to register receipt automatically. A successful scan records the Buyer receipt and creates/finalizes the linked Proof of Delivery as one server-authoritative handoff; the Buyer does not need a second confirmation action.
+
+The scan is acceptance only after the server validates the unexpired, unused token against the current Tenant, Workspace, delivery, attempt and authenticated Buyer relationship. The Buyer actor must be recorded as the receiver identity; the system must not fabricate a person's name. Driver Outcome and Buyer Receipt remain separate immutable facts. The order becomes `COMPLETED` only when all commercial quantities are resolved by accepted delivery. A partial quantity, dispute, mismatch or unresolved remainder stays partial/disputed and preserves its continuation; it must not be represented as a completed order.
+
+This decision supersedes the prior rule that an authenticated QR handoff cannot register acceptance. It authorizes construction and the additive API contract changes needed for the linked receipt/POD transition. It does not establish implementation, Technical Verification, Product Acceptance, System Acceptance or Production Readiness.
+
+## Catalog variety is managed by Product Family
+
+On 2026-10-21 the Owner decided that variety is a managed `Variant` option belonging to a Product Family and linked to its sellable SKU. Category remains a separate product classification; variety is not free text on the product or SKU. The API must validate that a selected variant belongs to the SKU's family and Tenant/Workspace.
+
+This authorizes construction of the family-managed option and SKU association. It does not establish implementation, Technical Verification, Product Acceptance, System Acceptance or Production Readiness. The BC-03 target relational lens encodes the family/variant relationship with a same-family, tenant and workspace constraint.

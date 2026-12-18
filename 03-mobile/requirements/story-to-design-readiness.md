@@ -13,7 +13,7 @@ membership is historical/readiness evidence only; it does not define the
 current Nexa Mobile V1 Product Generation, which contains all 73 canonical
 stories. It gives Design and research enough context to explore flows without
 deciding screens or visual treatment prematurely. Client technology is already
-accepted by ADR-0018 (Operations Android/Kotlin/Jetpack Compose) and ADR-0019
+accepted by ADR-0022 (Operations Flutter/Dart for Android+iOS) and ADR-0019
 (Buyer Flutter/Dart for Android+iOS). The canonical
 behavior remains in [mobile-v1-catalog.md](mobile-v1-catalog.md); this document
 does not create new Product rules, Bounded Contexts or client implementation

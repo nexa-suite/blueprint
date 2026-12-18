@@ -23,4 +23,8 @@ Copied or moved application source, Git submodules, secrets, generated build/run
 
 ## Related areas
 
+- [Conciliación de decisiones y reportes Nexa](report-decisions-reconciliation.md)
+
 [Engineering](../../../01-shared/architecture/engineering-practices.md), [Operations](../../../04-delivery/README.md), [Publication policy](../../../01-shared/engineering/governance/publication-policy.md), [AS-IS evidence](../../../04-delivery/as-is/README.md).
+
+- [Recovered November Mobile push decision](./mobile-fcm-owner-decision-2026-11.md) records the additional local branch source and its scope.

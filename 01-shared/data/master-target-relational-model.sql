@@ -222,11 +222,51 @@ CREATE TABLE product (
     UNIQUE (tenant_id, code)
 );
 
+CREATE TABLE product_family (
+    product_family_id uuid PRIMARY KEY,
+    tenant_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
+    family_code varchar(80) NOT NULL,
+    name varchar(200) NOT NULL,
+    description text,
+    category_id uuid NOT NULL,
+    brand_id uuid NOT NULL,
+    storage_family varchar(32) NOT NULL,
+    status varchar(32) NOT NULL CHECK (status IN ('DRAFT','ACTIVE','INACTIVE','ARCHIVED')),
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
+    UNIQUE (product_family_id, tenant_id, workspace_id),
+    UNIQUE (tenant_id, workspace_id, family_code),
+    CHECK (storage_family IN ('AMBIENT','REFRIGERATED','FROZEN'))
+);
+
+CREATE TABLE product_variant (
+    variant_id uuid PRIMARY KEY,
+    tenant_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
+    product_family_id uuid NOT NULL,
+    code varchar(80) NOT NULL,
+    name varchar(200) NOT NULL,
+    description text,
+    status varchar(32) NOT NULL CHECK (status IN ('DRAFT','ACTIVE','INACTIVE','ARCHIVED')),
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
+    UNIQUE (variant_id, tenant_id, workspace_id, product_family_id),
+    UNIQUE (tenant_id, workspace_id, product_family_id, code),
+    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
+        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
+    CHECK (length(btrim(name)) BETWEEN 1 AND 200)
+);
+
 CREATE TABLE sku (
     sku_id uuid PRIMARY KEY,
     tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     product_id uuid NOT NULL,
+    product_family_id uuid NOT NULL,
+    variant_id uuid,
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
     gtin varchar(14),
@@ -240,6 +280,10 @@ CREATE TABLE sku (
     UNIQUE (sku_id, tenant_id, workspace_id),
     FOREIGN KEY (product_id, tenant_id, workspace_id)
         REFERENCES product (product_id, tenant_id, workspace_id),
+    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
+        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
+    FOREIGN KEY (variant_id, tenant_id, workspace_id, product_family_id)
+        REFERENCES product_variant (variant_id, tenant_id, workspace_id, product_family_id),
     CHECK (gtin IS NULL OR gtin ~ '^[0-9]{8,14}$')
 );
 
@@ -351,6 +395,8 @@ CREATE TABLE promotion_sku (
 );
 
 CREATE INDEX ix_sku_product_status ON sku (product_id, status);
+CREATE INDEX ix_product_variant_family ON product_variant (tenant_id, workspace_id, product_family_id, status, name, variant_id);
+CREATE INDEX ix_sku_family_variant ON sku (tenant_id, workspace_id, product_family_id, variant_id, status, code, sku_id);
 CREATE INDEX ix_sku_gtin_resolution ON sku (gtin, sku_id) WHERE status = 'ACTIVE';
 CREATE INDEX ix_price_list_item_sku ON price_list_item (sku_id);
 CREATE INDEX ix_base_price_sku_validity ON base_price (sku_id, valid_from, valid_to);

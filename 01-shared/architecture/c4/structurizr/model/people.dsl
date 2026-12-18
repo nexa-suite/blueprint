@@ -8,5 +8,5 @@ warehouseOperator = person "Warehouse Operator" "Executes authorized receiving, 
 dispatchCoordinator = person "Dispatch Coordinator" "Prepares dispatch, verifies handoff and coordinates delivery execution"
 b2bBuyer = person "Customer Buyer" "Uses authorized Buyer experiences for catalog, purchasing, delivery and documents"
 driverDeliveryOperator = person "Driver / Delivery Operator" "Executes assigned delivery attempts and captures authorized delivery evidence when applicable" {
-    tags "TARGET V1,OWNER-ACCEPTED"
+    tags "AS-IS,TARGET V1,OWNER-ACCEPTED"
 }

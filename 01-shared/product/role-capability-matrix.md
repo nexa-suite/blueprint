@@ -21,8 +21,8 @@ by the Website/onboarding boundary and are not workforce role columns here.
 |---|---|---|---|---|---|---|---|---|
 | CAP-01 Acquisition and assisted onboarding | EXCEPTION AUTHORITY | NONE | NONE | NONE | NONE | NONE | NONE | NONE |
 | CAP-02 Workforce access and governance | EXCEPTION AUTHORITY | COMMAND; OVERSIGHT | QUERY | QUERY | QUERY | QUERY | NONE | NONE |
-| CAP-03 Customer accounts and buyer relationships | OVERSIGHT; EXCEPTION AUTHORITY | QUERY | OVERSIGHT | COMMAND; QUERY | QUERY | QUERY | QUERY | COMMAND; QUERY |
-| CAP-04 Catalog and commercial policy | EXCEPTION AUTHORITY | QUERY | OVERSIGHT | COMMAND; QUERY | QUERY | NONE | NONE | QUERY |
+| CAP-03 Customer accounts and buyer relationships | OVERSIGHT; EXCEPTION AUTHORITY | NONE | OVERSIGHT | COMMAND; QUERY | QUERY | QUERY | QUERY | COMMAND; QUERY |
+| CAP-04 Catalog and commercial policy | EXCEPTION AUTHORITY | NONE | OVERSIGHT | COMMAND; QUERY | QUERY | NONE | NONE | QUERY |
 | CAP-05 Buyer shopping and drafts | OVERSIGHT | NONE | QUERY | COMMAND; QUERY | NONE | NONE | NONE | COMMAND; QUERY |
 | CAP-06 Purchase Requests and Sales Orders | EXCEPTION AUTHORITY; OVERSIGHT | NONE | OVERSIGHT | COMMAND; QUERY | QUERY | NONE | NONE | COMMAND; QUERY |
 | CAP-07 Availability and inventory reservation | OVERSIGHT | NONE | OVERSIGHT | QUERY | COMMAND; QUERY | QUERY | NONE | QUERY |
@@ -32,12 +32,13 @@ by the Website/onboarding boundary and are not workforce role columns here.
 | CAP-11 Credit and receivables | COMMAND*; EXCEPTION AUTHORITY; OVERSIGHT | NONE | COMMAND; OVERSIGHT | QUERY | NONE | NONE | NONE | QUERY |
 | CAP-12 Payments and correction | EXCEPTION AUTHORITY; OVERSIGHT | NONE | OVERSIGHT | QUERY | NONE | NONE | NONE | COMMAND; QUERY |
 | CAP-13 Business documents | OVERSIGHT | NONE | OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY |
-| CAP-14 Notifications | OVERSIGHT | COMMAND; OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY | QUERY |
-| CAP-15 Business traceability | OVERSIGHT; EXCEPTION AUTHORITY | QUERY | OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY |
-| CAP-16 Operational visibility | OVERSIGHT | QUERY | OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY |
+| CAP-14 Notifications | OVERSIGHT | COMMAND | QUERY | QUERY | QUERY | QUERY | QUERY | QUERY |
+| CAP-15 Business traceability | OVERSIGHT; EXCEPTION AUTHORITY | NONE | OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY |
+| CAP-16 Operational visibility | OVERSIGHT | NONE | OVERSIGHT | QUERY | QUERY | QUERY | QUERY | QUERY |
 
 ## Guardrails
 
+- Tenant Administrator administers notification settings for the workspace. Business inbox reads and operational reporting require the corresponding business authority.
 - Server-side Tenant, Workspace, Workforce Membership and Buyer Relationship
   authorization is authoritative; UI visibility is not authorization.
 - `EXCEPTION AUTHORITY` never permits rewriting immutable payments, receivables,

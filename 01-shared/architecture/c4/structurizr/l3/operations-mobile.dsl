@@ -1,4 +1,4 @@
-component nexa.operationsMobile "Nexa-Operations-Mobile-TARGET" "OWNER-ACCEPTED V1 Operations Mobile construction decomposition; Android/Kotlin/Compose is canonical, while implementation and Product acceptance remain separate gates" {
+component nexa.operationsMobile "Nexa-Operations-Mobile-TARGET" "Owner-accepted V1 Operations Mobile construction decomposition in Flutter and Dart for Android and iOS" {
     include nexa.operationsMobile.operationsPresentation
     include nexa.operationsMobile.operationsApplication
     include nexa.operationsMobile.operationsRepositories

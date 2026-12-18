@@ -15,26 +15,35 @@ This document records the verified current technology baseline. It is not a tech
 | Technology | Baseline status |
 |---|---|
 | Java target | `CURRENT BASELINE`: Java 25 |
-| Spring Boot | `CURRENT BASELINE`: 4.1.0 |
-| Spring Modulith | `CURRENT BASELINE`: 2.1.0 |
+| Spring Boot | `CURRENT BASELINE`: 4.1.1 |
+| Spring Modulith | `CURRENT BASELINE`: 2.1.1 |
 | Angular | `CURRENT BASELINE`: 22 |
 | TypeScript | `CURRENT BASELINE`: 6.0.x |
 | RxJS | `CURRENT BASELINE`: 7.8 |
 | Angular Material/CDK | `CURRENT BASELINE`: 22 |
 
-## Mobile client TARGET
+## Active Mobile construction
 
-These are accepted construction assignments. They do not claim a generated
-client, integrated runtime, solution validation or Product Acceptance.
+Operations and Buyer use Flutter/Dart for Android and iOS. The source
+manifests declare Dart `^3.13.2` and minimum iOS 15. Operations configures
+minimum Android API 29 in its Gradle app, while Buyer uses the Flutter SDK
+Android build defaults. [ADR-0022](decisions/adr/adr-0022-operations-mobile-flutter.md)
+records the Operations transition. Build, device and release evidence is
+recorded separately in the [AS-IS baseline](../../04-delivery/as-is/current-suite-architecture.md).
+
+### Recovered build references
+
+The original Operations Android baseline is historical evidence; the Android-only client was retired from the repository.
+The Buyer row records its accepted framework and the September build assumptions.
 
 | Client | Accepted TARGET | Construction baseline | Boundary |
 |---|---|---|---|
-| Nexa Operations Mobile | Native Android / Kotlin / Jetpack Compose | Kotlin `2.4.x` (reviewed stable reference `2.4.20`); Compose BOM `2026.09.00`; compile/target SDK `37`; min SDK `29`; AGP `9.4.x`, Gradle `9.6.x`, JDK `17` build tooling | API 29 is a controlled-workforce compatibility assumption to verify against actual rugged-device fleet before Product Acceptance. CameraX-style boundary, barcode/QR adapter, Android Keystore, DataStore, Room when structured staging/cache is justified, WorkManager and external navigation remain client/platform concerns. |
+| Historical Operations build (retired) | Native Android / Kotlin / Jetpack Compose | Kotlin `2.4.x` (reviewed stable reference `2.4.20`); Compose BOM `2026.09.00`; compile/target SDK `37`; min SDK `29`; AGP `9.4.x`, Gradle `9.6.x`, JDK `17` build tooling | API 29 is a controlled-workforce compatibility assumption to verify against actual rugged-device fleet before Product Acceptance. CameraX-style boundary, barcode/QR adapter, Android Keystore, DataStore, Room when structured staging/cache is justified, WorkManager and external navigation remain client/platform concerns. |
 | Nexa Buyer Mobile | Flutter / Dart for Android + iOS | Flutter `3.47.x` (reviewed stable reference `3.47.2`); Dart `3.13.x` (reviewed stable reference `3.13.2`); Android min SDK `24`, compile SDK `37`, target SDK construction baseline `36`; iOS minimum `15` | Android API 37 target compatibility is a V1 acceptance-hardening gate once selected Flutter toolchain/plugins are verified. Flutter Web, desktop targets and a large offline database are not V1 surfaces. |
 
-### Accepted mobile construction detail
+### Build details from the earlier mobile baseline
 
-Operations construction uses Hilt and stable Jetpack Navigation 3 `1.1.x`.
+The retired Operations Android client used Hilt and stable Jetpack Navigation 3 `1.1.x`.
 CameraX feeds ML Kit Barcode Scanning with the bundled model; manual
 identification fallback is mandatory. Android Keystore protects local key
 material, DataStore holds small settings/context metadata, Room is permitted
@@ -122,7 +131,7 @@ Canonical application target:
 Java 25
 ```
 
-Observed developer runtime:
+Historical developer runtime:
 
 ```text
 Java 26.0.1

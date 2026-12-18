@@ -13,9 +13,10 @@ repository implementations, secure-session/context support, feature routes and
 platform adapters without making the client an authority for tenant or business
 state.
 
-- Operations uses Hilt for Android dependency composition and stable Navigation
-  3 `1.1.x` for route composition. Compose screens expose state/events; screen
-  ViewModels own presentation orchestration and UDF state reduction.
+- Operations Flutter assembles access, session and feature adapters in its
+  application and workspace composition. Each feature renders ViewModel state
+  with scoped navigation. The retired Kotlin client historically used Hilt and Navigation 3
+  `1.1.x`; its Compose screens use ViewModels and UDF.
 - Buyer uses `provider` for composition/state and `go_router` for route
   composition. Views/Widgets call ViewModels and immutable Commands rather
   than repositories or platform adapters directly.

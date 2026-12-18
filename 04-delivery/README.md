@@ -7,6 +7,7 @@ Evidence and operational readiness. AS-IS does not redefine TARGET.
 - [Compatibility baseline — 2026-08-29](compatibility-baseline-2026-08-29.md) — historical point-in-time evidence.
 - [Product Acceptance Gate](product-acceptance-gate.md)
 - [System Acceptance](system-acceptance/README.md)
+- [Preparación de la entrega 1.0.0](v1-release-readiness.md)
 - [Runtime](runtime/README.md)
 - [CI/CD](ci-cd/README.md)
 - [Observability](observability/README.md)

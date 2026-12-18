@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: cross-cutting
 owner: architecture
-last-reviewed: 2026-09-20
+last-reviewed: 2026-11-26
 ---
 
 # Canonical C4 model
@@ -79,7 +79,7 @@ El L1 representa individualmente los actores aceptados:
 | Sales Representative | Relaciones de clientes y trabajo comercial |
 | Warehouse Operator | Receiving, inventario y trabajo físico autorizado |
 | Dispatch Coordinator | Preparación de despacho y coordinación de entrega |
-| Driver / Delivery Operator | Intentos de entrega y evidencia; TARGET en Mobile |
+| Driver / Delivery Operator | Intentos de entrega y evidencia desde Operations Mobile |
 | Customer Buyer | Catálogo, compra, entrega y documentos por relación autorizada |
 
 El L1 muestra únicamente Nexa y los sistemas externos V1:
@@ -98,31 +98,52 @@ No muestra PostgreSQL, Angular, Spring Boot, Docker, Workspace, módulos Java, e
 
 Un C4 Container es una aplicación ejecutable/desplegable o un almacén de datos dentro de Nexa. No equivale automáticamente a un Docker container.
 
-La lista canónica AS-IS es exactamente:
+La vista AS-IS combina los clientes implementados con la línea de integración de base compartida:
 
 | C4 Container | Tecnología observada | Responsabilidad |
 |---|---|---|
 | Nexa Website | HTML/CSS/JavaScript estático servido por Nginx | Descubrimiento público, intake y entrada. |
 | Nexa Platform | Angular 22 SPA servido por Nginx | Workforce interna y operaciones. |
 | Nexa Buyer Portal | Angular 22 SPA servido por Nginx | Autoservicio B2B por relación autorizada. |
-| Nexa API | Java 25, Spring Boot 4.1, Spring Modulith modular monolith | Autoridad de dominio, seguridad, workflows, integraciones y persistencia. |
-| PostgreSQL | PostgreSQL | Persistencia transaccional/configuración compartida y lógicamente aislada. |
+| Nexa API | Java 25, Spring Boot 4.1, Spring Modulith modular monolith | API compartida y autoridad de dominio, Tenant/Workspace, workflows, integraciones y enrutamiento de recursos. |
+| PostgreSQL (Shared AS-IS) | PostgreSQL | Base de la integración compartida para identidad, gobierno Tenant y datos de negocio con aislamiento lógico. |
 | Object Storage | Frontera S3-compatible; MinIO local | Bytes de documentos/media tenant-owned; la API conserva la autorización y metadatos asociados. |
+| Nexa Operations Mobile | Flutter/Dart, Android e iOS | Implementación activa para trabajo comercial, almacén, despacho y entrega. Flutter/Dart es la implementación mantenida. |
+| Nexa Buyer Mobile | Flutter/Dart, Android e iOS | Implementación activa para autoservicio Buyer, compra, pagos y seguimiento/recepción de entregas. |
 
-El L2 TARGET V1 agrega únicamente `Nexa Operations Mobile` y `Nexa Buyer
-Mobile`, ambos `TARGET V1 / OWNER-ACCEPTED`: Operations usa
-Android/Kotlin/Jetpack Compose y Buyer usa Flutter/Dart para Android+iOS. Son
-superficies de producto aceptadas, no una afirmación de implementación
-integrada: Operations conserva evidencia parcial no fusionada y Buyer Mobile no
-está implementada. Por ello AS-IS tiene seis containers y TARGET V1 tiene ocho.
+El TARGET V1 conserva los clientes, la API compartida y Object Storage. La persistencia
+relacional se distribuye entre dos tipos de almacén:
+
+| C4 Container | Estado y tecnología | Responsabilidad |
+|---|---|---|
+| Central Identity and Tenant Governance Database | TARGET V1 / PostgreSQL | Identidad, membership, autorización, registro y bindings de recursos del Tenant. |
+| Tenant Business Database (one per Tenant) | TARGET V1 / PostgreSQL | Una base física independiente por Tenant para sus datos de negocio, con credenciales y pools de alcance propio. |
+
+El servidor verifica Tenant/Workspace y el binding aprovisionado antes de abrir
+la transacción de negocio. La operación se deniega si el binding falta, está
+suspendido o presenta discrepancias. La vista de deployment agrupa en cada
+Tenant su base de negocio y su recurso de objetos registrado, con credenciales
+y permisos efectivos propios. El C4 AS-IS presenta ocho containers y el TARGET
+V1 presenta nueve.
+
+La implementación activa del API documenta un perfil aislado con enrutamiento
+verificado, una base central y dos bases comerciales independientes en las
+pruebas del router, y almacenamiento de documentos registrado por Tenant en la
+composición local. En `tenant-cloud` las lecturas y notificaciones habilitadas
+son acotadas. La migración y restauración de objetos, la cobertura completa de
+capacidades y la preparación para cutover requieren evidencia propia. La vista
+`Nexa-Deployment-Local-ASIS` describe la línea de integración Docker de base
+compartida. La autoridad y las condiciones de cutover se documentan en las
+[decisiones de octubre](../../product/owner-decisions-2026-10.md). El estado por
+perfil está en `api/docs/architecture/tenant-isolation.md` del repositorio activo.
 
 ### Por qué las superficies están separadas
 
 - **Platform y Portal** tienen actores, permisos, navegación, workflows y ritmo de UX diferentes. Separarlos permite una experiencia interna orientada a operaciones y una experiencia Buyer orientada a autoservicio sin convertirlas en dos backends ni afirmar dos Bounded Contexts.
 - **Website** es público, anónimo y de contenido/marketing; tiene ciclo de cache, seguridad y publicación distinto de las SPA autenticadas. Su formulario estructurado sí llama al API cuando está configurado; no contiene catálogo ni datos tenant.
 - **API modular monolith** concentra la autoridad transaccional, la seguridad multi-tenant y los handoffs actuales en un despliegue coherente. Spring Modulith y los puertos permiten modularidad interna; accepted Strategic DDD ownership does not require one deployment per context.
-- **PostgreSQL compartido** corresponde al V1 aceptado: una base relacional común favorece transacciones, migraciones y operación iniciales. Database-per-Tenant no está aceptado; la garantía pretendida es aislamiento lógico por contexto autorizado, predicados tenant/workspace y RLS. La cobertura completa sigue siendo una pregunta de Security/Data Architecture.
-- **Object Storage separado** evita tratar bytes grandes como filas relacionales: tiene lifecycle, streaming, autorización de descarga y controles de scanning propios. PostgreSQL conserva referencias y metadatos, no sustituye el almacenamiento de objetos.
+- **Persistencia relacional** conserva el alcance Tenant/Workspace y RLS como defensa adicional. El modelo de aislamiento asigna una base física de negocio a cada Tenant. Los once Bounded Contexts conservan su ownership.
+- **Object Storage** conserva el ciclo de vida de objetos, streaming, autorización de descarga y scanning. PostgreSQL conserva referencias y metadatos. El TARGET requiere recursos, permisos y credenciales de almacenamiento propios por Tenant.
 
 ## Dependencias externas y adapters
 
@@ -136,12 +157,14 @@ Las decisiones de proveedor, credenciales, SLA y deployment productivo siguen ab
 
 ## Mobile projection
 
-La vista V1 TARGET incluye las dos superficies owner-accepted con tags
-`TARGET V1,OWNER-ACCEPTED`. Driver / Delivery Operator es actor TARGET. La
-proyección y el mapeo a BCs están en [Mobile domain projection](../../domain/strategic-ddd/mobile-projection.md).
+AS-IS incluye el código activo de ambos clientes y el flujo de Driver en
+Operations Mobile. V1 TARGET conserva las dos superficies aceptadas por el
+Owner y proyecta Android e iOS para cada aplicación. La construcción, la
+paridad en dispositivo y Product Acceptance requieren evidencias independientes.
+La proyección y el mapeo a BCs están en [Mobile domain projection](../../domain/strategic-ddd/mobile-projection.md).
 
-- Nexa Operations Mobile: Android / Kotlin / Jetpack Compose.
-- Nexa Buyer Mobile: Flutter / Dart / Android + iOS.
+- Nexa Operations Mobile usa Flutter/Dart para Android e iOS en `mobile-clients/apps/operations-mobile`. El cliente anterior Kotlin/Jetpack Compose se retiró del repositorio. [ADR de Operations Flutter](../decisions/adr/adr-0022-operations-mobile-flutter.md).
+- Nexa Buyer Mobile usa Flutter/Dart para Android e iOS en `mobile-clients/apps/buyer-mobile`. [ADR de Buyer Flutter](../decisions/adr/adr-0019-buyer-mobile-flutter.md).
 
 Future/Runway conserva Push Delivery Service, Google, Apple, LinkedIn e IoT /
 Telemetry como sistemas externos explícitamente diferidos/OPEN; no se inventa

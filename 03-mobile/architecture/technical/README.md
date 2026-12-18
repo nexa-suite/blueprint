@@ -1,7 +1,6 @@
 # Mobile technical architecture
 
-Status: ACCEPTED TARGET. Operations Mobile is Android/Kotlin/Jetpack Compose;
-Buyer Mobile is Flutter/Dart for Android+iOS. Build/provider/package choices not
+Status: ACCEPTED TARGET. Operations Mobile and Buyer Mobile use Flutter/Dart for Android+iOS. Build/provider/package choices not
 explicitly frozen remain implementation work, not alternate product surfaces.
 
 - [Application architecture](application-architecture.md)

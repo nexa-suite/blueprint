@@ -14,10 +14,9 @@ servers or a second Nexa Domain Model.
 
 ## Operations Mobile
 
-The Android/Kotlin/Jetpack Compose client may organize `app`, `core`, feature
-areas for access, warehouse, dispatch and delivery, plus network, local
-staging, security, Design System and test support. Feature ownership follows
-client responsibilities, not `:bc01`-style modules. API remains the authority
+The active Flutter client groups access, sales, warehouse, dispatch and driver
+flows by feature under `lib/features`. Common transport, storage, device and
+presentation behavior lives in `lib/core`. Only the Flutter client is maintained. API remains the authority
 for tenant scope, lifecycle, inventory, credit and delivery facts.
 
 ## Buyer Mobile

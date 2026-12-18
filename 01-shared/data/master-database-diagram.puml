@@ -188,11 +188,43 @@ entity "product" as t_product {
   * version : integer <<required>>
 }
 
+entity "product_family" as t_product_family {
+  * product_family_id : uuid <<PK>>
+  * tenant_id : uuid <<required>>
+  * workspace_id : uuid <<required>>
+  * family_code : varchar(80) <<required>>
+  * name : varchar(200) <<required>>
+    description : text
+  * category_id : uuid <<required>>
+  * brand_id : uuid <<required>>
+  * storage_family : varchar(32) <<required>>
+  * status : varchar(32) <<required>>
+  * created_at : timestamptz <<required>>
+  * updated_at : timestamptz <<required>>
+  * version : integer <<required>>
+}
+
+entity "product_variant" as t_product_variant {
+  * variant_id : uuid <<PK>>
+  * tenant_id : uuid <<FK, required>>
+  * workspace_id : uuid <<FK, required>>
+  * product_family_id : uuid <<FK, required>>
+  * code : varchar(80) <<required>>
+  * name : varchar(200) <<required>>
+    description : text
+  * status : varchar(32) <<required>>
+  * created_at : timestamptz <<required>>
+  * updated_at : timestamptz <<required>>
+  * version : integer <<required>>
+}
+
 entity "sku" as t_sku {
   * sku_id : uuid <<PK>>
   * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
   * product_id : uuid <<FK, required>>
+  * product_family_id : uuid <<FK, required>>
+    variant_id : uuid <<FK>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
     gtin : varchar(14)
@@ -1130,7 +1162,10 @@ t_membership_capability_override }o--|| t_capability_definition : capability_id
 t_customer_address }o--|| t_customer_account : customer_account_id
 t_buyer_relationship }o--|| t_customer_account : customer_account_id, tenant_id, workspace_id
 t_buyer_relationship_history }o--|| t_buyer_relationship : relationship_id
+t_product_variant }o--|| t_product_family : product_family_id, tenant_id, workspace_id
 t_sku }o--|| t_product : product_id, tenant_id, workspace_id
+t_sku }o--|| t_product_family : product_family_id, tenant_id, workspace_id
+t_sku }o--|| t_product_variant : variant_id, tenant_id, workspace_id, product_family_id
 t_catalog_media }o--|| t_product : product_id
 t_price_list_item }o--|| t_price_list : price_list_id, tenant_id, workspace_id
 t_price_list_item }o--|| t_sku : sku_id, tenant_id, workspace_id

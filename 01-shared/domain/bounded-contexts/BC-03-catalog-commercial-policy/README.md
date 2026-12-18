@@ -3,7 +3,7 @@ status: accepted
 maturity: BASELINED
 scope: v1
 owner: domain
-last-reviewed: 2026-08-23
+last-reviewed: 2026-10-21
 ---
 
 # BC-03 Catalog & Commercial Policy
@@ -24,7 +24,7 @@ last-reviewed: 2026-08-23
 
 ## Tactical DDD target
 
-Aggregate Roots: Product, SKU, PriceList, CustomerTerms and Promotion. CatalogMedia, PriceListItem and PromotionSku are child Entities. ResolvedOfferSnapshot is immutable Published Language, not an Aggregate Root. Value Objects: SkuId, Money, Currency, Visibility and CommercialSnapshot. Domain Services: OfferResolutionPolicy and PromotionStackingPolicy. Repositories: ProductRepository and OfferRepository. Lifecycle: draft → published → retired; snapshots are immutable at commitment boundary.
+Aggregate Roots: Product, ProductFamily (Product Family), SKU, PriceList, CustomerTerms and Promotion. ProductFamily owns controlled Variant options; SKU references the family and optional matching Variant by identity. CatalogMedia, ProductVariant, PriceListItem and PromotionSku are Entities. ResolvedOfferSnapshot is immutable Published Language, not an Aggregate Root. Value Objects: SkuId, Money, Currency, Visibility and CommercialSnapshot. Domain Services: OfferResolutionPolicy and PromotionStackingPolicy. Repositories: ProductRepository and OfferRepository. Lifecycle: draft → published → retired; snapshots are immutable at commitment boundary.
 
 ## Tactical wave artifacts
 

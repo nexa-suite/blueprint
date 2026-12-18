@@ -7,9 +7,11 @@ domain, surface projections and delivery evidence.
 
 ## In three minutes
 
+- [Mapa por capas](navigation.md) · [Conciliación de decisiones y reportes](../91-reference/source-material/repository-snapshots/report-decisions-reconciliation.md)
+- **Clientes y evaluación**: [Guía de producto](../01-shared/product/customer-guide/README.md) y [arquitectura AS-IS](../04-delivery/as-is/current-suite-architecture.md).
 - **Shared**: product, one domain, Design System, architecture, data, security and engineering.
 - **Web**: Website, Internal Platform and Buyer Portal.
-- **Mobile**: two-app direction accepted; 73-story V1 Product Generation envelope, 9/9 Needfinding evidence, partial unmerged Operations implementation evidence, and Buyer implementation absent.
+- **Mobile**: Operations y Buyer Flutter, con catálogos y criterios de aceptación por separado.
 - **Problem**: [current Problem Foundation](../01-shared/product/vision/problem.md), with historical Web provenance.
 - **DDD**: [01-shared/domain](../01-shared/domain/README.md).
 - **C4**: [01-shared/architecture/c4](../01-shared/architecture/c4/README.md).
@@ -22,12 +24,12 @@ domain, surface projections and delivery evidence.
 
 | Role | Start |
 |---|---|
-| Product student | [Shared product](../01-shared/product/README.md) and [Web UX discovery](../02-web/ux/discovery/README.md) |
+| Product and implementation teams | [Shared product](../01-shared/product/README.md) and [Web UX discovery](../02-web/ux/discovery/README.md) |
 | Domain architect | [Strategic DDD](../01-shared/domain/strategic-ddd/README.md) and [11 BCs](../01-shared/domain/bounded-contexts/README.md) |
 | Frontend engineer | [Web](../02-web/README.md) and [shared Design](../01-shared/design/README.md) |
 | Backend engineer | [Shared domain](../01-shared/domain/README.md), [C4](../01-shared/architecture/c4/README.md) and [AS-IS](../04-delivery/as-is/README.md) |
-| Mobile engineer | [Mobile](../03-mobile/README.md), [live implementation baseline](../04-delivery/as-is/live-repository-baseline-2026-09-18.md) and open acceptance gates |
-| Professor/reviewer | [Academic](../90-academic/README.md), [status](status.md) and [repository map](repository-map.md) |
+| Mobile engineer | [Mobile](../03-mobile/README.md), [active implementation baseline](../04-delivery/as-is/current-suite-architecture.md) and open acceptance gates |
+| Historical research and coursework | [Academic](../90-academic/README.md), [status](status.md) and [repository map](repository-map.md) |
 
 ## Repository tree
 

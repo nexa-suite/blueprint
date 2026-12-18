@@ -1,4 +1,4 @@
-systemContext nexa "Nexa-SystemContext-ASIS" "Integrated AS-IS excludes the unmerged Operations Mobile engineering preview; Buyer Mobile is absent" {
+systemContext nexa "Nexa-SystemContext-ASIS" "Nexa system context for current implementation, including Driver through Operations Mobile" {
     include interestedCompany
     include nexaCommercialStaff
     include companyOwner
@@ -7,6 +7,7 @@ systemContext nexa "Nexa-SystemContext-ASIS" "Integrated AS-IS excludes the unme
     include salesRepresentative
     include warehouseOperator
     include dispatchCoordinator
+    include driverDeliveryOperator
     include b2bBuyer
     include nexa
     include paymentProvider
