@@ -55,7 +55,7 @@ needed.
 
 ## Shared relational rules
 
-- Workspace-scoped aggregate roots retain the Workspace key and derive Tenant from the authoritative binding. The V1 TARGET has one Workspace per Tenant. Tenant-wide uniqueness is equivalent to Workspace-wide uniqueness under that cardinality. The API verifies both identities. Dependent relations derive scope through their owning key. Tenant-wide and system facts with optional Workspace scope require a separate dependency review.
+- Workspace-scoped aggregate roots retain the Workspace key and derive Tenant from the authoritative binding. The V1 TARGET has one Workspace per Tenant. Tenant-wide uniqueness is equivalent to Workspace-wide uniqueness under that cardinality. The API verifies both identities. Dependent relations derive scope through their owning key. Tenant-wide and system facts retain Tenant identity where applicable and the explicit `scope_kind` (`SYSTEM`, `TENANT`, or `WORKSPACE`). For `WORKSPACE`, the authority reconstructs the unique Workspace from Tenant before applying the policy. Bounds and queue claims must include that verified scope.
 - Global `human_identity` and `capability_definition` are deliberate
   exceptions. Membership rows provide their tenant relationships.
 - Mutable roots use `version`/`revision` only where concurrent mutation is

@@ -999,7 +999,7 @@ entity "notification_attempt" as t_notification_attempt {
 entity "business_traceability_record" as t_business_traceability_record {
   * traceability_id : uuid <<PK>>
   * tenant_id : uuid <<required>>
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
   * event_id : uuid <<required>>
   * event_type : varchar(160) <<required>>
   * aggregate_type : varchar(120) <<required>>
@@ -1023,7 +1023,8 @@ entity "traceability_evidence_reference" as t_traceability_evidence_reference {
 entity "outbox_event" as t_outbox_event {
   * outbox_event_id : uuid <<PK>>
     tenant_id : uuid
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
+  * OR : value <<required>>
   * event_type : varchar(160) <<required>>
   * aggregate_type : varchar(120) <<required>>
   * aggregate_id : uuid <<required>>
@@ -1041,7 +1042,8 @@ entity "inbox_deduplication" as t_inbox_deduplication {
   * consumer_name : varchar(160) <<required>>
   * message_id : uuid <<required>>
     tenant_id : uuid
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
+  * OR : value <<required>>
   * received_at : timestamptz <<required>>
     processed_at : timestamptz
     next_attempt_at : timestamptz
@@ -1056,7 +1058,7 @@ entity "inbox_deduplication" as t_inbox_deduplication {
 entity "idempotency_record" as t_idempotency_record {
   * idempotency_id : uuid <<PK>>
   * tenant_id : uuid <<required>>
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
     actor_id : uuid
   * scope_key : varchar(240) <<required>>
   * operation_name : varchar(160) <<required>>
@@ -1077,7 +1079,8 @@ entity "worker_lease" as t_worker_lease {
   * queue_name : varchar(160) <<required>>
   * item_id : uuid <<required>>
     tenant_id : uuid
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
+  * OR : value <<required>>
   * lease_token : varchar(240) <<required>>
   * fencing_version : bigint <<required>>
   * status : varchar(32) <<required>>
@@ -1091,7 +1094,7 @@ entity "worker_lease" as t_worker_lease {
 entity "security_audit_event" as t_security_audit_event {
   * security_audit_event_id : uuid <<PK>>
   * tenant_id : uuid <<required>>
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
     actor_id : uuid
   * action : varchar(160) <<required>>
     resource_type : varchar(120)

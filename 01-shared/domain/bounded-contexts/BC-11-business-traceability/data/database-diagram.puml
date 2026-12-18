@@ -13,7 +13,7 @@ skinparam entity {
 entity "business_traceability_record" as t_business_traceability_record {
   * traceability_id : uuid <<PK>>
   * tenant_id : uuid <<required>>
-    workspace_id : uuid
+  * scope_kind : varchar(16) <<required>>
   * event_id : uuid <<required>>
   * event_type : varchar(160) <<required>>
   * aggregate_type : varchar(120) <<required>>

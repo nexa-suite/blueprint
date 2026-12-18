@@ -1,10 +1,14 @@
 -- TARGET / Shared Technical Infrastructure / shared PostgreSQL
 -- Technical reliability tables are not a Bounded Context and do not own business aggregates.
+-- Scope kind preserves system, Tenant-wide and Workspace-specific processing.
+-- The authoritative V1 Workspace binding reconstructs the Workspace for a Tenant.
 
 CREATE TABLE outbox_event (
     outbox_event_id uuid PRIMARY KEY,
     tenant_id uuid,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('SYSTEM','TENANT','WORKSPACE')),
+    CHECK ((scope_kind = 'SYSTEM' AND tenant_id IS NULL)
+        OR (scope_kind IN ('TENANT','WORKSPACE') AND tenant_id IS NOT NULL)),
     event_type varchar(160) NOT NULL,
     aggregate_type varchar(120) NOT NULL,
     aggregate_id uuid NOT NULL,
@@ -22,7 +26,9 @@ CREATE TABLE inbox_deduplication (
     consumer_name varchar(160) NOT NULL,
     message_id uuid NOT NULL,
     tenant_id uuid,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('SYSTEM','TENANT','WORKSPACE')),
+    CHECK ((scope_kind = 'SYSTEM' AND tenant_id IS NULL)
+        OR (scope_kind IN ('TENANT','WORKSPACE') AND tenant_id IS NOT NULL)),
     received_at timestamptz NOT NULL,
     processed_at timestamptz,
     next_attempt_at timestamptz,
@@ -38,7 +44,7 @@ CREATE TABLE inbox_deduplication (
 CREATE TABLE idempotency_record (
     idempotency_id uuid PRIMARY KEY,
     tenant_id uuid NOT NULL,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('TENANT','WORKSPACE')),
     actor_id uuid,
     scope_key varchar(240) NOT NULL,
     operation_name varchar(160) NOT NULL,
@@ -60,7 +66,9 @@ CREATE TABLE worker_lease (
     queue_name varchar(160) NOT NULL,
     item_id uuid NOT NULL,
     tenant_id uuid,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('SYSTEM','TENANT','WORKSPACE')),
+    CHECK ((scope_kind = 'SYSTEM' AND tenant_id IS NULL)
+        OR (scope_kind IN ('TENANT','WORKSPACE') AND tenant_id IS NOT NULL)),
     lease_token varchar(240) NOT NULL,
     fencing_version bigint NOT NULL CHECK (fencing_version > 0),
     status varchar(32) NOT NULL CHECK (status IN ('CLAIMED','RELEASED','EXPIRED','DEAD_LETTER')),
@@ -75,7 +83,7 @@ CREATE TABLE worker_lease (
 CREATE TABLE security_audit_event (
     security_audit_event_id uuid PRIMARY KEY,
     tenant_id uuid NOT NULL,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('TENANT','WORKSPACE')),
     actor_id uuid,
     action varchar(160) NOT NULL,
     resource_type varchar(120),

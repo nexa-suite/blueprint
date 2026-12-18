@@ -4,7 +4,7 @@
 CREATE TABLE business_traceability_record (
     traceability_id uuid PRIMARY KEY,
     tenant_id uuid NOT NULL,
-    workspace_id uuid,
+    scope_kind varchar(16) NOT NULL CHECK (scope_kind IN ('TENANT','WORKSPACE')),
     event_id uuid NOT NULL,
     event_type varchar(160) NOT NULL,
     aggregate_type varchar(120) NOT NULL,

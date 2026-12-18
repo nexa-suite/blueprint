@@ -167,8 +167,11 @@ dependencia de dominio quedaba fuera de la consulta inicial de FK. El TARGET con
 Workspace en esas raíces, deriva Tenant de la relación autoritativa de BC-01
 y comprueba por catálogo que la duplicación obligatoria no reaparezca.
 La unicidad por Tenant se mantiene por Workspace bajo la cardinalidad 1:1 de V1.
-Los hechos técnicos y de trazabilidad con Workspace opcional y las
-referencias anulables requieren revisar las dependencias condicionales.
+Seis relaciones técnicas y de trazabilidad que admitían Workspace opcional
+conservan ahora Tenant y `scope_kind`, con reconstrucción de Workspace cuando
+corresponde y comprobaciones que rechazan alcance de sistema implícito o
+alcance comercial sin Tenant. Las referencias anulables de negocio requieren
+revisar sus restantes dependencias condicionales.
 Las relaciones dependientes obtienen scope por su raíz y la integridad
 entre raíces se verifica por claves nativas y comprobaciones de scope.
 Los snapshots históricos conservan los atributos que documentan un hecho

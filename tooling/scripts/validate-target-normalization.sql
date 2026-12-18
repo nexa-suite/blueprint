@@ -174,6 +174,34 @@ BEGIN
     INSERT INTO business_document_number_key (document_id,workspace_id,document_type,document_number)
         VALUES (doc_a2,wa,'RECEIPT','0002');
 
+    INSERT INTO outbox_event (outbox_event_id,tenant_id,scope_kind,event_type,aggregate_type,aggregate_id,payload,occurred_at) VALUES
+        (gen_random_uuid(),NULL,'SYSTEM','ADMIN','SYSTEM',gen_random_uuid(),'{}',now()),
+        (gen_random_uuid(),ta,'TENANT','TENANT_EVENT','TENANT',ta,'{}',now()),
+        (gen_random_uuid(),ta,'WORKSPACE','BUSINESS_EVENT','WORKSPACE',wa,'{}',now());
+    BEGIN
+        INSERT INTO outbox_event (outbox_event_id,tenant_id,scope_kind,event_type,aggregate_type,aggregate_id,payload,occurred_at)
+            VALUES (gen_random_uuid(),NULL,'WORKSPACE','BAD','WORKSPACE',wa,'{}',now());
+        RAISE EXCEPTION 'Workspace-scoped work without a Tenant was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO outbox_event (outbox_event_id,tenant_id,scope_kind,event_type,aggregate_type,aggregate_id,payload,occurred_at)
+            VALUES (gen_random_uuid(),ta,'SYSTEM','BAD','SYSTEM',gen_random_uuid(),'{}',now());
+        RAISE EXCEPTION 'System work with an implicit Tenant was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    INSERT INTO business_traceability_record
+        (traceability_id,tenant_id,scope_kind,event_id,event_type,aggregate_type,aggregate_id,payload,occurred_at,recorded_at,payload_hash)
+        VALUES (gen_random_uuid(),ta,'WORKSPACE',gen_random_uuid(),'RECORDED','WORKSPACE',wa,'{}',now(),now(),repeat('a',64));
+    IF (SELECT w.workspace_id FROM workspace w JOIN business_traceability_record b ON b.tenant_id=w.tenant_id
+        WHERE b.scope_kind='WORKSPACE') IS DISTINCT FROM wa THEN
+        RAISE EXCEPTION 'Workspace scope could not be reconstructed from the authoritative binding';
+    END IF;
+    BEGIN
+        INSERT INTO business_traceability_record
+            (traceability_id,tenant_id,scope_kind,event_id,event_type,aggregate_type,aggregate_id,payload,occurred_at,recorded_at,payload_hash)
+            VALUES (gen_random_uuid(),ta,'SYSTEM',gen_random_uuid(),'BAD','SYSTEM',ta,'{}',now(),now(),repeat('b',64));
+        RAISE EXCEPTION 'Tenant business traceability accepted system scope';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+
     IF (SELECT sum(quantity) FROM physical_allocation_line WHERE allocation_id=allocation_a)<>5
         OR (SELECT unit_price FROM price_list_item WHERE price_list_id=list_a AND sku_id=sku_a)<>12.3456 THEN
         RAISE EXCEPTION 'Normalized facts failed quantity or price conservation';
@@ -184,17 +212,17 @@ SET CONSTRAINTS ALL IMMEDIATE;
 ROLLBACK;
 
 -- Workspace is an independently identified authority and its tenant is unique.
--- A business fact with both mandatory scope columns duplicates that dependency.
+-- Storing both scope identities duplicates that dependency even for nullable scope.
 DO $$
 DECLARE duplicate_scope text;
 BEGIN
     SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO duplicate_scope
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-    JOIN pg_attribute t ON t.attrelid=c.oid AND t.attname='tenant_id' AND t.attnotnull AND NOT t.attisdropped
-    JOIN pg_attribute w ON w.attrelid=c.oid AND w.attname='workspace_id' AND w.attnotnull AND NOT w.attisdropped
+    JOIN pg_attribute t ON t.attrelid=c.oid AND t.attname='tenant_id' AND NOT t.attisdropped
+    JOIN pg_attribute w ON w.attrelid=c.oid AND w.attname='workspace_id' AND NOT w.attisdropped
     WHERE c.relkind='r' AND n.nspname='public' AND c.relname<>'workspace';
     IF duplicate_scope IS NOT NULL THEN
-        RAISE EXCEPTION 'Mandatory Workspace-to-Tenant dependency duplicated in: %',duplicate_scope;
+        RAISE EXCEPTION 'Workspace-to-Tenant dependency duplicated in: %',duplicate_scope;
     END IF;
 END;
 $$;

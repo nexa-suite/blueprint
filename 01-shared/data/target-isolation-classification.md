@@ -16,9 +16,9 @@ policies or authorize migrations.
 
 | Classification | Policy intent |
 |---|---|
-| TENANT_SCOPED_RLS | Direct tenant predicate; workspace may be nullable for tenant-wide facts. |
+| TENANT_SCOPED_RLS | Direct Tenant predicate; `scope_kind` distinguishes Tenant-wide and Workspace-specific facts where both are supported. |
 | WORKSPACE_SCOPED_RLS | Direct Workspace predicate; the authenticated Tenant must match the authoritative Workspace binding. |
-| TENANT_SYSTEM_QUEUE | Technical queue may contain system work; scoped rows retain tenant/workspace and workers reconstruct scope explicitly. |
+| TENANT_SYSTEM_QUEUE | Technical queue may contain system work; scoped rows retain Tenant and `scope_kind`; workers reconstruct and verify Workspace explicitly. |
 | GLOBAL_IDENTITY | Deliberately global identity authority; tenant membership is stored elsewhere. |
 | GLOBAL_REFERENCE | Shared immutable reference or policy metadata; no tenant ownership. |
 | TECHNICAL_GLOBAL | Cross-tenant technical metadata with no business ownership; privileged access is explicit and audited. |
@@ -51,6 +51,10 @@ human_identity is global identity only. It never grants tenant access without
 an active scoped membership or buyer relationship. capability_definition is
 global reference-like policy metadata; its classification is GLOBAL_REFERENCE
 and grants remain scoped through BC-01 rows.
+
+For Tenant and system facts, `scope_kind` preserves the original semantic
+scope. The V1 authority resolves the unique Workspace for `WORKSPACE`;
+`SYSTEM` requires absence of implied Tenant scope.
 
 System queues allow explicit system processing, never implicit cross-tenant
 business reads. Worker paths set transaction-local scope for tenant work, clear
