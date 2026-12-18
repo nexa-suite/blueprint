@@ -82,8 +82,42 @@ definición original como línea base de la auditoría.
 | V55 | `logistics.delivery_handoff_token_record` obtiene la entrega y su alcance del intento activo o final. `logistics.delivery_handoff_command` conserva la unicidad de emisión por Workspace, emisor y clave. `logistics.buyer_receipt_record` conserva un recibo por intento final y obtiene la cuenta desde el token. | La migración V54 a V55 reconstruyó los tokens, los recibos con cantidades históricas y los enlaces a POD sellados. Se rechazaron tokens, membresías y recibos fuera de alcance. En dos bases físicas, expirar un token de un tenant conservó el token activo y el recibo del otro. |
 | V56 | `catalog_management.price_list_item_record` y `catalog_management.promotion_sku_record` obtienen el alcance de la lista o promoción propietaria. Conservan precio, moneda, vigencia y SKU. | La migración valida la compatibilidad de alcance de la lista o promoción con el SKU y aplica RLS desde la raíz. El ensayo de V55 a V57 comparó las listas, precios con cuatro decimales, moneda, vigencia y asociaciones de dos Workspaces. La política denegó lecturas sin alcance o con Tenant incorrecto y la validación rechazó SKU ajenos. El conjunto inicial de catálogo, ventas, documentos, arquitectura y aislamiento superó 108 pruebas. |
 | V57 | `business_documents.business_document_record` deriva Tenant del ancla de Workspace. Conserva el número existente, la versión y los enlaces a cliente, objeto privado, reemplazo y solicitud de generación. | Las claves nativas mantienen las referencias dentro del Workspace. Las pruebas de generación, reemplazo, autorización y aislamiento comprueban el contrato de documentos. Los workers de pagos y generación conservan sus permisos por columna. Las filas históricas de documentos, solicitudes y metadatos de objetos coincidieron antes y después de Flyway. Las referencias cruzadas a otro Workspace fueron rechazadas; el ensayo histórico final y la propiedad SQL superaron seis pruebas. |
+| V58 | `catalog_management.product_variant_record` deriva el alcance de ProductFamily; `product_variant_code_key` conserva la unicidad de código por Workspace. | El ensayo histórico conservó los SKU asociados, sus variantes, códigos y versiones. Se rechazó un SKU de otra familia y un código duplicado o fuera de alcance. |
+| V59 | `warehouse.inventory_backing_line_record` obtiene el alcance del respaldo; `inventory_backing_position_record` lo obtiene de la línea. | Se conservaron cantidades solicitadas, respaldadas y ubicadas. Las claves y las políticas denegaron referencias cruzadas a SKU y almacenes. Los casos de wallet, catálogo, solicitudes y resolución de lotes pasaron. |
+| V60 | `catalog_management.sku_price_record` obtiene su alcance del SKU. | El ensayo conservó precio con cuatro decimales, moneda, vigencia, cancelación, versión y metadatos históricos. PostgreSQL rechazó vigencias solapadas y escrituras de otro Workspace. |
+| V61 | `catalog_management.promotion_category_record`, `promotion_product_record`, `promotion_client_account_record` y `promotion_rule_record` obtienen alcance de Promotion. | La migración reconstruyó las categorías, productos, clientes y reglas históricas. Se denegaron referencias y consultas fuera de alcance. El conjunto final de catálogo y aprovisionamiento superó 56 pruebas. |
 
-El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. Las relaciones de familia, variante y SKU y las dependencias de alcance restantes mantienen abierta la certificación estricta del modelo.
+El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. La variante y sus códigos ya se normalizaron en V58 y la pertenencia a la familia conserva integridad. El alcance duplicado en la raíz SKU y las dependencias restantes mantienen abierta la certificación estricta del modelo.
+
+## Revisión posterior a las migraciones de la candidata
+
+En la base central desechable V204, se observaron 223 relaciones físicas,
+160 con al menos una dependencia funcional demostrada y 314 dependencias
+distintas. Las asignaciones y la protección de Company Owner quedaron
+fuera de ese conjunto.
+
+En una base comercial desechable que alcanzó V61, la auditoría reproducible
+de PostgreSQL encontró 190 relaciones físicas, 144 con al menos una
+dependencia funcional demostrada y 244 dependencias distintas. La consulta
+de catálogo verificó también que las 17 relaciones normalizadas seleccionadas
+carecen de tales dependencias. El [SQL de auditoría de API](https://github.com/nexa-suite/api/blob/main/ops/database/audit-normalization.sql)
+permite repetir el análisis sin leer filas comerciales. La medición anterior
+de 187 relaciones y 286 dependencias corresponde al corte histórico previo.
+Esta medición no certifica todas las dependencias de dominio.
+
+El ensayo adicional de nueve pruebas confirmó también el aprovisionamiento
+integral, la propiedad SQL, la actualización de membresías y la recuperación
+del alcance después de la corrección de V54. La corrección de V54 fue
+autorizada por el propietario para la candidata y conserva el control
+FORCE RLS al finalizar la transacción. Las migraciones no se ejecutaron
+sobre ningún tenant persistente.
+
+Los próximos cambios físicos deben preservar la identidad y las claves de
+los vínculos Buyer, pedidos y entregas, las restricciones de pagos y las
+políticas y permisos de los workers. La propagación repetida del alcance en
+las tablas técnicas, idempotencia y evidencia histórica requiere comprobar
+cada determinante antes de descomponerlo. Los recuentos actuales impiden
+declarar 4FN estricta para la suite.
 
 La cabecera y la recepción de devoluciones conservan columnas de alcance para las claves foráneas compuestas de custodia y la política directa. La revisión mantiene abiertos esos determinantes, las demás relaciones físicas y los hallazgos del modelo TARGET. Estas migraciones cambian el esquema comercial AS-IS.
 
