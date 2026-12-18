@@ -10,7 +10,9 @@ docker run --detach --rm --network none --name "$CONTAINER" \
   -e POSTGRES_PASSWORD=disposable-target-normalization postgres:18.4-alpine >/dev/null
 ready=0
 for _ in $(seq 1 40); do
-  if docker exec "$CONTAINER" pg_isready -U postgres >/dev/null 2>&1; then
+  # The image starts a temporary socket-only server during initialization.
+  # TCP readiness waits for the final PostgreSQL server.
+  if docker exec "$CONTAINER" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then
     ready=1
     break
   fi
