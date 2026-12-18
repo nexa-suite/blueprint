@@ -87,6 +87,8 @@ confirmó que Flyway completó el reintento. La auditoría conserva los recuento
 | V60 | `catalog_management.sku_price_record` obtiene su alcance del SKU. | El ensayo conservó precio con cuatro decimales, moneda, vigencia, cancelación, versión y metadatos históricos. PostgreSQL rechazó vigencias solapadas y escrituras de otro Workspace. |
 | V61 | `catalog_management.promotion_category_record`, `promotion_product_record`, `promotion_client_account_record` y `promotion_rule_record` obtienen alcance de Promotion. | La migración reconstruyó las categorías, productos, clientes y reglas históricas. Se denegaron referencias y consultas fuera de alcance. El conjunto final de catálogo y aprovisionamiento superó 56 pruebas. |
 
+| V62 | Siete registros de eventos e historiales derivan su alcance de la solicitud de compra, orden, asignación, despacho, fulfillment, transferencia o carga propietaria. | Se preservaron eventos históricos, secuencias e idempotencia. Pasaron 74 pruebas de migración, aprovisionamiento, ventas, inventario, entrega, reversión transaccional y propiedad SQL. |
+
 El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. La variante y sus códigos ya se normalizaron en V58 y la pertenencia a la familia conserva integridad. El alcance duplicado en la raíz SKU y las dependencias restantes mantienen abierta la certificación estricta del modelo.
 
 ## Revisión posterior a las migraciones de la candidata
@@ -96,10 +98,10 @@ En la base central desechable V204, se observaron 223 relaciones físicas,
 distintas. Las asignaciones y la protección de Company Owner quedaron
 fuera de ese conjunto.
 
-En una base comercial desechable que alcanzó V61, la auditoría reproducible
-de PostgreSQL encontró 190 relaciones físicas, 144 con al menos una
-dependencia funcional demostrada y 244 dependencias distintas. La consulta
-de catálogo verificó también que las 17 relaciones normalizadas seleccionadas
+En una base comercial desechable que alcanzó V62, la auditoría reproducible
+de PostgreSQL encontró 190 relaciones físicas, 137 con al menos una
+dependencia funcional demostrada y 234 dependencias distintas. La consulta
+de catálogo verificó también que las 24 relaciones normalizadas seleccionadas
 carecen de tales dependencias. El [SQL de auditoría de API](https://github.com/nexa-suite/api/blob/main/ops/database/audit-normalization.sql)
 permite repetir el análisis sin leer filas comerciales. La medición anterior
 de 187 relaciones y 286 dependencias corresponde al corte histórico previo.
