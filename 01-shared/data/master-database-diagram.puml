@@ -91,7 +91,6 @@ entity "capability_definition" as t_capability_definition {
 
 entity "membership_role" as t_membership_role {
   * assignment_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
   * membership_id : uuid <<FK, required>>
   * role_id : uuid <<FK, required>>
   * assigned_at : timestamptz <<required>>
@@ -154,8 +153,6 @@ entity "customer_address" as t_customer_address {
 
 entity "buyer_relationship" as t_buyer_relationship {
   * relationship_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * customer_account_id : uuid <<FK, required>>
   * human_identity_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -206,8 +203,6 @@ entity "product_family" as t_product_family {
 
 entity "product_variant" as t_product_variant {
   * variant_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * product_family_id : uuid <<FK, required>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
@@ -220,8 +215,6 @@ entity "product_variant" as t_product_variant {
 
 entity "sku" as t_sku {
   * sku_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * product_id : uuid <<FK, required>>
   * product_family_id : uuid <<FK, required>>
     variant_id : uuid <<FK>>
@@ -263,8 +256,6 @@ entity "price_list" as t_price_list {
 
 entity "price_list_item" as t_price_list_item {
   * item_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * price_list_id : uuid <<FK, required>>
   * sku_id : uuid <<FK, required>>
   * unit_price : numeric(19,4) <<required>>
@@ -314,8 +305,6 @@ entity "promotion" as t_promotion {
 
 entity "promotion_sku" as t_promotion_sku {
   * promotion_sku_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * promotion_id : uuid <<FK, required>>
   * sku_id : uuid <<FK, required>>
   * discount_kind : varchar(32) <<required>>
@@ -455,8 +444,6 @@ entity "warehouse" as t_warehouse {
 
 entity "inventory_lot" as t_inventory_lot {
   * lot_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * warehouse_id : uuid <<FK, required>>
   * sku_id : uuid <<required>>
   * lot_code : varchar(120) <<required>>
@@ -512,8 +499,6 @@ entity "inventory_backing" as t_inventory_backing {
 
 entity "inventory_backing_line" as t_inventory_backing_line {
   * line_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * backing_id : uuid <<FK, required>>
   * warehouse_id : uuid <<FK, required>>
   * sku_id : uuid <<required>>
@@ -523,8 +508,6 @@ entity "inventory_backing_line" as t_inventory_backing_line {
 
 entity "physical_allocation" as t_physical_allocation {
   * allocation_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * backing_id : uuid <<FK, required>>
   * status : varchar(32) <<required>>
   * allocated_at : timestamptz <<required>>
@@ -534,11 +517,8 @@ entity "physical_allocation" as t_physical_allocation {
 
 entity "physical_allocation_line" as t_physical_allocation_line {
   * line_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * allocation_id : uuid <<FK, required>>
   * lot_id : uuid <<FK, required>>
-  * sku_id : uuid <<required>>
   * quantity : numeric(19,6) <<required>>
   * consumed_quantity : numeric(19,6) <<required>>
 }
@@ -558,8 +538,6 @@ entity "inventory_adjustment" as t_inventory_adjustment {
 
 entity "warehouse_transfer" as t_warehouse_transfer {
   * transfer_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * source_warehouse_id : uuid <<FK, required>>
   * destination_warehouse_id : uuid <<FK, required>>
   * status : varchar(32) <<required>>
@@ -629,8 +607,6 @@ entity "picking_discrepancy" as t_picking_discrepancy {
 
 entity "delivery" as t_delivery {
   * delivery_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * fulfillment_id : uuid <<FK, required>>
   * status : varchar(32) <<required>>
   * destination_snapshot : jsonb <<required>>
@@ -678,27 +654,25 @@ entity "delivery_quantity_outcome" as t_delivery_quantity_outcome {
 
 entity "delivery_handoff_token" as t_delivery_handoff_token {
   * delivery_handoff_token_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
-  * delivery_id : uuid <<FK, required>>
   * delivery_attempt_id : uuid <<FK, required>>
   * customer_account_id : uuid <<required>>
   * token_hash : char(64) <<required>>
   * issued_at : timestamptz <<required>>
   * expires_at : timestamptz <<required>>
-  * issuer_operator_id : uuid <<required>>
   * status : varchar(32) <<required>>
-  * idempotency_key : varchar(160) <<required>>
   * created_at : timestamptz <<required>>
+}
+
+entity "delivery_handoff_command" as t_delivery_handoff_command {
+  * delivery_handoff_token_id : uuid <<PK, FK>>
+  * workspace_id : uuid <<required>>
+  * issuer_operator_id : uuid <<required>>
+  * idempotency_key : varchar(160) <<required>>
 }
 
 entity "buyer_receipt_fact" as t_buyer_receipt_fact {
   * buyer_receipt_fact_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
-  * delivery_id : uuid <<FK, required>>
   * delivery_attempt_id : uuid <<FK, required>>
-  * customer_account_id : uuid <<required>>
   * buyer_relationship_id : uuid <<required>>
   * handoff_token_id : uuid <<FK, required>>
   * decision : varchar(32) <<required>>
@@ -749,8 +723,7 @@ entity "temperature_excursion" as t_temperature_excursion {
 
 entity "continuation_delivery" as t_continuation_delivery {
   * continuation_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
+  * workspace_id : uuid <<required>>
   * parent_delivery_id : uuid <<FK, required>>
   * child_delivery_id : uuid <<FK, required>>
   * remaining_snapshot : jsonb <<required>>
@@ -914,11 +887,7 @@ entity "document_number_series" as t_document_number_series {
 
 entity "business_document" as t_business_document {
   * document_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * series_id : uuid <<FK, required>>
-  * document_type : varchar(32) <<required>>
-  * document_number : varchar(80) <<required>>
     sales_order_id : uuid
     payment_id : uuid
     receivable_id : uuid
@@ -926,6 +895,13 @@ entity "business_document" as t_business_document {
     issued_at : timestamptz
     voided_at : timestamptz
   * version : integer <<required>>
+}
+
+entity "business_document_number_key" as t_business_document_number_key {
+  * document_id : uuid <<PK, FK>>
+  * tenant_id : uuid <<required>>
+  * document_type : varchar(32) <<required>>
+  * document_number : varchar(80) <<required>>
 }
 
 entity "document_snapshot_line" as t_document_snapshot_line {
@@ -1153,26 +1129,26 @@ t_company_onboarding_request }o--|| t_human_identity : requested_by_identity_id
 t_workforce_membership }o--|| t_workspace : workspace_id
 t_workforce_membership }o--|| t_human_identity : human_identity_id
 t_role_definition }o--|| t_workspace : workspace_id
-t_membership_role }o--|| t_workforce_membership : membership_id, workspace_id
-t_membership_role }o--|| t_role_definition : role_id, workspace_id
+t_membership_role }o--|| t_workforce_membership : membership_id
+t_membership_role }o--|| t_role_definition : role_id
 t_role_capability }o--|| t_role_definition : role_id
 t_role_capability }o--|| t_capability_definition : capability_id
 t_membership_capability_override }o--|| t_workforce_membership : membership_id
 t_membership_capability_override }o--|| t_capability_definition : capability_id
 t_customer_address }o--|| t_customer_account : customer_account_id
-t_buyer_relationship }o--|| t_customer_account : customer_account_id, tenant_id, workspace_id
+t_buyer_relationship }o--|| t_customer_account : customer_account_id
 t_buyer_relationship_history }o--|| t_buyer_relationship : relationship_id
-t_product_variant }o--|| t_product_family : product_family_id, tenant_id, workspace_id
-t_sku }o--|| t_product : product_id, tenant_id, workspace_id
-t_sku }o--|| t_product_family : product_family_id, tenant_id, workspace_id
-t_sku }o--|| t_product_variant : variant_id, tenant_id, workspace_id, product_family_id
+t_product_variant }o--|| t_product_family : product_family_id
+t_sku }o--|| t_product : product_id
+t_sku }o--|| t_product_family : product_family_id
+t_sku }o--|| t_product_variant : variant_id, product_family_id
 t_catalog_media }o--|| t_product : product_id
-t_price_list_item }o--|| t_price_list : price_list_id, tenant_id, workspace_id
-t_price_list_item }o--|| t_sku : sku_id, tenant_id, workspace_id
+t_price_list_item }o--|| t_price_list : price_list_id
+t_price_list_item }o--|| t_sku : sku_id
 t_base_price }o--|| t_sku : sku_id
 t_customer_terms }o--|| t_price_list : price_list_id, tenant_id, workspace_id
-t_promotion_sku }o--|| t_promotion : promotion_id, tenant_id, workspace_id
-t_promotion_sku }o--|| t_sku : sku_id, tenant_id, workspace_id
+t_promotion_sku }o--|| t_promotion : promotion_id
+t_promotion_sku }o--|| t_sku : sku_id
 t_request_draft_line }o--|| t_request_draft : draft_id
 t_purchase_request_line }o--|| t_purchase_request : purchase_request_id
 t_material_change_proposal }o--|| t_purchase_request : purchase_request_id
@@ -1182,44 +1158,43 @@ t_sales_order }o--|| t_commercial_commitment : commitment_id, tenant_id, workspa
 t_sales_order_line }o--|| t_sales_order : sales_order_id
 t_commitment_owner_transfer }o--|| t_commercial_commitment : commitment_id
 t_sales_commitment_adjustment }o--|| t_commercial_commitment : commitment_id
-t_inventory_lot }o--|| t_warehouse : warehouse_id, tenant_id, workspace_id
+t_inventory_lot }o--|| t_warehouse : warehouse_id
 t_inventory_position }o--|| t_warehouse : warehouse_id
 t_inventory_movement }o--|| t_warehouse : warehouse_id
 t_inventory_movement }o--|| t_inventory_lot : lot_id
 t_safety_stock_policy }o--|| t_warehouse : warehouse_id
-t_inventory_backing_line }o--|| t_inventory_backing : backing_id, tenant_id, workspace_id
-t_inventory_backing_line }o--|| t_warehouse : warehouse_id, tenant_id, workspace_id
-t_physical_allocation }o--|| t_inventory_backing : backing_id, tenant_id, workspace_id
-t_physical_allocation_line }o--|| t_physical_allocation : allocation_id, tenant_id, workspace_id
-t_physical_allocation_line }o--|| t_inventory_lot : lot_id, tenant_id, workspace_id
+t_inventory_backing_line }o--|| t_inventory_backing : backing_id
+t_inventory_backing_line }o--|| t_warehouse : warehouse_id
+t_physical_allocation }o--|| t_inventory_backing : backing_id
+t_physical_allocation_line }o--|| t_physical_allocation : allocation_id
+t_physical_allocation_line }o--|| t_inventory_lot : lot_id
 t_inventory_adjustment }o--|| t_warehouse : warehouse_id
 t_inventory_adjustment }o--|| t_inventory_lot : lot_id
-t_warehouse_transfer }o--|| t_warehouse : source_warehouse_id, tenant_id, workspace_id
-t_warehouse_transfer }o--|| t_warehouse : destination_warehouse_id, tenant_id, workspace_id
+t_warehouse_transfer }o--|| t_warehouse : source_warehouse_id
+t_warehouse_transfer }o--|| t_warehouse : destination_warehouse_id
 t_warehouse_transfer_line }o--|| t_warehouse_transfer : transfer_id
 t_lot_disposition }o--|| t_inventory_lot : lot_id
 t_fulfillment_line }o--|| t_fulfillment : fulfillment_id
 t_picking_result }o--|| t_fulfillment : fulfillment_id
 t_picking_discrepancy }o--|| t_picking_result : picking_result_id
 t_picking_discrepancy }o--|| t_fulfillment_line : fulfillment_line_id
-t_delivery }o--|| t_fulfillment : fulfillment_id, tenant_id, workspace_id
+t_delivery }o--|| t_fulfillment : fulfillment_id
 t_delivery_assignment }o--|| t_delivery : delivery_id
 t_delivery_attempt }o--|| t_delivery : delivery_id
 t_delivery_attempt_line }o--|| t_delivery_attempt : attempt_id
 t_delivery_attempt_line }o--|| t_fulfillment_line : fulfillment_line_id
 t_delivery_quantity_outcome }o--|| t_delivery_attempt : attempt_id
-t_delivery_handoff_token }o--|| t_delivery : delivery_id, tenant_id, workspace_id
-t_delivery_handoff_token }o--|| t_delivery_attempt : delivery_attempt_id, delivery_id
-t_buyer_receipt_fact }o--|| t_delivery_handoff_token : handoff_token_id
-t_buyer_receipt_fact }o--|| t_delivery : delivery_id, tenant_id, workspace_id
-t_buyer_receipt_fact }o--|| t_delivery_attempt : delivery_attempt_id, delivery_id
+t_delivery_handoff_token }o--|| t_delivery_attempt : delivery_attempt_id
+t_delivery_handoff_command }o--|| t_delivery_handoff_token : delivery_handoff_token_id
+t_buyer_receipt_fact }o--|| t_delivery_attempt : delivery_attempt_id
+t_buyer_receipt_fact }o--|| t_delivery_handoff_token : handoff_token_id, delivery_attempt_id
 t_proof_of_delivery }o--|| t_delivery : delivery_id
 t_proof_of_delivery_addendum }o--|| t_proof_of_delivery : pod_id
 t_temperature_evidence }o--|| t_delivery : delivery_id
 t_temperature_excursion }o--|| t_delivery : delivery_id
 t_temperature_excursion }o--|| t_temperature_evidence : evidence_id
-t_continuation_delivery }o--|| t_delivery : parent_delivery_id, tenant_id, workspace_id
-t_continuation_delivery }o--|| t_delivery : child_delivery_id, tenant_id, workspace_id
+t_continuation_delivery }o--|| t_delivery : parent_delivery_id
+t_continuation_delivery }o--|| t_delivery : child_delivery_id
 t_credit_reservation }o--|| t_credit_account : credit_account_id
 t_receivable_application }o--|| t_receivable : receivable_id
 t_financial_adjustment }o--|| t_receivable : receivable_id
@@ -1231,7 +1206,8 @@ t_payment_provider_event }o--|| t_payment : payment_id
 t_payment_refund }o--|| t_payment : payment_id
 t_payment_correction }o--|| t_payment : payment_id
 t_payment_reconciliation_case }o--|| t_payment : payment_id
-t_business_document }o--|| t_document_number_series : series_id, tenant_id, workspace_id
+t_business_document }o--|| t_document_number_series : series_id
+t_business_document_number_key }o--|| t_business_document : document_id
 t_document_snapshot_line }o--|| t_business_document : document_id
 t_document_revision }o--|| t_business_document : document_id
 t_object_storage_reference }o--|| t_business_document : document_id

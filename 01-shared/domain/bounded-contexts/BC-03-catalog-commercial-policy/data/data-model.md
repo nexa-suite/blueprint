@@ -13,25 +13,22 @@ Visual ERD: [PlantUML](database-diagram.puml) · [SVG](database-diagram.svg) · 
 
 | Table group | Tables | Local integrity |
 |---|---|---|
-| Catalog | `product`, `product_family`, `product_variant`, `sku`, `catalog_media` | Product/SKU and Family/Variant scoped candidate keys; SKU variant must belong to its Family; media is Product-derived |
-| Price | `price_list`, `price_list_item`, `base_price` | scope-bearing PriceListItem composite FKs to Price List/SKU; non-negative money; validity windows |
+| Catalog | `product`, `product_family`, `product_variant`, `sku`, `catalog_media` | Product/SKU and Family/Variant identity FKs and scope validation; SKU variant must belong to its Family; media is Product-derived |
+| Price | `price_list`, `price_list_item`, `base_price` | PriceListItem native Price List/SKU FKs and same-scope trigger; non-negative money; validity windows |
 | Terms | `customer_terms` | customer ID is BC-02 stable reference; optional local Price List composite scope FK |
-| Promotion | `promotion`, `promotion_sku` | scope-bearing PromotionSku composite FKs; active window; discount checks |
+| Promotion | `promotion`, `promotion_sku` | PromotionSku identity FKs and same-scope trigger; active window; discount checks |
 
-Every tenant/workspace-owned table has explicit scope columns. SQL carries PK,
+Catalog roots carry scope; variants, SKU associations and price/promotion targets derive it from the owning roots. SQL carries PK,
 NOT NULL, unique keys, validity/price checks and indexes for SKU, price and
 promotion resolution. RLS must scope tenant/workspace at runtime. `jsonb` is
 not used: product and commercial policy data remains relational.
 
-`customer_account_id` is a non-owning BC-02 ID. `PriceListItem` and
-`PromotionSku` carry scope because each bridges independently scoped local
-roots; `CustomerTerms` uses the same scope for its optional local Price List.
+`customer_account_id` is a non-owning BC-02 ID. `PriceListItem` and `PromotionSku` reference each owning root by its identifier and require same-scope parents through a trigger. `CustomerTerms` retains its own scope and optional local Price List relationship.
 `CatalogMedia` and `BasePrice` are parent-derived simple children and do not
 duplicate scope. Product is not SKU; SKU is the independently sellable identity.
 `ProductFamily` holds controlled variety options through scoped `ProductVariant`
 rows. SKU has a required family reference and an optional variant reference;
-the composite foreign key requires a selected variant to belong to the same
-family, tenant and workspace. Category remains separate from variety. AS-IS
+the native family/variant foreign key requires the variant to belong to the same family; the SKU root-link trigger checks Product and ProductFamily scope. Category remains separate from variety. AS-IS
 anchors: `catalog_management.product`, family,
 variant, sellable SKU, prices, visibility, promotion and asset tables. V40,
 V48, V54 and V65 are historical evolution evidence, not target schema

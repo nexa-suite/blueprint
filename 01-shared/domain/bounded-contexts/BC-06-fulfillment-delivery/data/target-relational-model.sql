@@ -45,19 +45,14 @@ CREATE TABLE picking_discrepancy (
 );
 
 CREATE TABLE delivery (
-    delivery_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    fulfillment_id uuid NOT NULL,
+delivery_id uuid PRIMARY KEY,
+    fulfillment_id uuid NOT NULL REFERENCES fulfillment (fulfillment_id),
     status varchar(32) NOT NULL CHECK (status IN ('PLANNED','SCHEDULED','DISPATCHED','IN_TRANSIT','ATTEMPTED','DELIVERED','PARTIALLY_DELIVERED','ATTEMPT_FAILED','RESCHEDULED','CANCELLED','FAILED_FINAL')),
     destination_snapshot jsonb NOT NULL,
     scheduled_at timestamptz,
     dispatched_at timestamptz,
     delivered_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (fulfillment_id, tenant_id, workspace_id)
-        REFERENCES fulfillment (fulfillment_id, tenant_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );
 
 CREATE TABLE delivery_assignment (
@@ -101,49 +96,47 @@ CREATE TABLE delivery_quantity_outcome (
 );
 
 CREATE TABLE delivery_handoff_token (
-    delivery_handoff_token_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    delivery_id uuid NOT NULL,
-    delivery_attempt_id uuid NOT NULL,
+delivery_handoff_token_id uuid PRIMARY KEY,
+    delivery_attempt_id uuid NOT NULL REFERENCES delivery_attempt (attempt_id),
     customer_account_id uuid NOT NULL,
     token_hash char(64) NOT NULL,
     issued_at timestamptz NOT NULL,
     expires_at timestamptz NOT NULL,
-    issuer_operator_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('ACTIVE','REPLACED','EXPIRED','CONSUMED')),
-    idempotency_key varchar(160) NOT NULL,
     created_at timestamptz NOT NULL,
-    UNIQUE (tenant_id, workspace_id, issuer_operator_id, idempotency_key),
-    FOREIGN KEY (delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (delivery_attempt_id, delivery_id)
-        REFERENCES delivery_attempt (attempt_id, delivery_id),
+    UNIQUE (delivery_handoff_token_id, delivery_attempt_id),
     CHECK (expires_at > issued_at),
     CHECK (token_hash ~ '^[0-9a-f]{64}$')
 );
 
-CREATE TABLE buyer_receipt_fact (
-    buyer_receipt_fact_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
+CREATE TABLE delivery_handoff_command (
+    delivery_handoff_token_id uuid PRIMARY KEY REFERENCES delivery_handoff_token (delivery_handoff_token_id),
     workspace_id uuid NOT NULL,
-    delivery_id uuid NOT NULL,
-    delivery_attempt_id uuid NOT NULL,
-    customer_account_id uuid NOT NULL,
+    issuer_operator_id uuid NOT NULL,
+    idempotency_key varchar(160) NOT NULL,
+    UNIQUE (workspace_id, issuer_operator_id, idempotency_key)
+);
+
+ALTER TABLE delivery_handoff_token
+    ADD FOREIGN KEY (delivery_handoff_token_id)
+        REFERENCES delivery_handoff_command (delivery_handoff_token_id) DEFERRABLE INITIALLY DEFERRED;
+
+CREATE TABLE buyer_receipt_fact (
+buyer_receipt_fact_id uuid PRIMARY KEY,
+    delivery_attempt_id uuid NOT NULL REFERENCES delivery_attempt (attempt_id),
     buyer_relationship_id uuid NOT NULL,
-    handoff_token_id uuid NOT NULL REFERENCES delivery_handoff_token (delivery_handoff_token_id),
+    handoff_token_id uuid NOT NULL,
     decision varchar(32) NOT NULL CHECK (decision IN ('ACCEPTED','DISPUTED')),
     driver_delivered_quantity numeric(19,6) NOT NULL CHECK (driver_delivered_quantity >= 0),
     accepted_quantity numeric(19,6) NOT NULL CHECK (accepted_quantity >= 0),
     reason varchar(2000),
     occurred_at timestamptz NOT NULL,
     idempotency_key varchar(160) NOT NULL,
-    UNIQUE (delivery_id, delivery_attempt_id),
+    UNIQUE (delivery_attempt_id),
+    UNIQUE (handoff_token_id),
     UNIQUE (buyer_relationship_id, idempotency_key),
-    FOREIGN KEY (delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (delivery_attempt_id, delivery_id)
-        REFERENCES delivery_attempt (attempt_id, delivery_id),
+    FOREIGN KEY (handoff_token_id,delivery_attempt_id)
+        REFERENCES delivery_handoff_token (delivery_handoff_token_id,delivery_attempt_id),
     CHECK (accepted_quantity <= driver_delivered_quantity)
 );
 
@@ -188,33 +181,89 @@ CREATE TABLE temperature_excursion (
 );
 
 CREATE TABLE continuation_delivery (
-    continuation_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
+continuation_id uuid PRIMARY KEY,
     workspace_id uuid NOT NULL,
-    parent_delivery_id uuid NOT NULL,
-    child_delivery_id uuid NOT NULL,
+    parent_delivery_id uuid NOT NULL REFERENCES delivery (delivery_id),
+    child_delivery_id uuid NOT NULL REFERENCES delivery (delivery_id),
     remaining_snapshot jsonb NOT NULL,
     opened_at timestamptz NOT NULL,
     idempotency_key varchar(160) NOT NULL,
     UNIQUE (parent_delivery_id),
     UNIQUE (child_delivery_id),
-    UNIQUE (tenant_id, workspace_id, idempotency_key),
-    CHECK (parent_delivery_id <> child_delivery_id),
-    FOREIGN KEY (parent_delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (child_delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id)
+    UNIQUE (workspace_id, idempotency_key),
+    CHECK (parent_delivery_id <> child_delivery_id)
 );
 
 CREATE INDEX ix_fulfillment_scope_status ON fulfillment (tenant_id, workspace_id, status);
-CREATE INDEX ix_delivery_scope_status ON delivery (tenant_id, workspace_id, status);
+CREATE INDEX ix_delivery_fulfillment_status ON delivery (fulfillment_id, status);
 CREATE INDEX ix_delivery_attempt_delivery ON delivery_attempt (delivery_id, attempt_number);
 CREATE UNIQUE INDEX uq_delivery_assignment_active
     ON delivery_assignment (delivery_id)
     WHERE unassigned_at IS NULL;
 CREATE UNIQUE INDEX uq_delivery_handoff_token_active
-    ON delivery_handoff_token (delivery_id, delivery_attempt_id)
+    ON delivery_handoff_token (delivery_attempt_id)
     WHERE status = 'ACTIVE';
-CREATE INDEX ix_delivery_handoff_token_lookup ON delivery_handoff_token (delivery_id, status, expires_at);
-CREATE INDEX ix_buyer_receipt_delivery ON buyer_receipt_fact (delivery_id, occurred_at);
+CREATE INDEX ix_delivery_handoff_token_lookup ON delivery_handoff_token (delivery_attempt_id, status, expires_at);
+CREATE INDEX ix_buyer_receipt_attempt ON buyer_receipt_fact (delivery_attempt_id, occurred_at);
 CREATE INDEX ix_temperature_evidence_delivery_time ON temperature_evidence (delivery_id, captured_at);
+
+CREATE FUNCTION validate_handoff_command_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM delivery_handoff_token t
+        JOIN delivery_attempt a ON a.attempt_id=t.delivery_attempt_id
+        JOIN delivery d ON d.delivery_id=a.delivery_id
+        JOIN fulfillment f ON f.fulfillment_id=d.fulfillment_id
+        WHERE t.delivery_handoff_token_id=NEW.delivery_handoff_token_id AND f.workspace_id=NEW.workspace_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Handoff command and attempt must share Workspace';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_handoff_command_workspace BEFORE INSERT OR UPDATE OF delivery_handoff_token_id, workspace_id ON delivery_handoff_command
+FOR EACH ROW EXECUTE FUNCTION validate_handoff_command_workspace();
+
+CREATE FUNCTION validate_continuation_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM delivery parent
+        JOIN fulfillment pf ON pf.fulfillment_id=parent.fulfillment_id
+        JOIN delivery child ON child.delivery_id=NEW.child_delivery_id
+        JOIN fulfillment cf ON cf.fulfillment_id=child.fulfillment_id
+            AND (cf.tenant_id,cf.workspace_id)=(pf.tenant_id,pf.workspace_id)
+        WHERE parent.delivery_id=NEW.parent_delivery_id AND pf.workspace_id=NEW.workspace_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Continuation deliveries must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_continuation_workspace BEFORE INSERT OR UPDATE OF workspace_id,parent_delivery_id,child_delivery_id ON continuation_delivery
+FOR EACH ROW EXECUTE FUNCTION validate_continuation_workspace();
+
+CREATE FUNCTION reject_delivery_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_fulfillment_scope BEFORE UPDATE OF fulfillment_id, tenant_id, workspace_id ON fulfillment
+FOR EACH ROW WHEN ((OLD.fulfillment_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.fulfillment_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_scope BEFORE UPDATE OF delivery_id, fulfillment_id ON delivery
+FOR EACH ROW WHEN ((OLD.delivery_id, OLD.fulfillment_id) IS DISTINCT FROM (NEW.delivery_id, NEW.fulfillment_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_attempt_scope BEFORE UPDATE OF attempt_id, delivery_id ON delivery_attempt
+FOR EACH ROW WHEN ((OLD.attempt_id, OLD.delivery_id) IS DISTINCT FROM (NEW.attempt_id, NEW.delivery_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_handoff_token_scope BEFORE UPDATE OF delivery_handoff_token_id, delivery_attempt_id, customer_account_id ON delivery_handoff_token
+FOR EACH ROW WHEN ((OLD.delivery_handoff_token_id, OLD.delivery_attempt_id, OLD.customer_account_id) IS DISTINCT FROM (NEW.delivery_handoff_token_id, NEW.delivery_attempt_id, NEW.customer_account_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_handoff_command_identity BEFORE UPDATE ON delivery_handoff_command
+FOR EACH ROW WHEN ((OLD.delivery_handoff_token_id,OLD.workspace_id,OLD.issuer_operator_id,OLD.idempotency_key)
+                   IS DISTINCT FROM (NEW.delivery_handoff_token_id,NEW.workspace_id,NEW.issuer_operator_id,NEW.idempotency_key))
+EXECUTE FUNCTION reject_delivery_scope_move();

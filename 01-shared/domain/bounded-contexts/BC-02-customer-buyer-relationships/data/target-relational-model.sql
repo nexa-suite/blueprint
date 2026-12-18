@@ -42,19 +42,15 @@ CREATE TABLE customer_address (
 );
 
 CREATE TABLE buyer_relationship (
-    relationship_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    customer_account_id uuid NOT NULL,
+relationship_id uuid PRIMARY KEY,
+    customer_account_id uuid NOT NULL REFERENCES customer_account (customer_account_id),
     human_identity_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('PENDING','ACTIVE','SUSPENDED','REVOKED')),
     requested_at timestamptz NOT NULL,
     approved_at timestamptz,
     revoked_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, customer_account_id, human_identity_id),
-    FOREIGN KEY (customer_account_id, tenant_id, workspace_id)
-        REFERENCES customer_account (customer_account_id, tenant_id, workspace_id)
+    UNIQUE (customer_account_id, human_identity_id)
 );
 
 CREATE TABLE buyer_relationship_history (
@@ -70,3 +66,19 @@ CREATE TABLE buyer_relationship_history (
 CREATE INDEX ix_customer_account_scope_status ON customer_account (tenant_id, workspace_id, status);
 CREATE INDEX ix_buyer_relationship_customer ON buyer_relationship (customer_account_id, status);
 CREATE INDEX ix_customer_address_account_kind ON customer_address (customer_account_id, kind);
+
+CREATE FUNCTION reject_customer_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_customer_account_scope BEFORE UPDATE OF customer_account_id, tenant_id, workspace_id ON customer_account
+FOR EACH ROW WHEN ((OLD.customer_account_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.customer_account_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_customer_scope_move();
+
+CREATE TRIGGER keep_buyer_relationship_identity BEFORE UPDATE OF relationship_id,customer_account_id,human_identity_id ON buyer_relationship
+FOR EACH ROW WHEN ((OLD.relationship_id,OLD.customer_account_id,OLD.human_identity_id)
+                   IS DISTINCT FROM (NEW.relationship_id,NEW.customer_account_id,NEW.human_identity_id))
+EXECUTE FUNCTION reject_customer_scope_move();

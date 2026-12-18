@@ -14,7 +14,8 @@ Visual ERD: [PlantUML](database-diagram.puml) · [SVG](database-diagram.svg) · 
 | Table | PK / local FK | Integrity |
 |---|---|---|
 | `document_number_series` | `series_id` | scoped candidate key; monotonic number and version |
-| `business_document` | `document_id`; composite series scope FK | immutable number; series must share tenant/workspace; scoped type/number unique |
+| `business_document` | `document_id`; series ID FK | derives Tenant/Workspace and type from the series |
+| `business_document_number_key` | `document_id`; document FK | immutable tenant/type/number uniqueness; series check |
 | `document_snapshot_line` | `line_id`; document FK | frozen description/price/quantity snapshot |
 | `document_revision` | `revision_id`; document FK | revision/hash unique; append-only |
 | `object_storage_reference` | `object_reference_id`; document FK | object key/hash unique; metadata only |
@@ -25,9 +26,7 @@ revision and generation indexes. RLS scopes tenant/workspace. Object Storage
 holds bytes; PostgreSQL carries key, content type, size and hash—never BLOB.
 
 Sales order, payment, receivable and SKU IDs are stable non-owning references.
-`BusinessDocument -> DocumentNumberSeries` uses a local composite scoped FK;
-snapshot, revision, object and generation rows are parent-derived children and
-do not duplicate scope. Issued documents and snapshots are immutable; correction means revision or
+`BusinessDocument -> DocumentNumberSeries` uses its native ID FK. The number-key relation preserves tenant/type/number uniqueness across series and is validated against the owning series. Snapshot, revision, object and generation rows derive scope from their parent. Issued documents and snapshots are immutable; correction means revision or
 void. Mobile evidence is an authorized `EvidenceReference` value backed by
 Object Storage metadata and content hash; it does not move document authority
 to a client. AS-IS anchors: `business_documents.business_document`, generation,

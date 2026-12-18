@@ -14,12 +14,12 @@ Visual ERD: [PlantUML](database-diagram.puml) · [SVG](database-diagram.svg) · 
 | Aggregate/group | Tables | Integrity |
 |---|---|---|
 | Fulfillment | `fulfillment`, `fulfillment_line`, `picking_result`, `picking_discrepancy` | local FKs; pick/discrepancy quantities bounded |
-| Delivery | `delivery`, `delivery_assignment`, `delivery_attempt`, `delivery_attempt_line`, `delivery_quantity_outcome`, `delivery_handoff_token`, `buyer_receipt_fact` | one active assignment; attempt number unique; partial outcomes preserved; handoff/Buyer facts immutable |
+| Delivery | `delivery`, `delivery_assignment`, `delivery_attempt`, `delivery_attempt_line`, `delivery_quantity_outcome`, `delivery_handoff_token`, `delivery_handoff_command`, `buyer_receipt_fact` | one active assignment; attempt number unique; partial outcomes preserved; handoff/Buyer facts immutable |
 | POD | `proof_of_delivery`, `proof_of_delivery_addendum` | one POD/delivery; addendum append-only |
 | Temperature | `temperature_evidence`, `temperature_excursion` | evidence/exception FKs; HOLD/disposition lifecycle |
-| Continuation | `continuation_delivery` | parent and child Delivery FKs share scope; one continuation per parent/child; idempotency and remaining snapshot immutable |
+| Continuation | `continuation_delivery` | parent and child Delivery identity FKs and same-scope trigger; one continuation per parent/child; idempotency and remaining snapshot immutable |
 
-Tenant/workspace scope, PK/FK, NOT NULL and status/quantity checks are in SQL.
+Delivery obtains scope from Fulfillment; token and receipt obtain it from Attempt. The Handoff command relation preserves one scoped issuance key per token. Buyer receipt references the exact token/attempt and recovers the account from the token. Continuation verifies both deliveries. PK/FK, NOT NULL and status/quantity checks are in SQL.
 Indexes cover execution queues, attempts and time evidence. Destination and
 continuation snapshots use JSONB because they freeze variable evidence, not
 because they replace delivery relations. RLS remains a deployment obligation.

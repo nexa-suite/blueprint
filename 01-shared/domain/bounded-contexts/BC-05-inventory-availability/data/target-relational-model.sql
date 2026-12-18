@@ -18,10 +18,8 @@ CREATE TABLE warehouse (
 );
 
 CREATE TABLE inventory_lot (
-    lot_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    warehouse_id uuid NOT NULL,
+lot_id uuid PRIMARY KEY,
+    warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     sku_id uuid NOT NULL,
     lot_code varchar(120) NOT NULL,
     expires_at timestamptz,
@@ -30,10 +28,7 @@ CREATE TABLE inventory_lot (
     status varchar(32) NOT NULL CHECK (status IN ('AVAILABLE','HOLD','QUARANTINE','DAMAGED','WASTE','EXPIRED','IN_TRANSIT')),
     received_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (lot_id, tenant_id, workspace_id),
-    UNIQUE (warehouse_id, lot_code),
-    FOREIGN KEY (warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)
+    UNIQUE (warehouse_id, lot_code)
 );
 
 CREATE TABLE inventory_position (
@@ -87,49 +82,31 @@ CREATE TABLE inventory_backing (
 );
 
 CREATE TABLE inventory_backing_line (
-    line_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    backing_id uuid NOT NULL,
-    warehouse_id uuid NOT NULL,
+line_id uuid PRIMARY KEY,
+    backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id),
+    warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     sku_id uuid NOT NULL,
     requested_quantity numeric(19,6) NOT NULL CHECK (requested_quantity > 0),
     backed_quantity numeric(19,6) NOT NULL DEFAULT 0 CHECK (backed_quantity >= 0 AND backed_quantity <= requested_quantity),
-    UNIQUE (backing_id, warehouse_id, sku_id),
-    FOREIGN KEY (backing_id, tenant_id, workspace_id)
-        REFERENCES inventory_backing (backing_id, tenant_id, workspace_id),
-    FOREIGN KEY (warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)
+    UNIQUE (backing_id, warehouse_id, sku_id)
 );
 
 CREATE TABLE physical_allocation (
-    allocation_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    backing_id uuid NOT NULL,
+allocation_id uuid PRIMARY KEY,
+    backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id),
     status varchar(32) NOT NULL CHECK (status IN ('ALLOCATED','RELEASED','CONSUMED')),
     allocated_at timestamptz NOT NULL,
     released_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (allocation_id, tenant_id, workspace_id),
-    FOREIGN KEY (backing_id, tenant_id, workspace_id)
-        REFERENCES inventory_backing (backing_id, tenant_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );
 
 CREATE TABLE physical_allocation_line (
-    line_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    allocation_id uuid NOT NULL,
-    lot_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+line_id uuid PRIMARY KEY,
+    allocation_id uuid NOT NULL REFERENCES physical_allocation (allocation_id),
+    lot_id uuid NOT NULL REFERENCES inventory_lot (lot_id),
     quantity numeric(19,6) NOT NULL CHECK (quantity > 0),
     consumed_quantity numeric(19,6) NOT NULL DEFAULT 0 CHECK (consumed_quantity >= 0 AND consumed_quantity <= quantity),
-    UNIQUE (allocation_id, lot_id),
-    FOREIGN KEY (allocation_id, tenant_id, workspace_id)
-        REFERENCES physical_allocation (allocation_id, tenant_id, workspace_id),
-    FOREIGN KEY (lot_id, tenant_id, workspace_id)
-        REFERENCES inventory_lot (lot_id, tenant_id, workspace_id)
+    UNIQUE (allocation_id, lot_id)
 );
 
 CREATE TABLE inventory_adjustment (
@@ -146,20 +123,14 @@ CREATE TABLE inventory_adjustment (
 );
 
 CREATE TABLE warehouse_transfer (
-    transfer_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    source_warehouse_id uuid NOT NULL,
-    destination_warehouse_id uuid NOT NULL,
+transfer_id uuid PRIMARY KEY,
+    source_warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
+    destination_warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     status varchar(32) NOT NULL CHECK (status IN ('REQUESTED','IN_TRANSIT','RECEIVED')),
     requested_at timestamptz NOT NULL,
     in_transit_at timestamptz,
     received_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (source_warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id),
-    FOREIGN KEY (destination_warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id),
     CHECK (source_warehouse_id <> destination_warehouse_id)
 );
 
@@ -186,9 +157,77 @@ CREATE INDEX ix_inventory_lot_fefo ON inventory_lot (warehouse_id, sku_id, expir
 CREATE INDEX ix_inventory_position_sku ON inventory_position (warehouse_id, sku_id);
 CREATE INDEX ix_inventory_movement_reference ON inventory_movement (reference_type, reference_id);
 CREATE INDEX ix_backing_commitment_status ON inventory_backing (commercial_commitment_id, status);
-CREATE INDEX ix_transfer_scope_status ON warehouse_transfer (tenant_id, workspace_id, status);
+CREATE INDEX ix_transfer_source_status ON warehouse_transfer (source_warehouse_id, status);
 
 COMMENT ON COLUMN inventory_position.reserved_quantity IS
     'Projection of active InventoryReservation protection. inventory_backing and its lines establish this amount; do not subtract both.';
 COMMENT ON COLUMN inventory_position.held_quantity IS
     'Physical non-sellable quantity. Sellable availability subtracts it once before reservation and safety-stock protection.';
+
+CREATE FUNCTION validate_inventory_backing_warehouse()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM inventory_backing b JOIN warehouse w
+        ON (b.tenant_id,b.workspace_id)=(w.tenant_id,w.workspace_id)
+        WHERE b.backing_id=NEW.backing_id AND w.warehouse_id=NEW.warehouse_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Backing and warehouse must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_inventory_backing_warehouse BEFORE INSERT OR UPDATE OF backing_id, warehouse_id ON inventory_backing_line
+FOR EACH ROW EXECUTE FUNCTION validate_inventory_backing_warehouse();
+
+CREATE FUNCTION validate_allocation_lot_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM physical_allocation a
+        JOIN inventory_backing b ON b.backing_id=a.backing_id
+        JOIN inventory_lot l ON l.lot_id=NEW.lot_id
+        JOIN warehouse w ON w.warehouse_id=l.warehouse_id
+            AND (w.tenant_id,w.workspace_id)=(b.tenant_id,b.workspace_id)
+        WHERE a.allocation_id=NEW.allocation_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Allocation and lot must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_allocation_lot_scope BEFORE INSERT OR UPDATE OF allocation_id, lot_id ON physical_allocation_line
+FOR EACH ROW EXECUTE FUNCTION validate_allocation_lot_scope();
+
+CREATE FUNCTION validate_warehouse_transfer_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM warehouse source JOIN warehouse target
+        ON (source.tenant_id,source.workspace_id)=(target.tenant_id,target.workspace_id)
+        WHERE source.warehouse_id=NEW.source_warehouse_id AND target.warehouse_id=NEW.destination_warehouse_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Transfer warehouses must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_warehouse_transfer_scope BEFORE INSERT OR UPDATE OF source_warehouse_id, destination_warehouse_id ON warehouse_transfer
+FOR EACH ROW EXECUTE FUNCTION validate_warehouse_transfer_scope();
+
+CREATE FUNCTION reject_inventory_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_warehouse_scope BEFORE UPDATE OF warehouse_id, tenant_id, workspace_id ON warehouse
+FOR EACH ROW WHEN ((OLD.warehouse_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.warehouse_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_inventory_backing_scope BEFORE UPDATE OF backing_id, tenant_id, workspace_id ON inventory_backing
+FOR EACH ROW WHEN ((OLD.backing_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.backing_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_inventory_lot_scope BEFORE UPDATE OF lot_id, warehouse_id, sku_id ON inventory_lot
+FOR EACH ROW WHEN ((OLD.lot_id, OLD.warehouse_id, OLD.sku_id) IS DISTINCT FROM (NEW.lot_id, NEW.warehouse_id, NEW.sku_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_physical_allocation_scope BEFORE UPDATE OF allocation_id, backing_id ON physical_allocation
+FOR EACH ROW WHEN ((OLD.allocation_id, OLD.backing_id) IS DISTINCT FROM (NEW.allocation_id, NEW.backing_id))
+EXECUTE FUNCTION reject_inventory_scope_move();

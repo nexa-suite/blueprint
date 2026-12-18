@@ -1049,3 +1049,4 @@ python3 tooling/scripts/compare-structurizr-semantic.py \
   "$ROOT/01-shared/architecture/c4/structurizr/generated/workspace.json"
 
 bash tooling/scripts/validate-tactical-data-model.sh
+bash tooling/scripts/validate-target-normalization.sh

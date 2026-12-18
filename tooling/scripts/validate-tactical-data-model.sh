@@ -28,10 +28,10 @@ expected = {
     "BC-03": ["product", "product_family", "product_variant", "sku", "catalog_media", "price_list", "price_list_item", "base_price", "customer_terms", "promotion", "promotion_sku"],
     "BC-04": ["request_draft", "request_draft_line", "purchase_request", "purchase_request_line", "material_change_proposal", "commercial_commitment", "commercial_commitment_line", "sales_order", "sales_order_line", "commitment_owner_transfer", "sales_commitment_adjustment"],
     "BC-05": ["warehouse", "inventory_lot", "inventory_position", "inventory_movement", "safety_stock_policy", "inventory_backing", "inventory_backing_line", "physical_allocation", "physical_allocation_line", "inventory_adjustment", "warehouse_transfer", "warehouse_transfer_line", "lot_disposition"],
-    "BC-06": ["fulfillment", "fulfillment_line", "picking_result", "picking_discrepancy", "delivery", "delivery_assignment", "delivery_attempt", "delivery_attempt_line", "delivery_quantity_outcome", "delivery_handoff_token", "buyer_receipt_fact", "proof_of_delivery", "proof_of_delivery_addendum", "temperature_evidence", "temperature_excursion", "continuation_delivery"],
+    "BC-06": ["fulfillment", "fulfillment_line", "picking_result", "picking_discrepancy", "delivery", "delivery_assignment", "delivery_attempt", "delivery_attempt_line", "delivery_quantity_outcome", "delivery_handoff_token", "delivery_handoff_command", "buyer_receipt_fact", "proof_of_delivery", "proof_of_delivery_addendum", "temperature_evidence", "temperature_excursion", "continuation_delivery"],
     "BC-07": ["credit_account", "credit_reservation", "receivable", "receivable_application", "financial_adjustment", "financial_ledger_entry"],
     "BC-08": ["payment", "payment_attempt", "payment_provider_event", "payment_refund", "payment_correction", "payment_reconciliation_case"],
-    "BC-09": ["document_number_series", "business_document", "document_snapshot_line", "document_revision", "object_storage_reference", "document_generation_request"],
+    "BC-09": ["document_number_series", "business_document", "business_document_number_key", "document_snapshot_line", "document_revision", "object_storage_reference", "document_generation_request"],
     "BC-10": ["notification_template", "notification", "notification_recipient", "notification_preference", "push_subscription", "notification_attempt"],
     "BC-11": ["business_traceability_record", "traceability_evidence_reference"],
 }
@@ -234,7 +234,7 @@ if delivery_sql.is_file():
         "child_delivery_id uuid NOT NULL",
         "UNIQUE (parent_delivery_id)",
         "UNIQUE (child_delivery_id)",
-        "UNIQUE (tenant_id, workspace_id, idempotency_key)",
+        "UNIQUE (workspace_id, idempotency_key)",
     ):
         if fragment not in delivery_text:
             failures.append(f"Delivery SQL missing required lifecycle/integrity fragment {fragment}")
@@ -418,20 +418,20 @@ scope_integrity_contracts = {
     "BC-01-tenant-access-governance": (
         "UNIQUE (membership_id, workspace_id)",
         "UNIQUE (role_id, workspace_id)",
-        "FOREIGN KEY (membership_id, workspace_id) REFERENCES workforce_membership (membership_id, workspace_id)",
-        "FOREIGN KEY (role_id, workspace_id) REFERENCES role_definition (role_id, workspace_id)",
+        "membership_id uuid NOT NULL REFERENCES workforce_membership (membership_id)",
+        "CREATE TRIGGER validate_membership_role_workspace",
     ),
     "BC-02-customer-buyer-relationships": (
         "UNIQUE (customer_account_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (customer_account_id, tenant_id, workspace_id) REFERENCES customer_account (customer_account_id, tenant_id, workspace_id)",
+        "customer_account_id uuid NOT NULL REFERENCES customer_account (customer_account_id)",
     ),
     "BC-03-catalog-commercial-policy": (
-        "UNIQUE (sku_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (product_family_id, tenant_id, workspace_id) REFERENCES product_family (product_family_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (variant_id, tenant_id, workspace_id, product_family_id) REFERENCES product_variant (variant_id, tenant_id, workspace_id, product_family_id)",
-        "FOREIGN KEY (price_list_id, tenant_id, workspace_id) REFERENCES price_list (price_list_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (promotion_id, tenant_id, workspace_id) REFERENCES promotion (promotion_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (sku_id, tenant_id, workspace_id) REFERENCES sku (sku_id, tenant_id, workspace_id)",
+        "CREATE TRIGGER validate_sku_family_scope",
+        "product_family_id uuid NOT NULL REFERENCES product_family (product_family_id)",
+        "FOREIGN KEY (variant_id, product_family_id) REFERENCES product_variant (variant_id, product_family_id)",
+        "CREATE TRIGGER validate_price_list_item_scope",
+        "CREATE TRIGGER validate_promotion_sku_scope",
+        "sku_id uuid NOT NULL REFERENCES sku (sku_id)",
     ),
     "BC-04-sales-commitment": (
         "UNIQUE (purchase_request_id, tenant_id, workspace_id)",
@@ -442,16 +442,16 @@ scope_integrity_contracts = {
     "BC-05-inventory-availability": (
         "UNIQUE (warehouse_id, tenant_id, workspace_id)",
         "UNIQUE (backing_id, tenant_id, workspace_id)",
-        "UNIQUE (allocation_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (backing_id, tenant_id, workspace_id) REFERENCES inventory_backing (backing_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (allocation_id, tenant_id, workspace_id) REFERENCES physical_allocation (allocation_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (lot_id, tenant_id, workspace_id) REFERENCES inventory_lot (lot_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (source_warehouse_id, tenant_id, workspace_id) REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (destination_warehouse_id, tenant_id, workspace_id) REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)",
+        "CREATE TRIGGER validate_allocation_lot_scope",
+        "backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id)",
+        "allocation_id uuid NOT NULL REFERENCES physical_allocation (allocation_id)",
+        "lot_id uuid NOT NULL REFERENCES inventory_lot (lot_id)",
+        "source_warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id)",
+        "CREATE TRIGGER validate_warehouse_transfer_scope",
     ),
     "BC-09-business-documents": (
         "UNIQUE (series_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (series_id, tenant_id, workspace_id) REFERENCES document_number_series (series_id, tenant_id, workspace_id)",
+        "CREATE TRIGGER validate_document_number_series_scope",
     ),
     "BC-10-notifications": (
         "UNIQUE (template_id, tenant_id, workspace_id)",
@@ -736,7 +736,7 @@ if failures:
 
 print("TACTICAL DATA MODEL: PASS")
 print(f"- bounded contexts: {len(bc_dirs)}")
-print(f"- target tables: {len(all_target) + len(shared)} (92 BC + 5 shared)")
+print(f"- target tables: {len(all_target) + len(shared)} ({len(all_target)} BC + {len(shared)} shared)")
 print("- primary PlantUML: 11 BC + 2 Mobile; rendered SVG + PNG present")
 print("- matrices: requirements, C4 and academic coverage present")
 print("- C4 exports: 27 SVG + 27 PNG (including 7 dynamic and 2 deployment views)")

@@ -49,8 +49,6 @@ entity "customer_address" as t_customer_address {
 
 entity "buyer_relationship" as t_buyer_relationship {
   * relationship_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
-  * workspace_id : uuid <<FK, required>>
   * customer_account_id : uuid <<FK, required>>
   * human_identity_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -71,7 +69,7 @@ entity "buyer_relationship_history" as t_buyer_relationship_history {
 }
 
 t_customer_address }o--|| t_customer_account : customer_account_id
-t_buyer_relationship }o--|| t_customer_account : customer_account_id, tenant_id, workspace_id
+t_buyer_relationship }o--|| t_customer_account : customer_account_id
 t_buyer_relationship_history }o--|| t_buyer_relationship : relationship_id
 
 legend right

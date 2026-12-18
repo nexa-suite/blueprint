@@ -23,10 +23,10 @@ integrity.
 | BC-03 | `product`, `sku` (optional GTIN), `catalog_media`, `price_list`, `price_list_item`, `base_price`, `customer_terms`, `promotion`, `promotion_sku` |
 | BC-04 | `request_draft`, `request_draft_line`, `purchase_request`, `purchase_request_line`, `material_change_proposal`, `commercial_commitment`, `commercial_commitment_line`, `sales_order`, `sales_order_line`, `commitment_owner_transfer`, `sales_commitment_adjustment` |
 | BC-05 | `warehouse`, `inventory_lot`, `inventory_position`, `inventory_movement`, `safety_stock_policy`, `inventory_backing`, `inventory_backing_line`, `physical_allocation`, `physical_allocation_line`, `inventory_adjustment`, `warehouse_transfer`, `warehouse_transfer_line`, `lot_disposition` |
-| BC-06 | `fulfillment`, `fulfillment_line`, `picking_result`, `picking_discrepancy`, `delivery`, `delivery_assignment`, `delivery_attempt`, `delivery_attempt_line`, `delivery_quantity_outcome`, `delivery_handoff_token`, `buyer_receipt_fact`, `proof_of_delivery`, `proof_of_delivery_addendum`, `temperature_evidence`, `temperature_excursion`, `continuation_delivery` |
+| BC-06 | `fulfillment`, `fulfillment_line`, `picking_result`, `picking_discrepancy`, `delivery`, `delivery_assignment`, `delivery_attempt`, `delivery_attempt_line`, `delivery_quantity_outcome`, `delivery_handoff_token`, `delivery_handoff_command`, `buyer_receipt_fact`, `proof_of_delivery`, `proof_of_delivery_addendum`, `temperature_evidence`, `temperature_excursion`, `continuation_delivery` |
 | BC-07 | `credit_account`, `credit_reservation`, `receivable`, `receivable_application`, `financial_adjustment`, `financial_ledger_entry` |
 | BC-08 | `payment`, `payment_attempt`, `payment_provider_event`, `payment_refund`, `payment_correction`, `payment_reconciliation_case` |
-| BC-09 | `document_number_series`, `business_document`, `document_snapshot_line`, `document_revision`, `object_storage_reference`, `document_generation_request` |
+| BC-09 | `document_number_series`, `business_document`, `business_document_number_key`, `document_snapshot_line`, `document_revision`, `object_storage_reference`, `document_generation_request` |
 | BC-10 | `notification_template`, `notification`, `notification_recipient`, `notification_preference`, `push_subscription`, `notification_attempt` |
 | BC-11 | `business_traceability_record`, `traceability_evidence_reference` |
 | Shared Technical Infrastructure | `outbox_event`, `inbox_deduplication`, `idempotency_record`, `worker_lease`, `security_audit_event` |
@@ -55,16 +55,13 @@ needed.
 
 ## Shared relational rules
 
-- Tenant-owned tables carry `tenant_id NOT NULL`; Workspace-owned tables carry
-  both `tenant_id` and `workspace_id NOT NULL`.
+- Scoped aggregate roots retain the identity needed to enforce their Tenant and Workspace authority. Dependent relations derive scope through their owning key; the target does not duplicate scope when that dependency is known.
 - Global `human_identity` and `capability_definition` are deliberate
   exceptions. Membership rows provide their tenant relationships.
 - Mutable roots use `version`/`revision` only where concurrent mutation is
   meaningful; each tactical model names its concrete SQL CAS or expected-state
   guard.
-- A relation between independently scoped local roots carries scope and uses a
-  composite candidate-key FK. Simple owned children derive scope from their
-  parent; cross-BC IDs remain stable references rather than FKs.
+- A relation between independently scoped local roots preserves native identity FKs and validates that their scopes match. Parent scope and referenced identities are immutable while links remain. Where a scoped key spans roots, a separate key relation preserves its uniqueness. Cross-BC IDs remain stable references.
 - Immutable facts use `occurred_at`, `created_at` or `issued_at`; no meaningless
   update timestamp is added to append-only records.
 - `jsonb` appears only for immutable snapshots, provider payload preservation or

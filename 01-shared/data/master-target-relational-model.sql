@@ -3,7 +3,7 @@
 -- Generated from the reviewed per-BC SQL lenses plus shared technical infrastructure.
 -- TARGET / BC-01 Tenant & Access Governance / shared PostgreSQL
 -- Same-owner foreign keys only. RLS is a deployment policy over tenant_id/workspace_id.
--- membership_role carries workspace scope because it bridges independently scoped roots.
+-- Membership role scope is derived from the membership and validated against the role.
 
 CREATE TABLE tenant (
     tenant_id uuid PRIMARY KEY,
@@ -94,17 +94,12 @@ CREATE TABLE capability_definition (
 );
 
 CREATE TABLE membership_role (
-    assignment_id uuid PRIMARY KEY,
-    workspace_id uuid NOT NULL,
-    membership_id uuid NOT NULL,
-    role_id uuid NOT NULL,
+assignment_id uuid PRIMARY KEY,
+    membership_id uuid NOT NULL REFERENCES workforce_membership (membership_id),
+    role_id uuid NOT NULL REFERENCES role_definition (role_id),
     assigned_at timestamptz NOT NULL,
     removed_at timestamptz,
-    UNIQUE (membership_id, role_id),
-    FOREIGN KEY (membership_id, workspace_id)
-        REFERENCES workforce_membership (membership_id, workspace_id),
-    FOREIGN KEY (role_id, workspace_id)
-        REFERENCES role_definition (role_id, workspace_id)
+    UNIQUE (membership_id, role_id)
 );
 
 CREATE TABLE role_capability (
@@ -129,6 +124,35 @@ CREATE TABLE membership_capability_override (
 CREATE INDEX ix_workspace_tenant ON workspace (tenant_id);
 CREATE INDEX ix_membership_workspace_status ON workforce_membership (workspace_id, status);
 CREATE INDEX ix_onboarding_tenant_status ON company_onboarding_request (tenant_id, status);
+
+CREATE FUNCTION validate_membership_role_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM workforce_membership m
+        JOIN role_definition r ON r.role_id=NEW.role_id AND r.workspace_id=m.workspace_id
+        WHERE m.membership_id=NEW.membership_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Membership and role must share their Workspace';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_membership_role_workspace BEFORE INSERT OR UPDATE OF membership_id, role_id ON membership_role
+FOR EACH ROW EXECUTE FUNCTION validate_membership_role_workspace();
+
+CREATE FUNCTION reject_access_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_workforce_membership_scope BEFORE UPDATE OF membership_id, workspace_id ON workforce_membership
+FOR EACH ROW WHEN ((OLD.membership_id, OLD.workspace_id) IS DISTINCT FROM (NEW.membership_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_access_scope_move();
+
+CREATE TRIGGER keep_role_definition_scope BEFORE UPDATE OF role_id, workspace_id ON role_definition
+FOR EACH ROW WHEN ((OLD.role_id, OLD.workspace_id) IS DISTINCT FROM (NEW.role_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_access_scope_move();
 
 -- TARGET / BC-02 Customer & Buyer Relationships / shared PostgreSQL
 -- human_identity_id, tenant_id and workspace_id are stable non-owning references.
@@ -174,19 +198,15 @@ CREATE TABLE customer_address (
 );
 
 CREATE TABLE buyer_relationship (
-    relationship_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    customer_account_id uuid NOT NULL,
+relationship_id uuid PRIMARY KEY,
+    customer_account_id uuid NOT NULL REFERENCES customer_account (customer_account_id),
     human_identity_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('PENDING','ACTIVE','SUSPENDED','REVOKED')),
     requested_at timestamptz NOT NULL,
     approved_at timestamptz,
     revoked_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, customer_account_id, human_identity_id),
-    FOREIGN KEY (customer_account_id, tenant_id, workspace_id)
-        REFERENCES customer_account (customer_account_id, tenant_id, workspace_id)
+    UNIQUE (customer_account_id, human_identity_id)
 );
 
 CREATE TABLE buyer_relationship_history (
@@ -202,6 +222,22 @@ CREATE TABLE buyer_relationship_history (
 CREATE INDEX ix_customer_account_scope_status ON customer_account (tenant_id, workspace_id, status);
 CREATE INDEX ix_buyer_relationship_customer ON buyer_relationship (customer_account_id, status);
 CREATE INDEX ix_customer_address_account_kind ON customer_address (customer_account_id, kind);
+
+CREATE FUNCTION reject_customer_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_customer_account_scope BEFORE UPDATE OF customer_account_id, tenant_id, workspace_id ON customer_account
+FOR EACH ROW WHEN ((OLD.customer_account_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.customer_account_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_customer_scope_move();
+
+CREATE TRIGGER keep_buyer_relationship_identity BEFORE UPDATE OF relationship_id,customer_account_id,human_identity_id ON buyer_relationship
+FOR EACH ROW WHEN ((OLD.relationship_id,OLD.customer_account_id,OLD.human_identity_id)
+                   IS DISTINCT FROM (NEW.relationship_id,NEW.customer_account_id,NEW.human_identity_id))
+EXECUTE FUNCTION reject_customer_scope_move();
 
 -- TARGET / BC-03 Catalog & Commercial Policy / shared PostgreSQL
 -- customer_account_id references another BC as a stable ID, not an FK.
@@ -242,10 +278,8 @@ CREATE TABLE product_family (
 );
 
 CREATE TABLE product_variant (
-    variant_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    product_family_id uuid NOT NULL,
+variant_id uuid PRIMARY KEY,
+    product_family_id uuid NOT NULL REFERENCES product_family (product_family_id),
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
     description text,
@@ -253,19 +287,15 @@ CREATE TABLE product_variant (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (variant_id, tenant_id, workspace_id, product_family_id),
-    UNIQUE (tenant_id, workspace_id, product_family_id, code),
-    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
-        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
+    UNIQUE (variant_id, product_family_id),
+    UNIQUE (product_family_id, code),
     CHECK (length(btrim(name)) BETWEEN 1 AND 200)
 );
 
 CREATE TABLE sku (
-    sku_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    product_id uuid NOT NULL,
-    product_family_id uuid NOT NULL,
+sku_id uuid PRIMARY KEY,
+    product_id uuid NOT NULL REFERENCES product (product_id),
+    product_family_id uuid NOT NULL REFERENCES product_family (product_family_id),
     variant_id uuid,
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
@@ -277,13 +307,8 @@ CREATE TABLE sku (
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
     UNIQUE (product_id, code),
-    UNIQUE (sku_id, tenant_id, workspace_id),
-    FOREIGN KEY (product_id, tenant_id, workspace_id)
-        REFERENCES product (product_id, tenant_id, workspace_id),
-    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
-        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
-    FOREIGN KEY (variant_id, tenant_id, workspace_id, product_family_id)
-        REFERENCES product_variant (variant_id, tenant_id, workspace_id, product_family_id),
+    FOREIGN KEY (variant_id, product_family_id)
+        REFERENCES product_variant (variant_id, product_family_id),
     CHECK (gtin IS NULL OR gtin ~ '^[0-9]{8,14}$')
 );
 
@@ -316,20 +341,14 @@ CREATE TABLE price_list (
 );
 
 CREATE TABLE price_list_item (
-    item_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    price_list_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+item_id uuid PRIMARY KEY,
+    price_list_id uuid NOT NULL REFERENCES price_list (price_list_id),
+    sku_id uuid NOT NULL REFERENCES sku (sku_id),
     unit_price numeric(19,4) NOT NULL CHECK (unit_price >= 0),
     currency char(3) NOT NULL,
     valid_from timestamptz,
     valid_to timestamptz,
     UNIQUE (price_list_id, sku_id),
-    FOREIGN KEY (price_list_id, tenant_id, workspace_id)
-        REFERENCES price_list (price_list_id, tenant_id, workspace_id),
-    FOREIGN KEY (sku_id, tenant_id, workspace_id)
-        REFERENCES sku (sku_id, tenant_id, workspace_id),
     CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to > valid_from)
 );
 
@@ -380,27 +399,96 @@ CREATE TABLE promotion (
 );
 
 CREATE TABLE promotion_sku (
-    promotion_sku_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    promotion_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+promotion_sku_id uuid PRIMARY KEY,
+    promotion_id uuid NOT NULL REFERENCES promotion (promotion_id),
+    sku_id uuid NOT NULL REFERENCES sku (sku_id),
     discount_kind varchar(32) NOT NULL CHECK (discount_kind IN ('PERCENT','FIXED')),
     discount_value numeric(19,4) NOT NULL CHECK (discount_value > 0),
-    UNIQUE (promotion_id, sku_id),
-    FOREIGN KEY (promotion_id, tenant_id, workspace_id)
-        REFERENCES promotion (promotion_id, tenant_id, workspace_id),
-    FOREIGN KEY (sku_id, tenant_id, workspace_id)
-        REFERENCES sku (sku_id, tenant_id, workspace_id)
+    UNIQUE (promotion_id, sku_id)
 );
 
 CREATE INDEX ix_sku_product_status ON sku (product_id, status);
-CREATE INDEX ix_product_variant_family ON product_variant (tenant_id, workspace_id, product_family_id, status, name, variant_id);
-CREATE INDEX ix_sku_family_variant ON sku (tenant_id, workspace_id, product_family_id, variant_id, status, code, sku_id);
+CREATE INDEX ix_product_variant_family ON product_variant (product_family_id, status, name, variant_id);
+CREATE INDEX ix_sku_family_variant ON sku (product_family_id, variant_id, status, code, sku_id);
 CREATE INDEX ix_sku_gtin_resolution ON sku (gtin, sku_id) WHERE status = 'ACTIVE';
 CREATE INDEX ix_price_list_item_sku ON price_list_item (sku_id);
 CREATE INDEX ix_base_price_sku_validity ON base_price (sku_id, valid_from, valid_to);
 CREATE INDEX ix_promotion_scope_status ON promotion (tenant_id, status, starts_at, ends_at);
+
+CREATE FUNCTION validate_sku_family_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM product p JOIN product_family f
+        ON (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.product_id=NEW.product_id AND f.product_family_id=NEW.product_family_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='SKU product and family must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_sku_family_scope BEFORE INSERT OR UPDATE OF product_id, product_family_id ON sku
+FOR EACH ROW EXECUTE FUNCTION validate_sku_family_scope();
+
+CREATE FUNCTION validate_price_list_item_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM price_list p JOIN sku s ON s.sku_id=NEW.sku_id
+        JOIN product_family f ON f.product_family_id=s.product_family_id
+            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.price_list_id=NEW.price_list_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Price list and SKU must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_price_list_item_scope BEFORE INSERT OR UPDATE OF price_list_id, sku_id ON price_list_item
+FOR EACH ROW EXECUTE FUNCTION validate_price_list_item_scope();
+
+CREATE FUNCTION validate_promotion_sku_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM promotion p JOIN sku s ON s.sku_id=NEW.sku_id
+        JOIN product_family f ON f.product_family_id=s.product_family_id
+            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.promotion_id=NEW.promotion_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Promotion and SKU must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_promotion_sku_scope BEFORE INSERT OR UPDATE OF promotion_id, sku_id ON promotion_sku
+FOR EACH ROW EXECUTE FUNCTION validate_promotion_sku_scope();
+
+CREATE FUNCTION reject_catalog_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_product_scope BEFORE UPDATE OF product_id, tenant_id, workspace_id ON product
+FOR EACH ROW WHEN ((OLD.product_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_product_family_scope BEFORE UPDATE OF product_family_id, tenant_id, workspace_id ON product_family
+FOR EACH ROW WHEN ((OLD.product_family_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_family_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_product_variant_scope BEFORE UPDATE OF variant_id, product_family_id ON product_variant
+FOR EACH ROW WHEN ((OLD.variant_id, OLD.product_family_id) IS DISTINCT FROM (NEW.variant_id, NEW.product_family_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_sku_scope BEFORE UPDATE OF sku_id, product_id, product_family_id ON sku
+FOR EACH ROW WHEN ((OLD.sku_id, OLD.product_id, OLD.product_family_id) IS DISTINCT FROM (NEW.sku_id, NEW.product_id, NEW.product_family_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_price_list_scope BEFORE UPDATE OF price_list_id, tenant_id, workspace_id ON price_list
+FOR EACH ROW WHEN ((OLD.price_list_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.price_list_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_promotion_scope BEFORE UPDATE OF promotion_id, tenant_id, workspace_id ON promotion
+FOR EACH ROW WHEN ((OLD.promotion_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.promotion_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
 
 -- TARGET / BC-04 Sales Commitment / shared PostgreSQL
 -- buyer_relationship_id and sku_id are stable non-owning BC references.
@@ -567,10 +655,8 @@ CREATE TABLE warehouse (
 );
 
 CREATE TABLE inventory_lot (
-    lot_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    warehouse_id uuid NOT NULL,
+lot_id uuid PRIMARY KEY,
+    warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     sku_id uuid NOT NULL,
     lot_code varchar(120) NOT NULL,
     expires_at timestamptz,
@@ -579,10 +665,7 @@ CREATE TABLE inventory_lot (
     status varchar(32) NOT NULL CHECK (status IN ('AVAILABLE','HOLD','QUARANTINE','DAMAGED','WASTE','EXPIRED','IN_TRANSIT')),
     received_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (lot_id, tenant_id, workspace_id),
-    UNIQUE (warehouse_id, lot_code),
-    FOREIGN KEY (warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)
+    UNIQUE (warehouse_id, lot_code)
 );
 
 CREATE TABLE inventory_position (
@@ -636,49 +719,31 @@ CREATE TABLE inventory_backing (
 );
 
 CREATE TABLE inventory_backing_line (
-    line_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    backing_id uuid NOT NULL,
-    warehouse_id uuid NOT NULL,
+line_id uuid PRIMARY KEY,
+    backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id),
+    warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     sku_id uuid NOT NULL,
     requested_quantity numeric(19,6) NOT NULL CHECK (requested_quantity > 0),
     backed_quantity numeric(19,6) NOT NULL DEFAULT 0 CHECK (backed_quantity >= 0 AND backed_quantity <= requested_quantity),
-    UNIQUE (backing_id, warehouse_id, sku_id),
-    FOREIGN KEY (backing_id, tenant_id, workspace_id)
-        REFERENCES inventory_backing (backing_id, tenant_id, workspace_id),
-    FOREIGN KEY (warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id)
+    UNIQUE (backing_id, warehouse_id, sku_id)
 );
 
 CREATE TABLE physical_allocation (
-    allocation_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    backing_id uuid NOT NULL,
+allocation_id uuid PRIMARY KEY,
+    backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id),
     status varchar(32) NOT NULL CHECK (status IN ('ALLOCATED','RELEASED','CONSUMED')),
     allocated_at timestamptz NOT NULL,
     released_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (allocation_id, tenant_id, workspace_id),
-    FOREIGN KEY (backing_id, tenant_id, workspace_id)
-        REFERENCES inventory_backing (backing_id, tenant_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );
 
 CREATE TABLE physical_allocation_line (
-    line_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    allocation_id uuid NOT NULL,
-    lot_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+line_id uuid PRIMARY KEY,
+    allocation_id uuid NOT NULL REFERENCES physical_allocation (allocation_id),
+    lot_id uuid NOT NULL REFERENCES inventory_lot (lot_id),
     quantity numeric(19,6) NOT NULL CHECK (quantity > 0),
     consumed_quantity numeric(19,6) NOT NULL DEFAULT 0 CHECK (consumed_quantity >= 0 AND consumed_quantity <= quantity),
-    UNIQUE (allocation_id, lot_id),
-    FOREIGN KEY (allocation_id, tenant_id, workspace_id)
-        REFERENCES physical_allocation (allocation_id, tenant_id, workspace_id),
-    FOREIGN KEY (lot_id, tenant_id, workspace_id)
-        REFERENCES inventory_lot (lot_id, tenant_id, workspace_id)
+    UNIQUE (allocation_id, lot_id)
 );
 
 CREATE TABLE inventory_adjustment (
@@ -695,20 +760,14 @@ CREATE TABLE inventory_adjustment (
 );
 
 CREATE TABLE warehouse_transfer (
-    transfer_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    source_warehouse_id uuid NOT NULL,
-    destination_warehouse_id uuid NOT NULL,
+transfer_id uuid PRIMARY KEY,
+    source_warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
+    destination_warehouse_id uuid NOT NULL REFERENCES warehouse (warehouse_id),
     status varchar(32) NOT NULL CHECK (status IN ('REQUESTED','IN_TRANSIT','RECEIVED')),
     requested_at timestamptz NOT NULL,
     in_transit_at timestamptz,
     received_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (source_warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id),
-    FOREIGN KEY (destination_warehouse_id, tenant_id, workspace_id)
-        REFERENCES warehouse (warehouse_id, tenant_id, workspace_id),
     CHECK (source_warehouse_id <> destination_warehouse_id)
 );
 
@@ -735,12 +794,80 @@ CREATE INDEX ix_inventory_lot_fefo ON inventory_lot (warehouse_id, sku_id, expir
 CREATE INDEX ix_inventory_position_sku ON inventory_position (warehouse_id, sku_id);
 CREATE INDEX ix_inventory_movement_reference ON inventory_movement (reference_type, reference_id);
 CREATE INDEX ix_backing_commitment_status ON inventory_backing (commercial_commitment_id, status);
-CREATE INDEX ix_transfer_scope_status ON warehouse_transfer (tenant_id, workspace_id, status);
+CREATE INDEX ix_transfer_source_status ON warehouse_transfer (source_warehouse_id, status);
 
 COMMENT ON COLUMN inventory_position.reserved_quantity IS
     'Projection of active InventoryReservation protection. inventory_backing and its lines establish this amount; do not subtract both.';
 COMMENT ON COLUMN inventory_position.held_quantity IS
     'Physical non-sellable quantity. Sellable availability subtracts it once before reservation and safety-stock protection.';
+
+CREATE FUNCTION validate_inventory_backing_warehouse()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM inventory_backing b JOIN warehouse w
+        ON (b.tenant_id,b.workspace_id)=(w.tenant_id,w.workspace_id)
+        WHERE b.backing_id=NEW.backing_id AND w.warehouse_id=NEW.warehouse_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Backing and warehouse must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_inventory_backing_warehouse BEFORE INSERT OR UPDATE OF backing_id, warehouse_id ON inventory_backing_line
+FOR EACH ROW EXECUTE FUNCTION validate_inventory_backing_warehouse();
+
+CREATE FUNCTION validate_allocation_lot_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM physical_allocation a
+        JOIN inventory_backing b ON b.backing_id=a.backing_id
+        JOIN inventory_lot l ON l.lot_id=NEW.lot_id
+        JOIN warehouse w ON w.warehouse_id=l.warehouse_id
+            AND (w.tenant_id,w.workspace_id)=(b.tenant_id,b.workspace_id)
+        WHERE a.allocation_id=NEW.allocation_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Allocation and lot must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_allocation_lot_scope BEFORE INSERT OR UPDATE OF allocation_id, lot_id ON physical_allocation_line
+FOR EACH ROW EXECUTE FUNCTION validate_allocation_lot_scope();
+
+CREATE FUNCTION validate_warehouse_transfer_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM warehouse source JOIN warehouse target
+        ON (source.tenant_id,source.workspace_id)=(target.tenant_id,target.workspace_id)
+        WHERE source.warehouse_id=NEW.source_warehouse_id AND target.warehouse_id=NEW.destination_warehouse_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Transfer warehouses must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_warehouse_transfer_scope BEFORE INSERT OR UPDATE OF source_warehouse_id, destination_warehouse_id ON warehouse_transfer
+FOR EACH ROW EXECUTE FUNCTION validate_warehouse_transfer_scope();
+
+CREATE FUNCTION reject_inventory_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_warehouse_scope BEFORE UPDATE OF warehouse_id, tenant_id, workspace_id ON warehouse
+FOR EACH ROW WHEN ((OLD.warehouse_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.warehouse_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_inventory_backing_scope BEFORE UPDATE OF backing_id, tenant_id, workspace_id ON inventory_backing
+FOR EACH ROW WHEN ((OLD.backing_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.backing_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_inventory_lot_scope BEFORE UPDATE OF lot_id, warehouse_id, sku_id ON inventory_lot
+FOR EACH ROW WHEN ((OLD.lot_id, OLD.warehouse_id, OLD.sku_id) IS DISTINCT FROM (NEW.lot_id, NEW.warehouse_id, NEW.sku_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
+
+CREATE TRIGGER keep_physical_allocation_scope BEFORE UPDATE OF allocation_id, backing_id ON physical_allocation
+FOR EACH ROW WHEN ((OLD.allocation_id, OLD.backing_id) IS DISTINCT FROM (NEW.allocation_id, NEW.backing_id))
+EXECUTE FUNCTION reject_inventory_scope_move();
 
 -- TARGET / BC-06 Fulfillment & Delivery / shared PostgreSQL
 -- sales_order_id, physical_allocation_id, sku_id, customer_account_id and
@@ -789,19 +916,14 @@ CREATE TABLE picking_discrepancy (
 );
 
 CREATE TABLE delivery (
-    delivery_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    fulfillment_id uuid NOT NULL,
+delivery_id uuid PRIMARY KEY,
+    fulfillment_id uuid NOT NULL REFERENCES fulfillment (fulfillment_id),
     status varchar(32) NOT NULL CHECK (status IN ('PLANNED','SCHEDULED','DISPATCHED','IN_TRANSIT','ATTEMPTED','DELIVERED','PARTIALLY_DELIVERED','ATTEMPT_FAILED','RESCHEDULED','CANCELLED','FAILED_FINAL')),
     destination_snapshot jsonb NOT NULL,
     scheduled_at timestamptz,
     dispatched_at timestamptz,
     delivered_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (fulfillment_id, tenant_id, workspace_id)
-        REFERENCES fulfillment (fulfillment_id, tenant_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );
 
 CREATE TABLE delivery_assignment (
@@ -845,49 +967,47 @@ CREATE TABLE delivery_quantity_outcome (
 );
 
 CREATE TABLE delivery_handoff_token (
-    delivery_handoff_token_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    delivery_id uuid NOT NULL,
-    delivery_attempt_id uuid NOT NULL,
+delivery_handoff_token_id uuid PRIMARY KEY,
+    delivery_attempt_id uuid NOT NULL REFERENCES delivery_attempt (attempt_id),
     customer_account_id uuid NOT NULL,
     token_hash char(64) NOT NULL,
     issued_at timestamptz NOT NULL,
     expires_at timestamptz NOT NULL,
-    issuer_operator_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('ACTIVE','REPLACED','EXPIRED','CONSUMED')),
-    idempotency_key varchar(160) NOT NULL,
     created_at timestamptz NOT NULL,
-    UNIQUE (tenant_id, workspace_id, issuer_operator_id, idempotency_key),
-    FOREIGN KEY (delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (delivery_attempt_id, delivery_id)
-        REFERENCES delivery_attempt (attempt_id, delivery_id),
+    UNIQUE (delivery_handoff_token_id, delivery_attempt_id),
     CHECK (expires_at > issued_at),
     CHECK (token_hash ~ '^[0-9a-f]{64}$')
 );
 
-CREATE TABLE buyer_receipt_fact (
-    buyer_receipt_fact_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
+CREATE TABLE delivery_handoff_command (
+    delivery_handoff_token_id uuid PRIMARY KEY REFERENCES delivery_handoff_token (delivery_handoff_token_id),
     workspace_id uuid NOT NULL,
-    delivery_id uuid NOT NULL,
-    delivery_attempt_id uuid NOT NULL,
-    customer_account_id uuid NOT NULL,
+    issuer_operator_id uuid NOT NULL,
+    idempotency_key varchar(160) NOT NULL,
+    UNIQUE (workspace_id, issuer_operator_id, idempotency_key)
+);
+
+ALTER TABLE delivery_handoff_token
+    ADD FOREIGN KEY (delivery_handoff_token_id)
+        REFERENCES delivery_handoff_command (delivery_handoff_token_id) DEFERRABLE INITIALLY DEFERRED;
+
+CREATE TABLE buyer_receipt_fact (
+buyer_receipt_fact_id uuid PRIMARY KEY,
+    delivery_attempt_id uuid NOT NULL REFERENCES delivery_attempt (attempt_id),
     buyer_relationship_id uuid NOT NULL,
-    handoff_token_id uuid NOT NULL REFERENCES delivery_handoff_token (delivery_handoff_token_id),
+    handoff_token_id uuid NOT NULL,
     decision varchar(32) NOT NULL CHECK (decision IN ('ACCEPTED','DISPUTED')),
     driver_delivered_quantity numeric(19,6) NOT NULL CHECK (driver_delivered_quantity >= 0),
     accepted_quantity numeric(19,6) NOT NULL CHECK (accepted_quantity >= 0),
     reason varchar(2000),
     occurred_at timestamptz NOT NULL,
     idempotency_key varchar(160) NOT NULL,
-    UNIQUE (delivery_id, delivery_attempt_id),
+    UNIQUE (delivery_attempt_id),
+    UNIQUE (handoff_token_id),
     UNIQUE (buyer_relationship_id, idempotency_key),
-    FOREIGN KEY (delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (delivery_attempt_id, delivery_id)
-        REFERENCES delivery_attempt (attempt_id, delivery_id),
+    FOREIGN KEY (handoff_token_id,delivery_attempt_id)
+        REFERENCES delivery_handoff_token (delivery_handoff_token_id,delivery_attempt_id),
     CHECK (accepted_quantity <= driver_delivered_quantity)
 );
 
@@ -932,36 +1052,92 @@ CREATE TABLE temperature_excursion (
 );
 
 CREATE TABLE continuation_delivery (
-    continuation_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
+continuation_id uuid PRIMARY KEY,
     workspace_id uuid NOT NULL,
-    parent_delivery_id uuid NOT NULL,
-    child_delivery_id uuid NOT NULL,
+    parent_delivery_id uuid NOT NULL REFERENCES delivery (delivery_id),
+    child_delivery_id uuid NOT NULL REFERENCES delivery (delivery_id),
     remaining_snapshot jsonb NOT NULL,
     opened_at timestamptz NOT NULL,
     idempotency_key varchar(160) NOT NULL,
     UNIQUE (parent_delivery_id),
     UNIQUE (child_delivery_id),
-    UNIQUE (tenant_id, workspace_id, idempotency_key),
-    CHECK (parent_delivery_id <> child_delivery_id),
-    FOREIGN KEY (parent_delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id),
-    FOREIGN KEY (child_delivery_id, tenant_id, workspace_id)
-        REFERENCES delivery (delivery_id, tenant_id, workspace_id)
+    UNIQUE (workspace_id, idempotency_key),
+    CHECK (parent_delivery_id <> child_delivery_id)
 );
 
 CREATE INDEX ix_fulfillment_scope_status ON fulfillment (tenant_id, workspace_id, status);
-CREATE INDEX ix_delivery_scope_status ON delivery (tenant_id, workspace_id, status);
+CREATE INDEX ix_delivery_fulfillment_status ON delivery (fulfillment_id, status);
 CREATE INDEX ix_delivery_attempt_delivery ON delivery_attempt (delivery_id, attempt_number);
 CREATE UNIQUE INDEX uq_delivery_assignment_active
     ON delivery_assignment (delivery_id)
     WHERE unassigned_at IS NULL;
 CREATE UNIQUE INDEX uq_delivery_handoff_token_active
-    ON delivery_handoff_token (delivery_id, delivery_attempt_id)
+    ON delivery_handoff_token (delivery_attempt_id)
     WHERE status = 'ACTIVE';
-CREATE INDEX ix_delivery_handoff_token_lookup ON delivery_handoff_token (delivery_id, status, expires_at);
-CREATE INDEX ix_buyer_receipt_delivery ON buyer_receipt_fact (delivery_id, occurred_at);
+CREATE INDEX ix_delivery_handoff_token_lookup ON delivery_handoff_token (delivery_attempt_id, status, expires_at);
+CREATE INDEX ix_buyer_receipt_attempt ON buyer_receipt_fact (delivery_attempt_id, occurred_at);
 CREATE INDEX ix_temperature_evidence_delivery_time ON temperature_evidence (delivery_id, captured_at);
+
+CREATE FUNCTION validate_handoff_command_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM delivery_handoff_token t
+        JOIN delivery_attempt a ON a.attempt_id=t.delivery_attempt_id
+        JOIN delivery d ON d.delivery_id=a.delivery_id
+        JOIN fulfillment f ON f.fulfillment_id=d.fulfillment_id
+        WHERE t.delivery_handoff_token_id=NEW.delivery_handoff_token_id AND f.workspace_id=NEW.workspace_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Handoff command and attempt must share Workspace';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_handoff_command_workspace BEFORE INSERT OR UPDATE OF delivery_handoff_token_id, workspace_id ON delivery_handoff_command
+FOR EACH ROW EXECUTE FUNCTION validate_handoff_command_workspace();
+
+CREATE FUNCTION validate_continuation_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM delivery parent
+        JOIN fulfillment pf ON pf.fulfillment_id=parent.fulfillment_id
+        JOIN delivery child ON child.delivery_id=NEW.child_delivery_id
+        JOIN fulfillment cf ON cf.fulfillment_id=child.fulfillment_id
+            AND (cf.tenant_id,cf.workspace_id)=(pf.tenant_id,pf.workspace_id)
+        WHERE parent.delivery_id=NEW.parent_delivery_id AND pf.workspace_id=NEW.workspace_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Continuation deliveries must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_continuation_workspace BEFORE INSERT OR UPDATE OF workspace_id,parent_delivery_id,child_delivery_id ON continuation_delivery
+FOR EACH ROW EXECUTE FUNCTION validate_continuation_workspace();
+
+CREATE FUNCTION reject_delivery_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_fulfillment_scope BEFORE UPDATE OF fulfillment_id, tenant_id, workspace_id ON fulfillment
+FOR EACH ROW WHEN ((OLD.fulfillment_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.fulfillment_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_scope BEFORE UPDATE OF delivery_id, fulfillment_id ON delivery
+FOR EACH ROW WHEN ((OLD.delivery_id, OLD.fulfillment_id) IS DISTINCT FROM (NEW.delivery_id, NEW.fulfillment_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_attempt_scope BEFORE UPDATE OF attempt_id, delivery_id ON delivery_attempt
+FOR EACH ROW WHEN ((OLD.attempt_id, OLD.delivery_id) IS DISTINCT FROM (NEW.attempt_id, NEW.delivery_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_handoff_token_scope BEFORE UPDATE OF delivery_handoff_token_id, delivery_attempt_id, customer_account_id ON delivery_handoff_token
+FOR EACH ROW WHEN ((OLD.delivery_handoff_token_id, OLD.delivery_attempt_id, OLD.customer_account_id) IS DISTINCT FROM (NEW.delivery_handoff_token_id, NEW.delivery_attempt_id, NEW.customer_account_id))
+EXECUTE FUNCTION reject_delivery_scope_move();
+
+CREATE TRIGGER keep_delivery_handoff_command_identity BEFORE UPDATE ON delivery_handoff_command
+FOR EACH ROW WHEN ((OLD.delivery_handoff_token_id,OLD.workspace_id,OLD.issuer_operator_id,OLD.idempotency_key)
+                   IS DISTINCT FROM (NEW.delivery_handoff_token_id,NEW.workspace_id,NEW.issuer_operator_id,NEW.idempotency_key))
+EXECUTE FUNCTION reject_delivery_scope_move();
 
 -- TARGET / BC-07 Credit & Receivables / shared PostgreSQL
 -- customer_account_id, commitment_id, payment_id, sales_order_id and
@@ -1151,23 +1327,27 @@ CREATE TABLE document_number_series (
 );
 
 CREATE TABLE business_document (
-    document_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    series_id uuid NOT NULL,
-    document_type varchar(32) NOT NULL,
-    document_number varchar(80) NOT NULL,
+document_id uuid PRIMARY KEY,
+    series_id uuid NOT NULL REFERENCES document_number_series (series_id),
     sales_order_id uuid,
     payment_id uuid,
     receivable_id uuid,
     status varchar(32) NOT NULL CHECK (status IN ('DRAFT','ISSUED','VOID','SUPERSEDED')),
     issued_at timestamptz,
     voided_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, document_type, document_number),
-    FOREIGN KEY (series_id, tenant_id, workspace_id)
-        REFERENCES document_number_series (series_id, tenant_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
 );
+
+CREATE TABLE business_document_number_key (
+    document_id uuid PRIMARY KEY REFERENCES business_document (document_id),
+    tenant_id uuid NOT NULL,
+    document_type varchar(32) NOT NULL,
+    document_number varchar(80) NOT NULL,
+    UNIQUE (tenant_id, document_type, document_number)
+);
+
+ALTER TABLE business_document ADD FOREIGN KEY (document_id)
+    REFERENCES business_document_number_key (document_id) DEFERRABLE INITIALLY DEFERRED;
 
 CREATE TABLE document_snapshot_line (
     line_id uuid PRIMARY KEY,
@@ -1214,9 +1394,42 @@ CREATE TABLE document_generation_request (
     object_reference_id uuid REFERENCES object_storage_reference (object_reference_id)
 );
 
-CREATE INDEX ix_business_document_scope_type ON business_document (tenant_id, workspace_id, document_type, status);
+CREATE INDEX ix_business_document_series_status ON business_document (series_id, status);
 CREATE INDEX ix_document_revision_document ON document_revision (document_id, revision_number);
 CREATE INDEX ix_generation_request_status ON document_generation_request (status, requested_at);
+
+CREATE FUNCTION validate_document_number_series_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM business_document d JOIN document_number_series s ON s.series_id=d.series_id
+        WHERE d.document_id=NEW.document_id AND (s.tenant_id,s.document_type)=(NEW.tenant_id,NEW.document_type)) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Document number and series must share tenant and type';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_document_number_series_scope BEFORE INSERT OR UPDATE OF document_id,tenant_id,document_type ON business_document_number_key
+FOR EACH ROW EXECUTE FUNCTION validate_document_number_series_scope();
+
+CREATE FUNCTION reject_document_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_document_number_series_scope BEFORE UPDATE OF series_id, tenant_id, workspace_id, document_type ON document_number_series
+FOR EACH ROW WHEN ((OLD.series_id, OLD.tenant_id, OLD.workspace_id, OLD.document_type) IS DISTINCT FROM (NEW.series_id, NEW.tenant_id, NEW.workspace_id, NEW.document_type))
+EXECUTE FUNCTION reject_document_scope_move();
+
+CREATE TRIGGER keep_business_document_scope BEFORE UPDATE OF document_id, series_id ON business_document
+FOR EACH ROW WHEN ((OLD.document_id, OLD.series_id) IS DISTINCT FROM (NEW.document_id, NEW.series_id))
+EXECUTE FUNCTION reject_document_scope_move();
+
+CREATE TRIGGER keep_business_document_number_identity BEFORE UPDATE ON business_document_number_key
+FOR EACH ROW WHEN ((OLD.document_id,OLD.tenant_id,OLD.document_type,OLD.document_number)
+                   IS DISTINCT FROM (NEW.document_id,NEW.tenant_id,NEW.document_type,NEW.document_number))
+EXECUTE FUNCTION reject_document_scope_move();
 
 -- TARGET / BC-10 Notifications / shared PostgreSQL
 -- event_id and recipient identity references are stable IDs; source business truth stays upstream.

@@ -37,10 +37,8 @@ CREATE TABLE product_family (
 );
 
 CREATE TABLE product_variant (
-    variant_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    product_family_id uuid NOT NULL,
+variant_id uuid PRIMARY KEY,
+    product_family_id uuid NOT NULL REFERENCES product_family (product_family_id),
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
     description text,
@@ -48,19 +46,15 @@ CREATE TABLE product_variant (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (variant_id, tenant_id, workspace_id, product_family_id),
-    UNIQUE (tenant_id, workspace_id, product_family_id, code),
-    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
-        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
+    UNIQUE (variant_id, product_family_id),
+    UNIQUE (product_family_id, code),
     CHECK (length(btrim(name)) BETWEEN 1 AND 200)
 );
 
 CREATE TABLE sku (
-    sku_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    product_id uuid NOT NULL,
-    product_family_id uuid NOT NULL,
+sku_id uuid PRIMARY KEY,
+    product_id uuid NOT NULL REFERENCES product (product_id),
+    product_family_id uuid NOT NULL REFERENCES product_family (product_family_id),
     variant_id uuid,
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
@@ -72,13 +66,8 @@ CREATE TABLE sku (
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
     UNIQUE (product_id, code),
-    UNIQUE (sku_id, tenant_id, workspace_id),
-    FOREIGN KEY (product_id, tenant_id, workspace_id)
-        REFERENCES product (product_id, tenant_id, workspace_id),
-    FOREIGN KEY (product_family_id, tenant_id, workspace_id)
-        REFERENCES product_family (product_family_id, tenant_id, workspace_id),
-    FOREIGN KEY (variant_id, tenant_id, workspace_id, product_family_id)
-        REFERENCES product_variant (variant_id, tenant_id, workspace_id, product_family_id),
+    FOREIGN KEY (variant_id, product_family_id)
+        REFERENCES product_variant (variant_id, product_family_id),
     CHECK (gtin IS NULL OR gtin ~ '^[0-9]{8,14}$')
 );
 
@@ -111,20 +100,14 @@ CREATE TABLE price_list (
 );
 
 CREATE TABLE price_list_item (
-    item_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    price_list_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+item_id uuid PRIMARY KEY,
+    price_list_id uuid NOT NULL REFERENCES price_list (price_list_id),
+    sku_id uuid NOT NULL REFERENCES sku (sku_id),
     unit_price numeric(19,4) NOT NULL CHECK (unit_price >= 0),
     currency char(3) NOT NULL,
     valid_from timestamptz,
     valid_to timestamptz,
     UNIQUE (price_list_id, sku_id),
-    FOREIGN KEY (price_list_id, tenant_id, workspace_id)
-        REFERENCES price_list (price_list_id, tenant_id, workspace_id),
-    FOREIGN KEY (sku_id, tenant_id, workspace_id)
-        REFERENCES sku (sku_id, tenant_id, workspace_id),
     CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to > valid_from)
 );
 
@@ -175,24 +158,93 @@ CREATE TABLE promotion (
 );
 
 CREATE TABLE promotion_sku (
-    promotion_sku_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
-    workspace_id uuid NOT NULL,
-    promotion_id uuid NOT NULL,
-    sku_id uuid NOT NULL,
+promotion_sku_id uuid PRIMARY KEY,
+    promotion_id uuid NOT NULL REFERENCES promotion (promotion_id),
+    sku_id uuid NOT NULL REFERENCES sku (sku_id),
     discount_kind varchar(32) NOT NULL CHECK (discount_kind IN ('PERCENT','FIXED')),
     discount_value numeric(19,4) NOT NULL CHECK (discount_value > 0),
-    UNIQUE (promotion_id, sku_id),
-    FOREIGN KEY (promotion_id, tenant_id, workspace_id)
-        REFERENCES promotion (promotion_id, tenant_id, workspace_id),
-    FOREIGN KEY (sku_id, tenant_id, workspace_id)
-        REFERENCES sku (sku_id, tenant_id, workspace_id)
+    UNIQUE (promotion_id, sku_id)
 );
 
 CREATE INDEX ix_sku_product_status ON sku (product_id, status);
-CREATE INDEX ix_product_variant_family ON product_variant (tenant_id, workspace_id, product_family_id, status, name, variant_id);
-CREATE INDEX ix_sku_family_variant ON sku (tenant_id, workspace_id, product_family_id, variant_id, status, code, sku_id);
+CREATE INDEX ix_product_variant_family ON product_variant (product_family_id, status, name, variant_id);
+CREATE INDEX ix_sku_family_variant ON sku (product_family_id, variant_id, status, code, sku_id);
 CREATE INDEX ix_sku_gtin_resolution ON sku (gtin, sku_id) WHERE status = 'ACTIVE';
 CREATE INDEX ix_price_list_item_sku ON price_list_item (sku_id);
 CREATE INDEX ix_base_price_sku_validity ON base_price (sku_id, valid_from, valid_to);
 CREATE INDEX ix_promotion_scope_status ON promotion (tenant_id, status, starts_at, ends_at);
+
+CREATE FUNCTION validate_sku_family_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM product p JOIN product_family f
+        ON (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.product_id=NEW.product_id AND f.product_family_id=NEW.product_family_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='SKU product and family must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_sku_family_scope BEFORE INSERT OR UPDATE OF product_id, product_family_id ON sku
+FOR EACH ROW EXECUTE FUNCTION validate_sku_family_scope();
+
+CREATE FUNCTION validate_price_list_item_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM price_list p JOIN sku s ON s.sku_id=NEW.sku_id
+        JOIN product_family f ON f.product_family_id=s.product_family_id
+            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.price_list_id=NEW.price_list_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Price list and SKU must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_price_list_item_scope BEFORE INSERT OR UPDATE OF price_list_id, sku_id ON price_list_item
+FOR EACH ROW EXECUTE FUNCTION validate_price_list_item_scope();
+
+CREATE FUNCTION validate_promotion_sku_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM promotion p JOIN sku s ON s.sku_id=NEW.sku_id
+        JOIN product_family f ON f.product_family_id=s.product_family_id
+            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        WHERE p.promotion_id=NEW.promotion_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Promotion and SKU must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_promotion_sku_scope BEFORE INSERT OR UPDATE OF promotion_id, sku_id ON promotion_sku
+FOR EACH ROW EXECUTE FUNCTION validate_promotion_sku_scope();
+
+CREATE FUNCTION reject_catalog_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_product_scope BEFORE UPDATE OF product_id, tenant_id, workspace_id ON product
+FOR EACH ROW WHEN ((OLD.product_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_product_family_scope BEFORE UPDATE OF product_family_id, tenant_id, workspace_id ON product_family
+FOR EACH ROW WHEN ((OLD.product_family_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_family_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_product_variant_scope BEFORE UPDATE OF variant_id, product_family_id ON product_variant
+FOR EACH ROW WHEN ((OLD.variant_id, OLD.product_family_id) IS DISTINCT FROM (NEW.variant_id, NEW.product_family_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_sku_scope BEFORE UPDATE OF sku_id, product_id, product_family_id ON sku
+FOR EACH ROW WHEN ((OLD.sku_id, OLD.product_id, OLD.product_family_id) IS DISTINCT FROM (NEW.sku_id, NEW.product_id, NEW.product_family_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_price_list_scope BEFORE UPDATE OF price_list_id, tenant_id, workspace_id ON price_list
+FOR EACH ROW WHEN ((OLD.price_list_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.price_list_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_promotion_scope BEFORE UPDATE OF promotion_id, tenant_id, workspace_id ON promotion
+FOR EACH ROW WHEN ((OLD.promotion_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.promotion_id, NEW.tenant_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();

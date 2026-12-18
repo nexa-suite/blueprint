@@ -12,11 +12,12 @@ El DDL canónico se cargó completo en PostgreSQL 18.4 desechable. La revisión 
 
 | Modelo observado | Relaciones | Relaciones con al menos una dependencia funcional demostrada de determinante que no es superclave | Dependencias detectadas |
 | --- | ---: | ---: | ---: |
-| TARGET canónico | 97 | 15 | 24 |
+| TARGET canónico anterior | 97 | 15 | 24 |
+| TARGET normalizado | 99 | 0 | 0 |
 | Base central de la fixture | 223 | 161 | 316 |
 | Cada base comercial de la fixture | 187 | 159 | 286 |
 
-**Resultado.** El esquema físico y el modelo TARGET contienen relaciones fuera de 4FN estricta. Las relaciones del linaje central incluyen tablas de compatibilidad y gobierno. Los totales cuentan dependencias demostrables y pueden incluir varias por relación o hechos equivalentes impuestos por restricciones distintas. El resultado de la auditoría se mantiene separado de la remediación.
+**Resultado.** El esquema físico conserva relaciones fuera de 4FN estricta. En el TARGET se eliminaron las 24 dependencias demostradas por el método de claves foráneas obligatorias. El resultado de cero hallazgos por ese método no prueba todas las dependencias de dominio ni certifica 4FN estricta. Las relaciones del linaje central incluyen tablas de compatibilidad y gobierno. Los totales cuentan dependencias demostrables y pueden incluir varias por relación o hechos equivalentes impuestos por restricciones distintas. El resultado de la auditoría se mantiene separado de la remediación.
 
 ## Método y límites
 
@@ -69,8 +70,7 @@ metadatos y comparó los permisos efectivos y las versiones de autorización en
 dos tenants. La base rechazó accesos sin alcance, asignaciones cruzadas y una
 segunda reclamación concurrente de Company Owner. Una asignación histórica
 fuera de alcance abortó la migración. La prueba corrigió el dato sintético y
-confirmó que Flyway completó el reintento. El inventario TARGET conserva su
-definición original como línea base de la auditoría.
+confirmó que Flyway completó el reintento. La auditoría conserva los recuentos del TARGET original como línea base; el inventario actual documenta el TARGET normalizado.
 
 ## Cambios comprobados en el esquema comercial
 
@@ -121,6 +121,22 @@ declarar 4FN estricta para la suite.
 
 La cabecera y la recepción de devoluciones conservan columnas de alcance para las claves foráneas compuestas de custodia y la política directa. La revisión mantiene abiertos esos determinantes, las demás relaciones físicas y los hallazgos del modelo TARGET. Estas migraciones cambian el esquema comercial AS-IS.
 
+## Normalización del TARGET lógico
+
+El DDL de 99 relaciones se cargó completo en PostgreSQL 18.4 desechable.
+La auditoría de claves no anulables y FK validadas devolvió cero hallazgos.
+Las nuevas relaciones de clave de numeración documental y comando de
+entrega conservan las unicidades originales. Las validaciones de identidad,
+ámbito, cantidades, vigencia y deduplicación del modelo se ejecutan sobre
+datos sintéticos en el verificador TARGET.
+
+El modelo conserva las raíces de agregado y las autoridades de cada BC.
+Las relaciones dependientes obtienen scope por su raíz y la integridad
+entre raíces se verifica por claves nativas y comprobaciones de scope.
+Los snapshots históricos conservan los atributos que documentan un hecho
+del momento y no hay certificación de 4FN para las dependencias de dominio
+que no se expresan mediante las claves revisadas.
+
 ## Inventario de claves y dependencias TARGET
 
 | Propietario | Relación TARGET | Claves mínimas declaradas | Dependencias de alcance demostradas |
@@ -129,13 +145,13 @@ La cabecera y la recepción de devoluciones conservan columnas de alcance para l
 | BC-01 | `company_onboarding_request` | `request_id` | — |
 | BC-01 | `human_identity` | `human_identity_id` / `normalized_email` | — |
 | BC-01 | `membership_capability_override` | `override_id` / `capability_id, membership_id` | — |
-| BC-01 | `membership_role` | `assignment_id` / `membership_id, role_id` | `membership_id` → `workspace_id` / `role_id` → `workspace_id` |
+| BC-01 | `membership_role` | `assignment_id` / `membership_id, role_id` | — |
 | BC-01 | `role_capability` | `role_capability_id` / `capability_id, role_id` | — |
 | BC-01 | `role_definition` | `role_id` / `code, workspace_id` | — |
 | BC-01 | `tenant` | `slug` / `tenant_id` | — |
 | BC-01 | `workforce_membership` | `membership_id` / `human_identity_id, workspace_id` | — |
 | BC-01 | `workspace` | `tenant_id` / `workspace_id` | — |
-| BC-02 | `buyer_relationship` | `relationship_id` / `customer_account_id, human_identity_id, tenant_id` | `customer_account_id` → `tenant_id, workspace_id` |
+| BC-02 | `buyer_relationship` | `relationship_id` / `customer_account_id, human_identity_id` | — |
 | BC-02 | `buyer_relationship_history` | `history_id` | — |
 | BC-02 | `customer_account` | `customer_account_id` | — |
 | BC-02 | `customer_address` | `address_id` | — |
@@ -144,13 +160,13 @@ La cabecera y la recepción de devoluciones conservan columnas de alcance para l
 | BC-03 | `catalog_media` | `media_id` | — |
 | BC-03 | `customer_terms` | `terms_id` | — |
 | BC-03 | `price_list` | `price_list_id` / `code, tenant_id` | — |
-| BC-03 | `price_list_item` | `item_id` / `price_list_id, sku_id` | `price_list_id` → `tenant_id, workspace_id` / `sku_id` → `tenant_id, workspace_id` |
+| BC-03 | `price_list_item` | `item_id` / `price_list_id, sku_id` | — |
 | BC-03 | `product` | `product_id` / `code, tenant_id` | — |
 | BC-03 | `product_family` | `product_family_id` / `family_code, tenant_id, workspace_id` | — |
-| BC-03 | `product_variant` | `variant_id` / `code, product_family_id, tenant_id, workspace_id` | `product_family_id` → `tenant_id, workspace_id` |
+| BC-03 | `product_variant` | `variant_id` / `code, product_family_id` | — |
 | BC-03 | `promotion` | `promotion_id` / `code, tenant_id` | — |
-| BC-03 | `promotion_sku` | `promotion_sku_id` / `promotion_id, sku_id` | `promotion_id` → `tenant_id, workspace_id` / `sku_id` → `tenant_id, workspace_id` |
-| BC-03 | `sku` | `sku_id` / `code, product_id` | `product_family_id` → `tenant_id, workspace_id` / `product_id` → `tenant_id, workspace_id` |
+| BC-03 | `promotion_sku` | `promotion_sku_id` / `promotion_id, sku_id` | — |
+| BC-03 | `sku` | `sku_id` / `code, product_id` | — |
 | BC-04 | `commercial_commitment` | `commitment_id` | — |
 | BC-04 | `commercial_commitment_line` | `line_id` / `commitment_id, sku_id` | — |
 | BC-04 | `commitment_owner_transfer` | `transfer_id` | — |
@@ -164,24 +180,25 @@ La cabecera y la recepción de devoluciones conservan columnas de alcance para l
 | BC-04 | `sales_order_line` | `line_id` / `sales_order_id, sku_id` | — |
 | BC-05 | `inventory_adjustment` | `adjustment_id` | — |
 | BC-05 | `inventory_backing` | `backing_id` / `commercial_commitment_id` | — |
-| BC-05 | `inventory_backing_line` | `line_id` / `backing_id, sku_id, warehouse_id` | `backing_id` → `tenant_id, workspace_id` / `warehouse_id` → `tenant_id, workspace_id` |
-| BC-05 | `inventory_lot` | `lot_id` / `lot_code, warehouse_id` | `warehouse_id` → `tenant_id, workspace_id` |
+| BC-05 | `inventory_backing_line` | `line_id` / `backing_id, sku_id, warehouse_id` | — |
+| BC-05 | `inventory_lot` | `lot_id` / `lot_code, warehouse_id` | — |
 | BC-05 | `inventory_movement` | `movement_id` | — |
 | BC-05 | `inventory_position` | `position_id` / `sku_id, warehouse_id` | — |
 | BC-05 | `lot_disposition` | `disposition_id` | — |
-| BC-05 | `physical_allocation` | `allocation_id` | `backing_id` → `tenant_id, workspace_id` |
-| BC-05 | `physical_allocation_line` | `line_id` / `allocation_id, lot_id` | `allocation_id` → `tenant_id, workspace_id` / `lot_id` → `tenant_id, workspace_id` |
+| BC-05 | `physical_allocation` | `allocation_id` | — |
+| BC-05 | `physical_allocation_line` | `line_id` / `allocation_id, lot_id` | — |
 | BC-05 | `safety_stock_policy` | `policy_id` / `sku_id, valid_from, warehouse_id` | — |
 | BC-05 | `warehouse` | `warehouse_id` / `code, tenant_id` | — |
-| BC-05 | `warehouse_transfer` | `transfer_id` | `destination_warehouse_id` → `tenant_id, workspace_id` / `source_warehouse_id` → `tenant_id, workspace_id` |
+| BC-05 | `warehouse_transfer` | `transfer_id` | — |
 | BC-05 | `warehouse_transfer_line` | `line_id` / `sku_id, transfer_id` | — |
-| BC-06 | `buyer_receipt_fact` | `buyer_receipt_fact_id` / `buyer_relationship_id, idempotency_key` / `delivery_attempt_id, delivery_id` | `delivery_attempt_id` → `delivery_id` / `delivery_id` → `tenant_id, workspace_id` |
-| BC-06 | `continuation_delivery` | `child_delivery_id` / `continuation_id` / `parent_delivery_id` / `idempotency_key, tenant_id, workspace_id` | — |
-| BC-06 | `delivery` | `delivery_id` | `fulfillment_id` → `tenant_id, workspace_id` |
+| BC-06 | `buyer_receipt_fact` | `buyer_receipt_fact_id` / `delivery_attempt_id` / `handoff_token_id` / `buyer_relationship_id, idempotency_key` | — |
+| BC-06 | `continuation_delivery` | `child_delivery_id` / `continuation_id` / `parent_delivery_id` / `idempotency_key, workspace_id` | — |
+| BC-06 | `delivery` | `delivery_id` | — |
 | BC-06 | `delivery_assignment` | `assignment_id` | — |
 | BC-06 | `delivery_attempt` | `attempt_id` / `attempt_number, delivery_id` | — |
 | BC-06 | `delivery_attempt_line` | `line_id` / `attempt_id, fulfillment_line_id` | — |
-| BC-06 | `delivery_handoff_token` | `delivery_handoff_token_id` / `idempotency_key, issuer_operator_id, tenant_id, workspace_id` | `delivery_attempt_id` → `delivery_id` / `delivery_id` → `tenant_id, workspace_id` |
+| BC-06 | `delivery_handoff_command` | `delivery_handoff_token_id` / `idempotency_key, issuer_operator_id, workspace_id` | — |
+| BC-06 | `delivery_handoff_token` | `delivery_handoff_token_id` | — |
 | BC-06 | `delivery_quantity_outcome` | `outcome_id` / `attempt_id, sku_id` | — |
 | BC-06 | `fulfillment` | `fulfillment_id` | — |
 | BC-06 | `fulfillment_line` | `line_id` / `fulfillment_id, sku_id` | — |
@@ -203,7 +220,8 @@ La cabecera y la recepción de devoluciones conservan columnas de alcance para l
 | BC-08 | `payment_provider_event` | `event_id` / `provider_code, provider_event_id` | — |
 | BC-08 | `payment_reconciliation_case` | `case_id` | — |
 | BC-08 | `payment_refund` | `refund_id` | — |
-| BC-09 | `business_document` | `document_id` / `document_number, document_type, tenant_id` | `series_id` → `tenant_id, workspace_id` |
+| BC-09 | `business_document` | `document_id` | — |
+| BC-09 | `business_document_number_key` | `document_id` / `document_number, document_type, tenant_id` | — |
 | BC-09 | `document_generation_request` | `generation_request_id` | — |
 | BC-09 | `document_number_series` | `series_id` / `document_type, series_code, tenant_id, workspace_id` | — |
 | BC-09 | `document_revision` | `revision_id` / `document_id, revision_number` / `document_id, snapshot_hash` | — |

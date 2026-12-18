@@ -1,6 +1,6 @@
 -- TARGET / BC-01 Tenant & Access Governance / shared PostgreSQL
 -- Same-owner foreign keys only. RLS is a deployment policy over tenant_id/workspace_id.
--- membership_role carries workspace scope because it bridges independently scoped roots.
+-- Membership role scope is derived from the membership and validated against the role.
 
 CREATE TABLE tenant (
     tenant_id uuid PRIMARY KEY,
@@ -91,17 +91,12 @@ CREATE TABLE capability_definition (
 );
 
 CREATE TABLE membership_role (
-    assignment_id uuid PRIMARY KEY,
-    workspace_id uuid NOT NULL,
-    membership_id uuid NOT NULL,
-    role_id uuid NOT NULL,
+assignment_id uuid PRIMARY KEY,
+    membership_id uuid NOT NULL REFERENCES workforce_membership (membership_id),
+    role_id uuid NOT NULL REFERENCES role_definition (role_id),
     assigned_at timestamptz NOT NULL,
     removed_at timestamptz,
-    UNIQUE (membership_id, role_id),
-    FOREIGN KEY (membership_id, workspace_id)
-        REFERENCES workforce_membership (membership_id, workspace_id),
-    FOREIGN KEY (role_id, workspace_id)
-        REFERENCES role_definition (role_id, workspace_id)
+    UNIQUE (membership_id, role_id)
 );
 
 CREATE TABLE role_capability (
@@ -126,3 +121,32 @@ CREATE TABLE membership_capability_override (
 CREATE INDEX ix_workspace_tenant ON workspace (tenant_id);
 CREATE INDEX ix_membership_workspace_status ON workforce_membership (workspace_id, status);
 CREATE INDEX ix_onboarding_tenant_status ON company_onboarding_request (tenant_id, status);
+
+CREATE FUNCTION validate_membership_role_workspace()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM workforce_membership m
+        JOIN role_definition r ON r.role_id=NEW.role_id AND r.workspace_id=m.workspace_id
+        WHERE m.membership_id=NEW.membership_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Membership and role must share their Workspace';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_membership_role_workspace BEFORE INSERT OR UPDATE OF membership_id, role_id ON membership_role
+FOR EACH ROW EXECUTE FUNCTION validate_membership_role_workspace();
+
+CREATE FUNCTION reject_access_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Authoritative scope and parent identity are immutable';
+END;
+$$;
+
+CREATE TRIGGER keep_workforce_membership_scope BEFORE UPDATE OF membership_id, workspace_id ON workforce_membership
+FOR EACH ROW WHEN ((OLD.membership_id, OLD.workspace_id) IS DISTINCT FROM (NEW.membership_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_access_scope_move();
+
+CREATE TRIGGER keep_role_definition_scope BEFORE UPDATE OF role_id, workspace_id ON role_definition
+FOR EACH ROW WHEN ((OLD.role_id, OLD.workspace_id) IS DISTINCT FROM (NEW.role_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_access_scope_move();
