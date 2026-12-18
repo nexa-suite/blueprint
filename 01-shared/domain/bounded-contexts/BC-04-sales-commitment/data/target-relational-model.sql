@@ -3,7 +3,6 @@
 
 CREATE TABLE request_draft (
     draft_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     buyer_relationship_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('DRAFT','SUBMITTED','ABANDONED')),
@@ -25,7 +24,6 @@ CREATE TABLE request_draft_line (
 
 CREATE TABLE purchase_request (
     purchase_request_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     buyer_relationship_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('SUBMITTED','CHANGES_PROPOSED','CONVERTED','REJECTED','WITHDRAWN','EXPIRED')),
@@ -34,7 +32,7 @@ CREATE TABLE purchase_request (
     revision integer NOT NULL DEFAULT 0 CHECK (revision >= 0),
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
-    UNIQUE (purchase_request_id, tenant_id, workspace_id),
+    UNIQUE (purchase_request_id, workspace_id),
     CHECK (expires_at > submitted_at)
 );
 
@@ -61,7 +59,6 @@ CREATE TABLE material_change_proposal (
 
 CREATE TABLE commercial_commitment (
     commitment_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     -- Origin discriminator avoids a polymorphic source FK. DIRECT_ORDER is
     -- represented by the confirmed SalesOrder created in the same decision.
@@ -77,9 +74,9 @@ CREATE TABLE commercial_commitment (
         OR (origin_type = 'DIRECT_ORDER' AND purchase_request_id IS NULL)
     ),
     UNIQUE (purchase_request_id),
-    UNIQUE (commitment_id, tenant_id, workspace_id),
-    FOREIGN KEY (purchase_request_id, tenant_id, workspace_id)
-        REFERENCES purchase_request (purchase_request_id, tenant_id, workspace_id)
+    UNIQUE (commitment_id, workspace_id),
+    FOREIGN KEY (purchase_request_id, workspace_id)
+        REFERENCES purchase_request (purchase_request_id, workspace_id)
 );
 
 CREATE TABLE commercial_commitment_line (
@@ -95,7 +92,6 @@ CREATE TABLE commercial_commitment_line (
 
 CREATE TABLE sales_order (
     sales_order_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     commitment_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('CONFIRMED','IN_FULFILLMENT','PARTIALLY_FULFILLED','FULFILLED','PARTIALLY_DELIVERED','COMPLETED','CANCELLED')),
@@ -103,9 +99,9 @@ CREATE TABLE sales_order (
     cancelled_at timestamptz,
     revision integer NOT NULL DEFAULT 0 CHECK (revision >= 0),
     UNIQUE (commitment_id),
-    UNIQUE (sales_order_id, tenant_id, workspace_id),
-    FOREIGN KEY (commitment_id, tenant_id, workspace_id)
-        REFERENCES commercial_commitment (commitment_id, tenant_id, workspace_id)
+    UNIQUE (sales_order_id, workspace_id),
+    FOREIGN KEY (commitment_id, workspace_id)
+        REFERENCES commercial_commitment (commitment_id, workspace_id)
 );
 
 CREATE TABLE sales_order_line (
@@ -138,7 +134,7 @@ CREATE TABLE sales_commitment_adjustment (
     created_at timestamptz NOT NULL
 );
 
-CREATE INDEX ix_request_draft_scope_status ON request_draft (tenant_id, workspace_id, status);
-CREATE INDEX ix_purchase_request_scope_status ON purchase_request (tenant_id, workspace_id, status, expires_at);
-CREATE INDEX ix_commitment_scope_status ON commercial_commitment (tenant_id, workspace_id, status);
-CREATE INDEX ix_sales_order_scope_status ON sales_order (tenant_id, workspace_id, status);
+CREATE INDEX ix_request_draft_scope_status ON request_draft (workspace_id, status);
+CREATE INDEX ix_purchase_request_scope_status ON purchase_request (workspace_id, status, expires_at);
+CREATE INDEX ix_commitment_scope_status ON commercial_commitment (workspace_id, status);
+CREATE INDEX ix_sales_order_scope_status ON sales_order (workspace_id, status);

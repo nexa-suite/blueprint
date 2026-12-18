@@ -160,7 +160,15 @@ entrega conservan las unicidades originales. Las validaciones de identidad,
 ámbito, cantidades, vigencia y deduplicación del modelo se ejecutan sobre
 datos sintéticos en el verificador TARGET.
 
-El modelo conserva las raíces de agregado y las autoridades de cada BC.
+El modelo conserva las raíces de agregado y las autoridades de cada BC. La
+revisión de la dependencia de dominio `Workspace → Tenant` detectó 22 raíces
+comerciales que almacenaban ambos identificadores obligatorios. Esa
+dependencia de dominio quedaba fuera de la consulta inicial de FK. El TARGET conserva el
+Workspace en esas raíces, deriva Tenant de la relación autoritativa de BC-01
+y comprueba por catálogo que la duplicación obligatoria no reaparezca.
+La unicidad por Tenant se mantiene por Workspace bajo la cardinalidad 1:1 de V1.
+Los hechos técnicos y de trazabilidad con Workspace opcional y las
+referencias anulables requieren revisar las dependencias condicionales.
 Las relaciones dependientes obtienen scope por su raíz y la integridad
 entre raíces se verifica por claves nativas y comprobaciones de scope.
 Los snapshots históricos conservan los atributos que documentan un hecho
@@ -189,12 +197,12 @@ que no se expresan mediante las claves revisadas.
 | BC-03 | `base_price` | `base_price_id` | — |
 | BC-03 | `catalog_media` | `media_id` | — |
 | BC-03 | `customer_terms` | `terms_id` | — |
-| BC-03 | `price_list` | `price_list_id` / `code, tenant_id` | — |
+| BC-03 | `price_list` | `price_list_id` / `code, workspace_id` | — |
 | BC-03 | `price_list_item` | `item_id` / `price_list_id, sku_id` | — |
-| BC-03 | `product` | `product_id` / `code, tenant_id` | — |
-| BC-03 | `product_family` | `product_family_id` / `family_code, tenant_id, workspace_id` | — |
+| BC-03 | `product` | `product_id` / `code, workspace_id` | — |
+| BC-03 | `product_family` | `product_family_id` / `family_code, workspace_id` | — |
 | BC-03 | `product_variant` | `variant_id` / `code, product_family_id` | — |
-| BC-03 | `promotion` | `promotion_id` / `code, tenant_id` | — |
+| BC-03 | `promotion` | `promotion_id` / `code, workspace_id` | — |
 | BC-03 | `promotion_sku` | `promotion_sku_id` / `promotion_id, sku_id` | — |
 | BC-03 | `sku` | `sku_id` / `code, product_id` | — |
 | BC-04 | `commercial_commitment` | `commitment_id` | — |
@@ -218,7 +226,7 @@ que no se expresan mediante las claves revisadas.
 | BC-05 | `physical_allocation` | `allocation_id` | — |
 | BC-05 | `physical_allocation_line` | `line_id` / `allocation_id, lot_id` | — |
 | BC-05 | `safety_stock_policy` | `policy_id` / `sku_id, valid_from, warehouse_id` | — |
-| BC-05 | `warehouse` | `warehouse_id` / `code, tenant_id` | — |
+| BC-05 | `warehouse` | `warehouse_id` / `code, workspace_id` | — |
 | BC-05 | `warehouse_transfer` | `transfer_id` | — |
 | BC-05 | `warehouse_transfer_line` | `line_id` / `sku_id, transfer_id` | — |
 | BC-06 | `buyer_receipt_fact` | `buyer_receipt_fact_id` / `delivery_attempt_id` / `handoff_token_id` / `buyer_relationship_id, idempotency_key` | — |
@@ -238,11 +246,11 @@ que no se expresan mediante las claves revisadas.
 | BC-06 | `proof_of_delivery_addendum` | `addendum_id` | — |
 | BC-06 | `temperature_evidence` | `evidence_id` / `captured_at, delivery_id, source` | — |
 | BC-06 | `temperature_excursion` | `excursion_id` | — |
-| BC-07 | `credit_account` | `credit_account_id` / `customer_account_id, tenant_id` | — |
+| BC-07 | `credit_account` | `credit_account_id` / `customer_account_id, workspace_id` | — |
 | BC-07 | `credit_reservation` | `reservation_id` / `commercial_commitment_id, credit_account_id` | — |
 | BC-07 | `financial_adjustment` | `adjustment_id` | — |
 | BC-07 | `financial_ledger_entry` | `entry_id` | — |
-| BC-07 | `receivable` | `receivable_id` / `sales_order_id, tenant_id, workspace_id` | — |
+| BC-07 | `receivable` | `receivable_id` / `sales_order_id, workspace_id` | — |
 | BC-07 | `receivable_application` | `application_id` / `payment_id, receivable_id` | — |
 | BC-08 | `payment` | `payment_id` | — |
 | BC-08 | `payment_attempt` | `attempt_id` | — |
@@ -251,18 +259,18 @@ que no se expresan mediante las claves revisadas.
 | BC-08 | `payment_reconciliation_case` | `case_id` | — |
 | BC-08 | `payment_refund` | `refund_id` | — |
 | BC-09 | `business_document` | `document_id` | — |
-| BC-09 | `business_document_number_key` | `document_id` / `document_number, document_type, tenant_id` | — |
+| BC-09 | `business_document_number_key` | `document_id` / `document_number, document_type, workspace_id` | — |
 | BC-09 | `document_generation_request` | `generation_request_id` | — |
-| BC-09 | `document_number_series` | `series_id` / `document_type, series_code, tenant_id, workspace_id` | — |
+| BC-09 | `document_number_series` | `series_id` / `document_type, series_code, workspace_id` | — |
 | BC-09 | `document_revision` | `revision_id` / `document_id, revision_number` / `document_id, snapshot_hash` | — |
 | BC-09 | `document_snapshot_line` | `line_id` | — |
 | BC-09 | `object_storage_reference` | `object_key` / `object_reference_id` / `content_hash, document_id` | — |
 | BC-10 | `notification` | `notification_id` | — |
 | BC-10 | `notification_attempt` | `attempt_id` | — |
-| BC-10 | `notification_preference` | `preference_id` / `channel, event_type, recipient_key, tenant_id, workspace_id` | — |
+| BC-10 | `notification_preference` | `preference_id` / `channel, event_type, recipient_key, workspace_id` | — |
 | BC-10 | `notification_recipient` | `recipient_id` / `notification_id, recipient_key` | — |
-| BC-10 | `notification_template` | `template_id` / `channel, event_type, tenant_id, version, workspace_id` | — |
-| BC-10 | `push_subscription` | `push_subscription_id` / `installation_id, recipient_key, tenant_id, workspace_id` | — |
+| BC-10 | `notification_template` | `template_id` / `channel, event_type, version, workspace_id` | — |
+| BC-10 | `push_subscription` | `push_subscription_id` / `installation_id, recipient_key, workspace_id` | — |
 | BC-11 | `business_traceability_record` | `traceability_id` / `event_id, tenant_id` | — |
 | BC-11 | `traceability_evidence_reference` | `evidence_reference_id` | — |
 | Técnico | `idempotency_record` | `idempotency_id` / `idempotency_key, operation_name, scope_key` | — |

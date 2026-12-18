@@ -116,7 +116,6 @@ entity "membership_capability_override" as t_membership_capability_override {
 
 entity "customer_account" as t_customer_account {
   * customer_account_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * legal_name : varchar(200) <<required>>
     tax_identifier : varchar(80)
@@ -174,7 +173,6 @@ entity "buyer_relationship_history" as t_buyer_relationship_history {
 
 entity "product" as t_product {
   * product_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
@@ -187,7 +185,6 @@ entity "product" as t_product {
 
 entity "product_family" as t_product_family {
   * product_family_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * family_code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
@@ -241,7 +238,6 @@ entity "catalog_media" as t_catalog_media {
 
 entity "price_list" as t_price_list {
   * price_list_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -276,7 +272,6 @@ entity "base_price" as t_base_price {
 
 entity "customer_terms" as t_customer_terms {
   * terms_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
   * customer_account_id : uuid <<required>>
     price_list_id : uuid <<FK>>
@@ -290,7 +285,6 @@ entity "customer_terms" as t_customer_terms {
 
 entity "promotion" as t_promotion {
   * promotion_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -313,7 +307,6 @@ entity "promotion_sku" as t_promotion_sku {
 
 entity "request_draft" as t_request_draft {
   * draft_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * buyer_relationship_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -334,7 +327,6 @@ entity "request_draft_line" as t_request_draft_line {
 
 entity "purchase_request" as t_purchase_request {
   * purchase_request_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * buyer_relationship_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -367,7 +359,6 @@ entity "material_change_proposal" as t_material_change_proposal {
 
 entity "commercial_commitment" as t_commercial_commitment {
   * commitment_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
   * origin_type : varchar(32) <<required>>
     purchase_request_id : uuid <<FK>>
@@ -391,7 +382,6 @@ entity "commercial_commitment_line" as t_commercial_commitment_line {
 
 entity "sales_order" as t_sales_order {
   * sales_order_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
   * commitment_id : uuid <<FK, required>>
   * status : varchar(32) <<required>>
@@ -431,7 +421,6 @@ entity "sales_commitment_adjustment" as t_sales_commitment_adjustment {
 
 entity "warehouse" as t_warehouse {
   * warehouse_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -488,7 +477,6 @@ entity "safety_stock_policy" as t_safety_stock_policy {
 
 entity "inventory_backing" as t_inventory_backing {
   * backing_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * commercial_commitment_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -567,7 +555,6 @@ entity "lot_disposition" as t_lot_disposition {
 
 entity "fulfillment" as t_fulfillment {
   * fulfillment_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * sales_order_id : uuid <<required>>
   * status : varchar(32) <<required>>
@@ -733,7 +720,6 @@ entity "continuation_delivery" as t_continuation_delivery {
 
 entity "credit_account" as t_credit_account {
   * credit_account_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
   * credit_limit : numeric(19,4) <<required>>
@@ -757,7 +743,6 @@ entity "credit_reservation" as t_credit_reservation {
 
 entity "receivable" as t_receivable {
   * receivable_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
   * sales_order_id : uuid <<required>>
@@ -807,7 +792,6 @@ entity "financial_ledger_entry" as t_financial_ledger_entry {
 
 entity "payment" as t_payment {
   * payment_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
     commercial_commitment_id : uuid
@@ -866,7 +850,6 @@ entity "payment_correction" as t_payment_correction {
 
 entity "payment_reconciliation_case" as t_payment_reconciliation_case {
   * case_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * payment_id : uuid <<FK, required>>
   * reason : varchar(500) <<required>>
@@ -877,7 +860,6 @@ entity "payment_reconciliation_case" as t_payment_reconciliation_case {
 
 entity "document_number_series" as t_document_number_series {
   * series_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * document_type : varchar(32) <<required>>
   * series_code : varchar(32) <<required>>
@@ -899,7 +881,7 @@ entity "business_document" as t_business_document {
 
 entity "business_document_number_key" as t_business_document_number_key {
   * document_id : uuid <<PK, FK>>
-  * tenant_id : uuid <<required>>
+  * workspace_id : uuid <<required>>
   * document_type : varchar(32) <<required>>
   * document_number : varchar(80) <<required>>
 }
@@ -947,7 +929,6 @@ entity "document_generation_request" as t_document_generation_request {
 
 entity "notification_template" as t_notification_template {
   * template_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * event_type : varchar(160) <<required>>
   * channel : varchar(32) <<required>>
@@ -959,7 +940,6 @@ entity "notification_template" as t_notification_template {
 
 entity "notification" as t_notification {
   * notification_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
     template_id : uuid <<FK>>
   * event_id : uuid <<required>>
@@ -981,7 +961,6 @@ entity "notification_recipient" as t_notification_recipient {
 
 entity "notification_preference" as t_notification_preference {
   * preference_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * recipient_key : varchar(240) <<required>>
   * event_type : varchar(160) <<required>>
@@ -993,7 +972,6 @@ entity "notification_preference" as t_notification_preference {
 
 entity "push_subscription" as t_push_subscription {
   * push_subscription_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * recipient_key : varchar(240) <<required>>
   * surface : varchar(32) <<required>>
@@ -1146,15 +1124,15 @@ t_catalog_media }o--|| t_product : product_id
 t_price_list_item }o--|| t_price_list : price_list_id
 t_price_list_item }o--|| t_sku : sku_id
 t_base_price }o--|| t_sku : sku_id
-t_customer_terms }o--|| t_price_list : price_list_id, tenant_id, workspace_id
+t_customer_terms }o--|| t_price_list : price_list_id, workspace_id
 t_promotion_sku }o--|| t_promotion : promotion_id
 t_promotion_sku }o--|| t_sku : sku_id
 t_request_draft_line }o--|| t_request_draft : draft_id
 t_purchase_request_line }o--|| t_purchase_request : purchase_request_id
 t_material_change_proposal }o--|| t_purchase_request : purchase_request_id
-t_commercial_commitment }o--|| t_purchase_request : purchase_request_id, tenant_id, workspace_id
+t_commercial_commitment }o--|| t_purchase_request : purchase_request_id, workspace_id
 t_commercial_commitment_line }o--|| t_commercial_commitment : commitment_id
-t_sales_order }o--|| t_commercial_commitment : commitment_id, tenant_id, workspace_id
+t_sales_order }o--|| t_commercial_commitment : commitment_id, workspace_id
 t_sales_order_line }o--|| t_sales_order : sales_order_id
 t_commitment_owner_transfer }o--|| t_commercial_commitment : commitment_id
 t_sales_commitment_adjustment }o--|| t_commercial_commitment : commitment_id
@@ -1213,7 +1191,7 @@ t_document_revision }o--|| t_business_document : document_id
 t_object_storage_reference }o--|| t_business_document : document_id
 t_document_generation_request }o--|| t_business_document : document_id
 t_document_generation_request }o--|| t_object_storage_reference : object_reference_id
-t_notification }o--|| t_notification_template : template_id, tenant_id, workspace_id
+t_notification }o--|| t_notification_template : template_id, workspace_id
 t_notification_recipient }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification_recipient : recipient_id

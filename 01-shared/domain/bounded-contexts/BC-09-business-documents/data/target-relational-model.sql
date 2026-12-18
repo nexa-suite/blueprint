@@ -3,14 +3,13 @@
 
 CREATE TABLE document_number_series (
     series_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     document_type varchar(32) NOT NULL,
     series_code varchar(32) NOT NULL,
     next_number bigint NOT NULL CHECK (next_number > 0),
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (series_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, workspace_id, document_type, series_code)
+    UNIQUE (series_id, workspace_id),
+    UNIQUE (workspace_id, document_type, series_code)
 );
 
 CREATE TABLE business_document (
@@ -27,10 +26,10 @@ document_id uuid PRIMARY KEY,
 
 CREATE TABLE business_document_number_key (
     document_id uuid PRIMARY KEY REFERENCES business_document (document_id),
-    tenant_id uuid NOT NULL,
+    workspace_id uuid NOT NULL,
     document_type varchar(32) NOT NULL,
     document_number varchar(80) NOT NULL,
-    UNIQUE (tenant_id, document_type, document_number)
+    UNIQUE (workspace_id, document_type, document_number)
 );
 
 ALTER TABLE business_document ADD FOREIGN KEY (document_id)
@@ -89,13 +88,13 @@ CREATE FUNCTION validate_document_number_series_scope()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM business_document d JOIN document_number_series s ON s.series_id=d.series_id
-        WHERE d.document_id=NEW.document_id AND (s.tenant_id,s.document_type)=(NEW.tenant_id,NEW.document_type)) THEN
+        WHERE d.document_id=NEW.document_id AND (s.workspace_id,s.document_type)=(NEW.workspace_id,NEW.document_type)) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Document number and series must share tenant and type';
     END IF;
     RETURN NEW;
 END;
 $$;
-CREATE TRIGGER validate_document_number_series_scope BEFORE INSERT OR UPDATE OF document_id,tenant_id,document_type ON business_document_number_key
+CREATE TRIGGER validate_document_number_series_scope BEFORE INSERT OR UPDATE OF document_id,workspace_id,document_type ON business_document_number_key
 FOR EACH ROW EXECUTE FUNCTION validate_document_number_series_scope();
 
 CREATE FUNCTION reject_document_scope_move()
@@ -105,8 +104,8 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER keep_document_number_series_scope BEFORE UPDATE OF series_id, tenant_id, workspace_id, document_type ON document_number_series
-FOR EACH ROW WHEN ((OLD.series_id, OLD.tenant_id, OLD.workspace_id, OLD.document_type) IS DISTINCT FROM (NEW.series_id, NEW.tenant_id, NEW.workspace_id, NEW.document_type))
+CREATE TRIGGER keep_document_number_series_scope BEFORE UPDATE OF series_id, workspace_id, document_type ON document_number_series
+FOR EACH ROW WHEN ((OLD.series_id, OLD.workspace_id, OLD.document_type) IS DISTINCT FROM (NEW.series_id, NEW.workspace_id, NEW.document_type))
 EXECUTE FUNCTION reject_document_scope_move();
 
 CREATE TRIGGER keep_business_document_scope BEFORE UPDATE OF document_id, series_id ON business_document
@@ -114,6 +113,6 @@ FOR EACH ROW WHEN ((OLD.document_id, OLD.series_id) IS DISTINCT FROM (NEW.docume
 EXECUTE FUNCTION reject_document_scope_move();
 
 CREATE TRIGGER keep_business_document_number_identity BEFORE UPDATE ON business_document_number_key
-FOR EACH ROW WHEN ((OLD.document_id,OLD.tenant_id,OLD.document_type,OLD.document_number)
-                   IS DISTINCT FROM (NEW.document_id,NEW.tenant_id,NEW.document_type,NEW.document_number))
+FOR EACH ROW WHEN ((OLD.document_id,OLD.workspace_id,OLD.document_type,OLD.document_number)
+                   IS DISTINCT FROM (NEW.document_id,NEW.workspace_id,NEW.document_type,NEW.document_number))
 EXECUTE FUNCTION reject_document_scope_move();

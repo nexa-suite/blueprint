@@ -4,7 +4,6 @@
 
 CREATE TABLE credit_account (
     credit_account_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     customer_account_id uuid NOT NULL,
     credit_limit numeric(19,4) NOT NULL CHECK (credit_limit >= 0),
@@ -12,7 +11,7 @@ CREATE TABLE credit_account (
     status varchar(32) NOT NULL CHECK (status IN ('PENDING','ACTIVE','SUSPENDED','CLOSED')),
     approved_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, customer_account_id)
+    UNIQUE (workspace_id, customer_account_id)
 );
 
 CREATE TABLE credit_reservation (
@@ -30,7 +29,6 @@ CREATE TABLE credit_reservation (
 
 CREATE TABLE receivable (
     receivable_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     customer_account_id uuid NOT NULL,
     sales_order_id uuid NOT NULL,
@@ -42,7 +40,7 @@ CREATE TABLE receivable (
     status varchar(32) NOT NULL CHECK (status IN ('OPEN','PARTIALLY_SETTLED','SETTLED','WRITTEN_OFF')),
     issued_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, workspace_id, sales_order_id)
+    UNIQUE (workspace_id, sales_order_id)
 );
 
 CREATE TABLE receivable_application (
@@ -81,9 +79,9 @@ CREATE TABLE financial_ledger_entry (
     UNIQUE (adjustment_id)
 );
 
-CREATE INDEX ix_credit_account_scope_status ON credit_account (tenant_id, workspace_id, status);
+CREATE INDEX ix_credit_account_scope_status ON credit_account (workspace_id, status);
 CREATE INDEX ix_credit_reservation_commitment_status ON credit_reservation (commercial_commitment_id, status);
-CREATE INDEX ix_receivable_scope_due_status ON receivable (tenant_id, workspace_id, due_at, status);
+CREATE INDEX ix_receivable_scope_due_status ON receivable (workspace_id, due_at, status);
 CREATE INDEX ix_ledger_receivable_time ON financial_ledger_entry (receivable_id, posted_at);
 
 COMMENT ON COLUMN receivable.sales_order_id IS

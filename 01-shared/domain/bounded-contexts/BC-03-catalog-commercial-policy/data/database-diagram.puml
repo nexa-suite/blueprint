@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "product" as t_product {
   * product_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
@@ -25,7 +24,6 @@ entity "product" as t_product {
 
 entity "product_family" as t_product_family {
   * product_family_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * family_code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
@@ -79,7 +77,6 @@ entity "catalog_media" as t_catalog_media {
 
 entity "price_list" as t_price_list {
   * price_list_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -114,7 +111,6 @@ entity "base_price" as t_base_price {
 
 entity "customer_terms" as t_customer_terms {
   * terms_id : uuid <<PK>>
-  * tenant_id : uuid <<FK, required>>
   * workspace_id : uuid <<FK, required>>
   * customer_account_id : uuid <<required>>
     price_list_id : uuid <<FK>>
@@ -128,7 +124,6 @@ entity "customer_terms" as t_customer_terms {
 
 entity "promotion" as t_promotion {
   * promotion_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -157,7 +152,7 @@ t_catalog_media }o--|| t_product : product_id
 t_price_list_item }o--|| t_price_list : price_list_id
 t_price_list_item }o--|| t_sku : sku_id
 t_base_price }o--|| t_sku : sku_id
-t_customer_terms }o--|| t_price_list : price_list_id, tenant_id, workspace_id
+t_customer_terms }o--|| t_price_list : price_list_id, workspace_id
 t_promotion_sku }o--|| t_promotion : promotion_id
 t_promotion_sku }o--|| t_sku : sku_id
 

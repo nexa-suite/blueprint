@@ -3,7 +3,6 @@
 
 CREATE TABLE payment (
     payment_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     customer_account_id uuid NOT NULL,
     commercial_commitment_id uuid,
@@ -63,7 +62,6 @@ CREATE TABLE payment_correction (
 
 CREATE TABLE payment_reconciliation_case (
     case_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     payment_id uuid NOT NULL REFERENCES payment (payment_id),
     reason varchar(500) NOT NULL,
@@ -72,7 +70,7 @@ CREATE TABLE payment_reconciliation_case (
     resolved_at timestamptz
 );
 
-CREATE INDEX ix_payment_scope_status ON payment (tenant_id, workspace_id, status);
+CREATE INDEX ix_payment_scope_status ON payment (workspace_id, status);
 CREATE INDEX ix_payment_attempt_payment ON payment_attempt (payment_id, attempted_at);
 CREATE INDEX ix_provider_event_payment_time ON payment_provider_event (payment_id, received_at);
-CREATE INDEX ix_reconciliation_scope_status ON payment_reconciliation_case (tenant_id, workspace_id, status);
+CREATE INDEX ix_reconciliation_scope_status ON payment_reconciliation_case (workspace_id, status);

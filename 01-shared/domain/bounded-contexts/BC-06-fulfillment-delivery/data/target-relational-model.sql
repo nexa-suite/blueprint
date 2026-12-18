@@ -4,7 +4,6 @@
 
 CREATE TABLE fulfillment (
     fulfillment_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     sales_order_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('PLANNED','ALLOCATED','PICKING','PICKED','PACKED','STAGED','READY_FOR_DISPATCH','HANDED_OVER','COMPLETED','SHORTAGE','HOLD','CANCELLED')),
@@ -12,7 +11,7 @@ CREATE TABLE fulfillment (
     started_at timestamptz,
     completed_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (fulfillment_id, tenant_id, workspace_id)
+    UNIQUE (fulfillment_id, workspace_id)
 );
 
 CREATE TABLE fulfillment_line (
@@ -194,7 +193,7 @@ continuation_id uuid PRIMARY KEY,
     CHECK (parent_delivery_id <> child_delivery_id)
 );
 
-CREATE INDEX ix_fulfillment_scope_status ON fulfillment (tenant_id, workspace_id, status);
+CREATE INDEX ix_fulfillment_scope_status ON fulfillment (workspace_id, status);
 CREATE INDEX ix_delivery_fulfillment_status ON delivery (fulfillment_id, status);
 CREATE INDEX ix_delivery_attempt_delivery ON delivery_attempt (delivery_id, attempt_number);
 CREATE UNIQUE INDEX uq_delivery_assignment_active
@@ -230,7 +229,7 @@ BEGIN
         JOIN fulfillment pf ON pf.fulfillment_id=parent.fulfillment_id
         JOIN delivery child ON child.delivery_id=NEW.child_delivery_id
         JOIN fulfillment cf ON cf.fulfillment_id=child.fulfillment_id
-            AND (cf.tenant_id,cf.workspace_id)=(pf.tenant_id,pf.workspace_id)
+            AND (cf.workspace_id)=(pf.workspace_id)
         WHERE parent.delivery_id=NEW.parent_delivery_id AND pf.workspace_id=NEW.workspace_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Continuation deliveries must share scope';
     END IF;
@@ -247,8 +246,8 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER keep_fulfillment_scope BEFORE UPDATE OF fulfillment_id, tenant_id, workspace_id ON fulfillment
-FOR EACH ROW WHEN ((OLD.fulfillment_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.fulfillment_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_fulfillment_scope BEFORE UPDATE OF fulfillment_id, workspace_id ON fulfillment
+FOR EACH ROW WHEN ((OLD.fulfillment_id, OLD.workspace_id) IS DISTINCT FROM (NEW.fulfillment_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_delivery_scope_move();
 
 CREATE TRIGGER keep_delivery_scope BEFORE UPDATE OF delivery_id, fulfillment_id ON delivery

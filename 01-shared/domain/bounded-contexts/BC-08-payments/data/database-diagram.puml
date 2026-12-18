@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "payment" as t_payment {
   * payment_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
     commercial_commitment_id : uuid
@@ -71,7 +70,6 @@ entity "payment_correction" as t_payment_correction {
 
 entity "payment_reconciliation_case" as t_payment_reconciliation_case {
   * case_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * payment_id : uuid <<FK, required>>
   * reason : varchar(500) <<required>>

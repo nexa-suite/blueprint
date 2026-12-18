@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "warehouse" as t_warehouse {
   * warehouse_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * code : varchar(80) <<required>>
   * name : varchar(160) <<required>>
@@ -69,7 +68,6 @@ entity "safety_stock_policy" as t_safety_stock_policy {
 
 entity "inventory_backing" as t_inventory_backing {
   * backing_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * commercial_commitment_id : uuid <<required>>
   * status : varchar(32) <<required>>

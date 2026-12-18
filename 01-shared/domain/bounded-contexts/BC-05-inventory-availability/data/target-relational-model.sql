@@ -4,7 +4,6 @@
 
 CREATE TABLE warehouse (
     warehouse_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     code varchar(80) NOT NULL,
     name varchar(160) NOT NULL,
@@ -13,8 +12,8 @@ CREATE TABLE warehouse (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (warehouse_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, code)
+    UNIQUE (warehouse_id, workspace_id),
+    UNIQUE (workspace_id, code)
 );
 
 CREATE TABLE inventory_lot (
@@ -70,14 +69,13 @@ CREATE TABLE safety_stock_policy (
 
 CREATE TABLE inventory_backing (
     backing_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     commercial_commitment_id uuid NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('REQUESTED','BACKED','RELEASED','CONSUMED','FAILED')),
     requested_at timestamptz NOT NULL,
     completed_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (backing_id, tenant_id, workspace_id),
+    UNIQUE (backing_id, workspace_id),
     UNIQUE (commercial_commitment_id)
 );
 
@@ -168,7 +166,7 @@ CREATE FUNCTION validate_inventory_backing_warehouse()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM inventory_backing b JOIN warehouse w
-        ON (b.tenant_id,b.workspace_id)=(w.tenant_id,w.workspace_id)
+        ON (b.workspace_id)=(w.workspace_id)
         WHERE b.backing_id=NEW.backing_id AND w.warehouse_id=NEW.warehouse_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Backing and warehouse must share scope';
     END IF;
@@ -185,7 +183,7 @@ BEGIN
         JOIN inventory_backing b ON b.backing_id=a.backing_id
         JOIN inventory_lot l ON l.lot_id=NEW.lot_id
         JOIN warehouse w ON w.warehouse_id=l.warehouse_id
-            AND (w.tenant_id,w.workspace_id)=(b.tenant_id,b.workspace_id)
+            AND (w.workspace_id)=(b.workspace_id)
         WHERE a.allocation_id=NEW.allocation_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Allocation and lot must share scope';
     END IF;
@@ -199,7 +197,7 @@ CREATE FUNCTION validate_warehouse_transfer_scope()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM warehouse source JOIN warehouse target
-        ON (source.tenant_id,source.workspace_id)=(target.tenant_id,target.workspace_id)
+        ON (source.workspace_id)=(target.workspace_id)
         WHERE source.warehouse_id=NEW.source_warehouse_id AND target.warehouse_id=NEW.destination_warehouse_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Transfer warehouses must share scope';
     END IF;
@@ -216,12 +214,12 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER keep_warehouse_scope BEFORE UPDATE OF warehouse_id, tenant_id, workspace_id ON warehouse
-FOR EACH ROW WHEN ((OLD.warehouse_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.warehouse_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_warehouse_scope BEFORE UPDATE OF warehouse_id, workspace_id ON warehouse
+FOR EACH ROW WHEN ((OLD.warehouse_id, OLD.workspace_id) IS DISTINCT FROM (NEW.warehouse_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_inventory_scope_move();
 
-CREATE TRIGGER keep_inventory_backing_scope BEFORE UPDATE OF backing_id, tenant_id, workspace_id ON inventory_backing
-FOR EACH ROW WHEN ((OLD.backing_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.backing_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_inventory_backing_scope BEFORE UPDATE OF backing_id, workspace_id ON inventory_backing
+FOR EACH ROW WHEN ((OLD.backing_id, OLD.workspace_id) IS DISTINCT FROM (NEW.backing_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_inventory_scope_move();
 
 CREATE TRIGGER keep_inventory_lot_scope BEFORE UPDATE OF lot_id, warehouse_id, sku_id ON inventory_lot

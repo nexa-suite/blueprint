@@ -257,7 +257,7 @@ if receivable_sql.is_file():
     for fragment in (
         "sales_order_id uuid NOT NULL",
         "business_document_id uuid,",
-        "UNIQUE (tenant_id, workspace_id, sales_order_id)",
+        "UNIQUE (workspace_id, sales_order_id)",
     ):
         if fragment not in receivable_text:
             failures.append(f"Receivable SQL missing canonical SalesOrder source fragment {fragment}")
@@ -422,7 +422,7 @@ scope_integrity_contracts = {
         "CREATE TRIGGER validate_membership_role_workspace",
     ),
     "BC-02-customer-buyer-relationships": (
-        "UNIQUE (customer_account_id, tenant_id, workspace_id)",
+        "UNIQUE (customer_account_id, workspace_id)",
         "customer_account_id uuid NOT NULL REFERENCES customer_account (customer_account_id)",
     ),
     "BC-03-catalog-commercial-policy": (
@@ -434,14 +434,14 @@ scope_integrity_contracts = {
         "sku_id uuid NOT NULL REFERENCES sku (sku_id)",
     ),
     "BC-04-sales-commitment": (
-        "UNIQUE (purchase_request_id, tenant_id, workspace_id)",
-        "UNIQUE (commitment_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (purchase_request_id, tenant_id, workspace_id) REFERENCES purchase_request (purchase_request_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (commitment_id, tenant_id, workspace_id) REFERENCES commercial_commitment (commitment_id, tenant_id, workspace_id)",
+        "UNIQUE (purchase_request_id, workspace_id)",
+        "UNIQUE (commitment_id, workspace_id)",
+        "FOREIGN KEY (purchase_request_id, workspace_id) REFERENCES purchase_request (purchase_request_id, workspace_id)",
+        "FOREIGN KEY (commitment_id, workspace_id) REFERENCES commercial_commitment (commitment_id, workspace_id)",
     ),
     "BC-05-inventory-availability": (
-        "UNIQUE (warehouse_id, tenant_id, workspace_id)",
-        "UNIQUE (backing_id, tenant_id, workspace_id)",
+        "UNIQUE (warehouse_id, workspace_id)",
+        "UNIQUE (backing_id, workspace_id)",
         "CREATE TRIGGER validate_allocation_lot_scope",
         "backing_id uuid NOT NULL REFERENCES inventory_backing (backing_id)",
         "allocation_id uuid NOT NULL REFERENCES physical_allocation (allocation_id)",
@@ -450,12 +450,12 @@ scope_integrity_contracts = {
         "CREATE TRIGGER validate_warehouse_transfer_scope",
     ),
     "BC-09-business-documents": (
-        "UNIQUE (series_id, tenant_id, workspace_id)",
+        "UNIQUE (series_id, workspace_id)",
         "CREATE TRIGGER validate_document_number_series_scope",
     ),
     "BC-10-notifications": (
-        "UNIQUE (template_id, tenant_id, workspace_id)",
-        "FOREIGN KEY (template_id, tenant_id, workspace_id) REFERENCES notification_template (template_id, tenant_id, workspace_id)",
+        "UNIQUE (template_id, workspace_id)",
+        "FOREIGN KEY (template_id, workspace_id) REFERENCES notification_template (template_id, workspace_id)",
     ),
 }
 for bc_name, fragments in scope_integrity_contracts.items():

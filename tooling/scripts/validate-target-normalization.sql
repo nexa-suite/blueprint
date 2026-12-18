@@ -41,8 +41,8 @@ BEGIN
         RAISE EXCEPTION 'Cross-Workspace membership role was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
 
-    INSERT INTO customer_account (customer_account_id,tenant_id,workspace_id,legal_name,status,created_at,updated_at) VALUES
-        (account_a,ta,wa,'Customer A','ACTIVE',now(),now()),(account_b,tb,wb,'Customer B','ACTIVE',now(),now());
+    INSERT INTO customer_account (customer_account_id,workspace_id,legal_name,status,created_at,updated_at) VALUES
+        (account_a,wa,'Customer A','ACTIVE',now(),now()),(account_b,wb,'Customer B','ACTIVE',now(),now());
     INSERT INTO buyer_relationship (relationship_id,customer_account_id,human_identity_id,status,requested_at)
         VALUES (relationship_a,account_a,person,'ACTIVE',now());
     BEGIN
@@ -51,11 +51,11 @@ BEGIN
         RAISE EXCEPTION 'Duplicate Buyer relationship was accepted';
     EXCEPTION WHEN unique_violation THEN NULL; END;
 
-    INSERT INTO product (product_id,tenant_id,workspace_id,code,name,status,created_at,updated_at) VALUES
-        (product_a,ta,wa,'P','Product A','ACTIVE',now(),now()),(product_b,tb,wb,'P','Product B','ACTIVE',now(),now());
-    INSERT INTO product_family (product_family_id,tenant_id,workspace_id,family_code,name,category_id,brand_id,storage_family,status,created_at,updated_at) VALUES
-        (family_a,ta,wa,'F','Family A',gen_random_uuid(),gen_random_uuid(),'AMBIENT','ACTIVE',now(),now()),
-        (family_b,tb,wb,'F','Family B',gen_random_uuid(),gen_random_uuid(),'AMBIENT','ACTIVE',now(),now());
+    INSERT INTO product (product_id,workspace_id,code,name,status,created_at,updated_at) VALUES
+        (product_a,wa,'P','Product A','ACTIVE',now(),now()),(product_b,wb,'P','Product B','ACTIVE',now(),now());
+    INSERT INTO product_family (product_family_id,workspace_id,family_code,name,category_id,brand_id,storage_family,status,created_at,updated_at) VALUES
+        (family_a,wa,'F','Family A',gen_random_uuid(),gen_random_uuid(),'AMBIENT','ACTIVE',now(),now()),
+        (family_b,wb,'F','Family B',gen_random_uuid(),gen_random_uuid(),'AMBIENT','ACTIVE',now(),now());
     INSERT INTO product_variant (variant_id,product_family_id,code,name,status,created_at,updated_at) VALUES
         (variant_a,family_a,'V','Variant A','ACTIVE',now(),now()),(variant_b,family_b,'V','Variant B','ACTIVE',now(),now());
     INSERT INTO sku (sku_id,product_id,product_family_id,variant_id,code,name,unit_of_measure,temperature_band,status,created_at,updated_at) VALUES
@@ -70,8 +70,8 @@ BEGIN
         UPDATE sku SET variant_id=variant_b WHERE sku_id=sku_a;
         RAISE EXCEPTION 'Cross-family SKU variant was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
-    INSERT INTO price_list (price_list_id,tenant_id,workspace_id,code,name,currency,status,created_at,updated_at)
-        VALUES (list_a,ta,wa,'LIST','Price list','PEN','ACTIVE',now(),now());
+    INSERT INTO price_list (price_list_id,workspace_id,code,name,currency,status,created_at,updated_at)
+        VALUES (list_a,wa,'LIST','Price list','PEN','ACTIVE',now(),now());
     INSERT INTO price_list_item (item_id,price_list_id,sku_id,unit_price,currency)
         VALUES (gen_random_uuid(),list_a,sku_a,12.3456,'PEN');
     BEGIN
@@ -79,8 +79,8 @@ BEGIN
             VALUES (gen_random_uuid(),list_a,sku_b,12.3456,'PEN');
         RAISE EXCEPTION 'Cross-scope list price was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
-    INSERT INTO promotion (promotion_id,tenant_id,workspace_id,code,name,status,starts_at,ends_at,created_at,updated_at)
-        VALUES (promotion_a,ta,wa,'PROMO','Promotion','ACTIVE',now(),now()+interval '1 day',now(),now());
+    INSERT INTO promotion (promotion_id,workspace_id,code,name,status,starts_at,ends_at,created_at,updated_at)
+        VALUES (promotion_a,wa,'PROMO','Promotion','ACTIVE',now(),now()+interval '1 day',now(),now());
     INSERT INTO promotion_sku (promotion_sku_id,promotion_id,sku_id,discount_kind,discount_value)
         VALUES (gen_random_uuid(),promotion_a,sku_a,'PERCENT',5);
     BEGIN
@@ -89,15 +89,15 @@ BEGIN
         RAISE EXCEPTION 'Cross-scope promotion SKU was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
 
-    INSERT INTO warehouse (warehouse_id,tenant_id,workspace_id,code,name,status,timezone,created_at,updated_at) VALUES
-        (warehouse_a,ta,wa,'W','Warehouse A','ACTIVE','UTC',now(),now()),
-        (warehouse_a2,ta,wa,'W2','Warehouse A2','ACTIVE','UTC',now(),now()),
-        (warehouse_b,tb,wb,'W','Warehouse B','ACTIVE','UTC',now(),now());
+    INSERT INTO warehouse (warehouse_id,workspace_id,code,name,status,timezone,created_at,updated_at) VALUES
+        (warehouse_a,wa,'W','Warehouse A','ACTIVE','UTC',now(),now()),
+        (warehouse_a2,wa,'W2','Warehouse A2','ACTIVE','UTC',now(),now()),
+        (warehouse_b,wb,'W','Warehouse B','ACTIVE','UTC',now(),now());
     INSERT INTO inventory_lot (lot_id,warehouse_id,sku_id,lot_code,on_hand_quantity,status,received_at) VALUES
         (lot_a,warehouse_a,sku_a,'BATCH',10,'AVAILABLE',now()),
         (lot_b,warehouse_b,sku_b,'BATCH',10,'AVAILABLE',now());
-    INSERT INTO inventory_backing (backing_id,tenant_id,workspace_id,commercial_commitment_id,status,requested_at)
-        VALUES (backing_a,ta,wa,gen_random_uuid(),'BACKED',now());
+    INSERT INTO inventory_backing (backing_id,workspace_id,commercial_commitment_id,status,requested_at)
+        VALUES (backing_a,wa,gen_random_uuid(),'BACKED',now());
     INSERT INTO inventory_backing_line (line_id,backing_id,warehouse_id,sku_id,requested_quantity,backed_quantity)
         VALUES (gen_random_uuid(),backing_a,warehouse_a,sku_a,5,5);
     BEGIN
@@ -122,8 +122,8 @@ BEGIN
         RAISE EXCEPTION 'Cross-scope transfer was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
 
-    INSERT INTO fulfillment (fulfillment_id,tenant_id,workspace_id,sales_order_id,status,planned_at) VALUES
-        (fulfillment_a,ta,wa,gen_random_uuid(),'PLANNED',now()),(fulfillment_b,tb,wb,gen_random_uuid(),'PLANNED',now());
+    INSERT INTO fulfillment (fulfillment_id,workspace_id,sales_order_id,status,planned_at) VALUES
+        (fulfillment_a,wa,gen_random_uuid(),'PLANNED',now()),(fulfillment_b,wb,gen_random_uuid(),'PLANNED',now());
     INSERT INTO delivery (delivery_id,fulfillment_id,status,destination_snapshot) VALUES
         (delivery_a,fulfillment_a,'PLANNED','{}'),(delivery_a2,fulfillment_a,'PLANNED','{}'),(delivery_b,fulfillment_b,'PLANNED','{}');
     INSERT INTO delivery_attempt (attempt_id,delivery_id,attempt_number,outcome,attempted_at) VALUES
@@ -155,24 +155,24 @@ BEGIN
     INSERT INTO continuation_delivery (continuation_id,workspace_id,parent_delivery_id,child_delivery_id,remaining_snapshot,opened_at,idempotency_key)
         VALUES (gen_random_uuid(),wa,delivery_a,delivery_a2,'{}',now(),'test-continuation');
 
-    INSERT INTO document_number_series (series_id,tenant_id,workspace_id,document_type,series_code,next_number) VALUES
-        (series_a,ta,wa,'RECEIPT','A',1),(series_a2,ta,wa,'RECEIPT','B',1);
+    INSERT INTO document_number_series (series_id,workspace_id,document_type,series_code,next_number) VALUES
+        (series_a,wa,'RECEIPT','A',1),(series_a2,wa,'RECEIPT','B',1);
     INSERT INTO business_document (document_id,series_id,status) VALUES
         (doc_a,series_a,'ISSUED'),(doc_a2,series_a2,'ISSUED');
-    INSERT INTO business_document_number_key (document_id,tenant_id,document_type,document_number)
-        VALUES (doc_a,ta,'RECEIPT','0001');
+    INSERT INTO business_document_number_key (document_id,workspace_id,document_type,document_number)
+        VALUES (doc_a,wa,'RECEIPT','0001');
     BEGIN
-        INSERT INTO business_document_number_key (document_id,tenant_id,document_type,document_number)
-            VALUES (doc_a2,tb,'RECEIPT','0002');
+        INSERT INTO business_document_number_key (document_id,workspace_id,document_type,document_number)
+            VALUES (doc_a2,wb,'RECEIPT','0002');
         RAISE EXCEPTION 'Cross-tenant document number was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     BEGIN
-        INSERT INTO business_document_number_key (document_id,tenant_id,document_type,document_number)
-            VALUES (doc_a2,ta,'RECEIPT','0001');
+        INSERT INTO business_document_number_key (document_id,workspace_id,document_type,document_number)
+            VALUES (doc_a2,wa,'RECEIPT','0001');
         RAISE EXCEPTION 'Duplicate tenant-wide document number was accepted';
     EXCEPTION WHEN unique_violation THEN NULL; END;
-    INSERT INTO business_document_number_key (document_id,tenant_id,document_type,document_number)
-        VALUES (doc_a2,ta,'RECEIPT','0002');
+    INSERT INTO business_document_number_key (document_id,workspace_id,document_type,document_number)
+        VALUES (doc_a2,wa,'RECEIPT','0002');
 
     IF (SELECT sum(quantity) FROM physical_allocation_line WHERE allocation_id=allocation_a)<>5
         OR (SELECT unit_price FROM price_list_item WHERE price_list_id=list_a AND sku_id=sku_a)<>12.3456 THEN
@@ -182,6 +182,22 @@ END;
 $$;
 SET CONSTRAINTS ALL IMMEDIATE;
 ROLLBACK;
+
+-- Workspace is an independently identified authority and its tenant is unique.
+-- A business fact with both mandatory scope columns duplicates that dependency.
+DO $$
+DECLARE duplicate_scope text;
+BEGIN
+    SELECT string_agg(c.relname, ', ' ORDER BY c.relname) INTO duplicate_scope
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    JOIN pg_attribute t ON t.attrelid=c.oid AND t.attname='tenant_id' AND t.attnotnull AND NOT t.attisdropped
+    JOIN pg_attribute w ON w.attrelid=c.oid AND w.attname='workspace_id' AND w.attnotnull AND NOT w.attisdropped
+    WHERE c.relkind='r' AND n.nspname='public' AND c.relname<>'workspace';
+    IF duplicate_scope IS NOT NULL THEN
+        RAISE EXCEPTION 'Mandatory Workspace-to-Tenant dependency duplicated in: %',duplicate_scope;
+    END IF;
+END;
+$$;
 
 -- Mirror the catalog-only FK dependency check used by the API audit.
 -- The TARGET has no non-superkey determinant implied by these constraints.

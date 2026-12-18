@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "fulfillment" as t_fulfillment {
   * fulfillment_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * sales_order_id : uuid <<required>>
   * status : varchar(32) <<required>>

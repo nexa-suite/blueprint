@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "credit_account" as t_credit_account {
   * credit_account_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
   * credit_limit : numeric(19,4) <<required>>
@@ -36,7 +35,6 @@ entity "credit_reservation" as t_credit_reservation {
 
 entity "receivable" as t_receivable {
   * receivable_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
   * sales_order_id : uuid <<required>>

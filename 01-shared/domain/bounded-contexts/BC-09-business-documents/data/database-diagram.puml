@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "document_number_series" as t_document_number_series {
   * series_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * document_type : varchar(32) <<required>>
   * series_code : varchar(32) <<required>>
@@ -34,7 +33,7 @@ entity "business_document" as t_business_document {
 
 entity "business_document_number_key" as t_business_document_number_key {
   * document_id : uuid <<PK, FK>>
-  * tenant_id : uuid <<required>>
+  * workspace_id : uuid <<required>>
   * document_type : varchar(32) <<required>>
   * document_number : varchar(80) <<required>>
 }

@@ -4,7 +4,6 @@
 
 CREATE TABLE product (
     product_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
@@ -13,13 +12,12 @@ CREATE TABLE product (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (product_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, code)
+    UNIQUE (product_id, workspace_id),
+    UNIQUE (workspace_id, code)
 );
 
 CREATE TABLE product_family (
     product_family_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     family_code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
@@ -31,8 +29,8 @@ CREATE TABLE product_family (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (product_family_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, workspace_id, family_code),
+    UNIQUE (product_family_id, workspace_id),
+    UNIQUE (workspace_id, family_code),
     CHECK (storage_family IN ('AMBIENT','REFRIGERATED','FROZEN'))
 );
 
@@ -83,7 +81,6 @@ CREATE TABLE catalog_media (
 
 CREATE TABLE price_list (
     price_list_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     code varchar(80) NOT NULL,
     name varchar(160) NOT NULL,
@@ -94,8 +91,8 @@ CREATE TABLE price_list (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (price_list_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, code),
+    UNIQUE (price_list_id, workspace_id),
+    UNIQUE (workspace_id, code),
     CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to > valid_from)
 );
 
@@ -124,7 +121,6 @@ CREATE TABLE base_price (
 
 CREATE TABLE customer_terms (
     terms_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     customer_account_id uuid NOT NULL,
     price_list_id uuid,
@@ -134,14 +130,13 @@ CREATE TABLE customer_terms (
     valid_to timestamptz,
     created_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (price_list_id, tenant_id, workspace_id)
-        REFERENCES price_list (price_list_id, tenant_id, workspace_id),
+    FOREIGN KEY (price_list_id, workspace_id)
+        REFERENCES price_list (price_list_id, workspace_id),
     CHECK (valid_to IS NULL OR valid_to > valid_from)
 );
 
 CREATE TABLE promotion (
     promotion_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     code varchar(80) NOT NULL,
     name varchar(160) NOT NULL,
@@ -152,8 +147,8 @@ CREATE TABLE promotion (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (promotion_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, code),
+    UNIQUE (promotion_id, workspace_id),
+    UNIQUE (workspace_id, code),
     CHECK (ends_at > starts_at)
 );
 
@@ -172,13 +167,13 @@ CREATE INDEX ix_sku_family_variant ON sku (product_family_id, variant_id, status
 CREATE INDEX ix_sku_gtin_resolution ON sku (gtin, sku_id) WHERE status = 'ACTIVE';
 CREATE INDEX ix_price_list_item_sku ON price_list_item (sku_id);
 CREATE INDEX ix_base_price_sku_validity ON base_price (sku_id, valid_from, valid_to);
-CREATE INDEX ix_promotion_scope_status ON promotion (tenant_id, status, starts_at, ends_at);
+CREATE INDEX ix_promotion_scope_status ON promotion (workspace_id, status, starts_at, ends_at);
 
 CREATE FUNCTION validate_sku_family_scope()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM product p JOIN product_family f
-        ON (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+        ON (f.workspace_id)=(p.workspace_id)
         WHERE p.product_id=NEW.product_id AND f.product_family_id=NEW.product_family_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='SKU product and family must share scope';
     END IF;
@@ -193,7 +188,7 @@ RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM price_list p JOIN sku s ON s.sku_id=NEW.sku_id
         JOIN product_family f ON f.product_family_id=s.product_family_id
-            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+            AND (f.workspace_id)=(p.workspace_id)
         WHERE p.price_list_id=NEW.price_list_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Price list and SKU must share scope';
     END IF;
@@ -208,7 +203,7 @@ RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM promotion p JOIN sku s ON s.sku_id=NEW.sku_id
         JOIN product_family f ON f.product_family_id=s.product_family_id
-            AND (f.tenant_id,f.workspace_id)=(p.tenant_id,p.workspace_id)
+            AND (f.workspace_id)=(p.workspace_id)
         WHERE p.promotion_id=NEW.promotion_id) THEN
         RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Promotion and SKU must share scope';
     END IF;
@@ -225,12 +220,12 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER keep_product_scope BEFORE UPDATE OF product_id, tenant_id, workspace_id ON product
-FOR EACH ROW WHEN ((OLD.product_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_product_scope BEFORE UPDATE OF product_id, workspace_id ON product
+FOR EACH ROW WHEN ((OLD.product_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_catalog_scope_move();
 
-CREATE TRIGGER keep_product_family_scope BEFORE UPDATE OF product_family_id, tenant_id, workspace_id ON product_family
-FOR EACH ROW WHEN ((OLD.product_family_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_family_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_product_family_scope BEFORE UPDATE OF product_family_id, workspace_id ON product_family
+FOR EACH ROW WHEN ((OLD.product_family_id, OLD.workspace_id) IS DISTINCT FROM (NEW.product_family_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_catalog_scope_move();
 
 CREATE TRIGGER keep_product_variant_scope BEFORE UPDATE OF variant_id, product_family_id ON product_variant
@@ -241,10 +236,10 @@ CREATE TRIGGER keep_sku_scope BEFORE UPDATE OF sku_id, product_id, product_famil
 FOR EACH ROW WHEN ((OLD.sku_id, OLD.product_id, OLD.product_family_id) IS DISTINCT FROM (NEW.sku_id, NEW.product_id, NEW.product_family_id))
 EXECUTE FUNCTION reject_catalog_scope_move();
 
-CREATE TRIGGER keep_price_list_scope BEFORE UPDATE OF price_list_id, tenant_id, workspace_id ON price_list
-FOR EACH ROW WHEN ((OLD.price_list_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.price_list_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_price_list_scope BEFORE UPDATE OF price_list_id, workspace_id ON price_list
+FOR EACH ROW WHEN ((OLD.price_list_id, OLD.workspace_id) IS DISTINCT FROM (NEW.price_list_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_catalog_scope_move();
 
-CREATE TRIGGER keep_promotion_scope BEFORE UPDATE OF promotion_id, tenant_id, workspace_id ON promotion
-FOR EACH ROW WHEN ((OLD.promotion_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.promotion_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_promotion_scope BEFORE UPDATE OF promotion_id, workspace_id ON promotion
+FOR EACH ROW WHEN ((OLD.promotion_id, OLD.workspace_id) IS DISTINCT FROM (NEW.promotion_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_catalog_scope_move();

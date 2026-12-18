@@ -12,7 +12,6 @@ skinparam entity {
 
 entity "customer_account" as t_customer_account {
   * customer_account_id : uuid <<PK>>
-  * tenant_id : uuid <<required>>
   * workspace_id : uuid <<required>>
   * legal_name : varchar(200) <<required>>
     tax_identifier : varchar(80)

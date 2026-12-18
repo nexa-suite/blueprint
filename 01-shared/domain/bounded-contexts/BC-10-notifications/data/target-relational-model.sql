@@ -3,7 +3,6 @@
 
 CREATE TABLE notification_template (
     template_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     event_type varchar(160) NOT NULL,
     channel varchar(32) NOT NULL CHECK (channel IN ('EMAIL','IN_APP')),
@@ -11,13 +10,12 @@ CREATE TABLE notification_template (
     content_snapshot jsonb NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('DRAFT','PUBLISHED','RETIRED')),
     created_at timestamptz NOT NULL,
-    UNIQUE (template_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, workspace_id, event_type, channel, version)
+    UNIQUE (template_id, workspace_id),
+    UNIQUE (workspace_id, event_type, channel, version)
 );
 
 CREATE TABLE notification (
     notification_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     template_id uuid,
     event_id uuid NOT NULL,
@@ -26,8 +24,8 @@ CREATE TABLE notification (
     scheduled_at timestamptz NOT NULL,
     delivered_at timestamptz,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (template_id, tenant_id, workspace_id)
-        REFERENCES notification_template (template_id, tenant_id, workspace_id)
+    FOREIGN KEY (template_id, workspace_id)
+        REFERENCES notification_template (template_id, workspace_id)
 );
 
 CREATE TABLE notification_recipient (
@@ -42,7 +40,6 @@ CREATE TABLE notification_recipient (
 
 CREATE TABLE notification_preference (
     preference_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     recipient_key varchar(240) NOT NULL,
     event_type varchar(160) NOT NULL,
@@ -50,12 +47,11 @@ CREATE TABLE notification_preference (
     enabled boolean NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, workspace_id, recipient_key, event_type, channel)
+    UNIQUE (workspace_id, recipient_key, event_type, channel)
 );
 
 CREATE TABLE push_subscription (
     push_subscription_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     recipient_key varchar(240) NOT NULL,
     surface varchar(32) NOT NULL CHECK (surface IN ('OPERATIONS_MOBILE','BUYER_MOBILE')),
@@ -67,7 +63,7 @@ CREATE TABLE push_subscription (
     updated_at timestamptz NOT NULL,
     last_seen_at timestamptz NOT NULL,
     version bigint NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (tenant_id, workspace_id, recipient_key, installation_id)
+    UNIQUE (workspace_id, recipient_key, installation_id)
 );
 
 CREATE TABLE notification_attempt (
@@ -81,7 +77,7 @@ CREATE TABLE notification_attempt (
     attempted_at timestamptz NOT NULL
 );
 
-CREATE INDEX ix_notification_scope_status ON notification (tenant_id, workspace_id, status, scheduled_at);
+CREATE INDEX ix_notification_scope_status ON notification (workspace_id, status, scheduled_at);
 CREATE INDEX ix_notification_recipient_status ON notification_recipient (notification_id, status);
-CREATE INDEX ix_push_subscription_recipient ON push_subscription (tenant_id, workspace_id, recipient_key, status);
+CREATE INDEX ix_push_subscription_recipient ON push_subscription (workspace_id, recipient_key, status);
 CREATE INDEX ix_notification_attempt_retry ON notification_attempt (notification_id, attempted_at);

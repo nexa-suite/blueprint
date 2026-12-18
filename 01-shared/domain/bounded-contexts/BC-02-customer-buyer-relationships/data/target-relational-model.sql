@@ -1,9 +1,8 @@
 -- TARGET / BC-02 Customer & Buyer Relationships / shared PostgreSQL
--- human_identity_id, tenant_id and workspace_id are stable non-owning references.
+-- human_identity_id and workspace_id are stable non-owning references.
 
 CREATE TABLE customer_account (
     customer_account_id uuid PRIMARY KEY,
-    tenant_id uuid NOT NULL,
     workspace_id uuid NOT NULL,
     legal_name varchar(200) NOT NULL,
     tax_identifier varchar(80),
@@ -11,8 +10,8 @@ CREATE TABLE customer_account (
     created_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    UNIQUE (customer_account_id, tenant_id, workspace_id),
-    UNIQUE (tenant_id, tax_identifier)
+    UNIQUE (customer_account_id, workspace_id),
+    UNIQUE (workspace_id, tax_identifier)
 );
 
 CREATE TABLE customer_contact (
@@ -63,7 +62,7 @@ CREATE TABLE buyer_relationship_history (
     changed_at timestamptz NOT NULL
 );
 
-CREATE INDEX ix_customer_account_scope_status ON customer_account (tenant_id, workspace_id, status);
+CREATE INDEX ix_customer_account_scope_status ON customer_account (workspace_id, status);
 CREATE INDEX ix_buyer_relationship_customer ON buyer_relationship (customer_account_id, status);
 CREATE INDEX ix_customer_address_account_kind ON customer_address (customer_account_id, kind);
 
@@ -74,8 +73,8 @@ BEGIN
 END;
 $$;
 
-CREATE TRIGGER keep_customer_account_scope BEFORE UPDATE OF customer_account_id, tenant_id, workspace_id ON customer_account
-FOR EACH ROW WHEN ((OLD.customer_account_id, OLD.tenant_id, OLD.workspace_id) IS DISTINCT FROM (NEW.customer_account_id, NEW.tenant_id, NEW.workspace_id))
+CREATE TRIGGER keep_customer_account_scope BEFORE UPDATE OF customer_account_id, workspace_id ON customer_account
+FOR EACH ROW WHEN ((OLD.customer_account_id, OLD.workspace_id) IS DISTINCT FROM (NEW.customer_account_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_customer_scope_move();
 
 CREATE TRIGGER keep_buyer_relationship_identity BEFORE UPDATE OF relationship_id,customer_account_id,human_identity_id ON buyer_relationship
