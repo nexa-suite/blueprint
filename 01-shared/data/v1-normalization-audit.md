@@ -89,6 +89,8 @@ confirmó que Flyway completó el reintento. La auditoría conserva los recuento
 
 | V62 | Siete registros de eventos e historiales derivan su alcance de la solicitud de compra, orden, asignación, despacho, fulfillment, transferencia o carga propietaria. | Se preservaron eventos históricos, secuencias e idempotencia. Pasaron 74 pruebas de migración, aprovisionamiento, ventas, inventario, entrega, reversión transaccional y propiedad SQL. |
 
+| V63 | `logistics.delivery_attempt_line_record`, `continuation_delivery_line_record` y `delivery_event_record` derivan el alcance de su propietario. | El ensayo histórico reconstruyó cantidades intentadas y recibidas, continuaciones, referencias de fulfillment y eventos. Las claves e inserciones rechazaron vínculos cruzados y duplicación de ítems. Superó 76 pruebas de migración, arquitectura, operaciones móviles, entrega y MinIO. |
+
 El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. La variante y sus códigos ya se normalizaron en V58 y la pertenencia a la familia conserva integridad. El alcance duplicado en la raíz SKU y las dependencias restantes mantienen abierta la certificación estricta del modelo.
 
 ## Revisión posterior a las migraciones de la candidata
@@ -98,14 +100,40 @@ En la base central desechable V204, se observaron 223 relaciones físicas,
 distintas. Las asignaciones y la protección de Company Owner quedaron
 fuera de ese conjunto.
 
-En una base comercial desechable que alcanzó V62, la auditoría reproducible
-de PostgreSQL encontró 190 relaciones físicas, 137 con al menos una
-dependencia funcional demostrada y 234 dependencias distintas. La consulta
-de catálogo verificó también que las 24 relaciones normalizadas seleccionadas
+En una base comercial desechable que alcanzó V63, la auditoría reproducible
+de PostgreSQL encontró 190 relaciones físicas, 134 con al menos una
+dependencia funcional demostrada y 230 dependencias distintas. La consulta
+de catálogo verificó también que las 27 relaciones normalizadas seleccionadas
 carecen de tales dependencias. El [SQL de auditoría de API](https://github.com/nexa-suite/api/blob/main/ops/database/audit-normalization.sql)
 permite repetir el análisis sin leer filas comerciales. La medición anterior
 de 187 relaciones y 286 dependencias corresponde al corte histórico previo.
 Esta medición no certifica todas las dependencias de dominio.
+
+### Inventario físico pendiente por esquema
+
+La consulta de catálogo permite identificar las relaciones y cada determinante
+pendiente. El corte V204/V63 se distribuye así; las celdas cuentan las relaciones
+con hallazgos, seguidas del número de dependencias demostradas.
+
+| Esquema | Central V204 | Comercial V63 |
+| --- | ---: | ---: |
+| `audit` | 1 / 1 | 1 / 1 |
+| `business_documents` | 3 / 4 | 2 / 2 |
+| `catalog_management` | 20 / 31 | 12 / 17 |
+| `iam` | 2 / 2 | 0 / 0 |
+| `integration` | 3 / 3 | 3 / 3 |
+| `logistics` | 53 / 107 | 45 / 86 |
+| `nexa_platform` | 0 / 0 | 1 / 1 |
+| `notifications` | 5 / 9 | 5 / 7 |
+| `payments` | 17 / 31 | 23 / 37 |
+| `reference_data` | 0 / 0 | 1 / 1 |
+| `sales` | 20 / 38 | 21 / 36 |
+| `tenant_management` | 13 / 25 | 0 / 0 |
+| `warehouse` | 23 / 63 | 20 / 39 |
+| Total | 160 / 314 | 134 / 230 |
+
+Los esquemas centrales incluyen las relaciones de compatibilidad comercial.
+La revisión de esas relaciones debe conservar su información histórica.
 
 El ensayo adicional de nueve pruebas confirmó también el aprovisionamiento
 integral, la propiedad SQL, la actualización de membresías y la recuperación
