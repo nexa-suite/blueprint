@@ -22,8 +22,15 @@ family or context ticket; one context establishes its scoped session; multiple
 contexts require explicit selection. Context listing and selection, ticket
 authority, expiry, session rotation and failure outcomes are specified in the
 [Mobile API client contract](../../../03-mobile/architecture/technical/api-client-contract.md).
-The existing workspace-scoped Web sign-in remains backward compatible. This is
-the accepted TARGET contract; it does not assert current API implementation.
+Web Platform and Buyer Portal use the same identity-first outcomes. Browser
+sign-in (`POST /api/v1/authentication/browser-identity-sign-in`) and initial
+context selection (`POST /api/v1/authentication/browser-access-context-selections`)
+use the existing origin and CSRF boundary. The server returns only eligible options after authentication and
+delivers the short-lived selection ticket in a surface-specific HttpOnly
+cookie. A single eligible context opens automatically; multiple contexts
+require selection; zero denies access. The existing workspace-scoped sign-in
+remains backward compatible. These are contract decisions; release acceptance
+requires implementation and connected validation.
 
 ## Administración técnica y supervisión comercial
 
