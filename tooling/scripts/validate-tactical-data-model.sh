@@ -25,14 +25,14 @@ if len(bc_dirs) != 11:
 expected = {
     "BC-01": ["tenant", "workspace", "human_identity", "company_onboarding_request", "workforce_membership", "role_definition", "capability_definition", "membership_role", "role_capability", "membership_capability_override"],
     "BC-02": ["customer_account", "customer_contact", "customer_address", "buyer_relationship", "buyer_relationship_history"],
-    "BC-03": ["product", "product_family", "product_variant", "sku", "catalog_media", "price_list", "price_list_item", "base_price", "customer_terms", "promotion", "promotion_sku"],
-    "BC-04": ["request_draft", "request_draft_line", "purchase_request", "purchase_request_line", "material_change_proposal", "commercial_commitment", "commercial_commitment_line", "sales_order", "sales_order_line", "commitment_owner_transfer", "sales_commitment_adjustment"],
+    "BC-03": ["product", "product_family", "product_variant", "sku", "sku_variant_assignment", "catalog_media", "price_list", "price_list_item", "base_price", "customer_terms", "customer_terms_price_list", "promotion", "promotion_sku"],
+    "BC-04": ["request_draft", "request_draft_line", "purchase_request", "purchase_request_line", "material_change_proposal", "commercial_commitment", "commercial_commitment_purchase_request", "commercial_commitment_line", "sales_order", "sales_order_line", "commitment_owner_transfer", "sales_commitment_adjustment"],
     "BC-05": ["warehouse", "inventory_lot", "inventory_position", "inventory_movement", "safety_stock_policy", "inventory_backing", "inventory_backing_line", "physical_allocation", "physical_allocation_line", "inventory_adjustment", "warehouse_transfer", "warehouse_transfer_line", "lot_disposition"],
     "BC-06": ["fulfillment", "fulfillment_line", "picking_result", "picking_discrepancy", "delivery", "delivery_assignment", "delivery_attempt", "delivery_attempt_line", "delivery_quantity_outcome", "delivery_handoff_token", "delivery_handoff_command", "buyer_receipt_fact", "proof_of_delivery", "proof_of_delivery_addendum", "temperature_evidence", "temperature_excursion", "continuation_delivery"],
     "BC-07": ["credit_account", "credit_reservation", "receivable", "receivable_application", "financial_adjustment", "financial_ledger_entry"],
     "BC-08": ["payment", "payment_attempt", "payment_provider_event", "payment_refund", "payment_correction", "payment_reconciliation_case"],
     "BC-09": ["document_number_series", "business_document", "business_document_number_key", "document_snapshot_line", "document_revision", "object_storage_reference", "document_generation_request"],
-    "BC-10": ["notification_template", "notification", "notification_recipient", "notification_preference", "push_subscription", "notification_attempt"],
+    "BC-10": ["notification_template", "notification", "notification_template_binding", "notification_recipient", "notification_preference", "push_subscription", "notification_attempt"],
     "BC-11": ["business_traceability_record", "traceability_evidence_reference"],
 }
 shared = ["outbox_event", "inbox_deduplication", "idempotency_record", "worker_lease", "security_audit_event"]
@@ -428,7 +428,8 @@ scope_integrity_contracts = {
     "BC-03-catalog-commercial-policy": (
         "CREATE TRIGGER validate_sku_family_scope",
         "product_family_id uuid NOT NULL REFERENCES product_family (product_family_id)",
-        "FOREIGN KEY (variant_id, product_family_id) REFERENCES product_variant (variant_id, product_family_id)",
+        "CREATE TRIGGER validate_sku_variant_family",
+        "CREATE TRIGGER validate_customer_terms_price_list_scope",
         "CREATE TRIGGER validate_price_list_item_scope",
         "CREATE TRIGGER validate_promotion_sku_scope",
         "sku_id uuid NOT NULL REFERENCES sku (sku_id)",
@@ -436,7 +437,9 @@ scope_integrity_contracts = {
     "BC-04-sales-commitment": (
         "UNIQUE (purchase_request_id, workspace_id)",
         "UNIQUE (commitment_id, workspace_id)",
-        "FOREIGN KEY (purchase_request_id, workspace_id) REFERENCES purchase_request (purchase_request_id, workspace_id)",
+        "CREATE TRIGGER validate_commitment_purchase_request_scope",
+        "CREATE CONSTRAINT TRIGGER require_commitment_origin_root",
+        "CREATE CONSTRAINT TRIGGER require_commitment_origin_link",
         "FOREIGN KEY (commitment_id, workspace_id) REFERENCES commercial_commitment (commitment_id, workspace_id)",
     ),
     "BC-05-inventory-availability": (
@@ -455,7 +458,7 @@ scope_integrity_contracts = {
     ),
     "BC-10-notifications": (
         "UNIQUE (template_id, workspace_id)",
-        "FOREIGN KEY (template_id, workspace_id) REFERENCES notification_template (template_id, workspace_id)",
+        "CREATE TRIGGER validate_notification_template_scope",
     ),
 }
 for bc_name, fragments in scope_integrity_contracts.items():

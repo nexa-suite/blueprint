@@ -23,14 +23,18 @@ entity "notification_template" as t_notification_template {
 
 entity "notification" as t_notification {
   * notification_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
-    template_id : uuid <<FK>>
+  * workspace_id : uuid <<required>>
   * event_id : uuid <<required>>
   * event_type : varchar(160) <<required>>
   * status : varchar(32) <<required>>
   * scheduled_at : timestamptz <<required>>
     delivered_at : timestamptz
   * version : integer <<required>>
+}
+
+entity "notification_template_binding" as t_notification_template_binding {
+  * notification_id : uuid <<PK, FK>>
+  * template_id : uuid <<FK, required>>
 }
 
 entity "notification_recipient" as t_notification_recipient {
@@ -79,7 +83,8 @@ entity "notification_attempt" as t_notification_attempt {
   * attempted_at : timestamptz <<required>>
 }
 
-t_notification }o--|| t_notification_template : template_id, workspace_id
+t_notification_template_binding }o--|| t_notification : notification_id
+t_notification_template_binding }o--|| t_notification_template : template_id
 t_notification_recipient }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification_recipient : recipient_id

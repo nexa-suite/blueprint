@@ -58,16 +58,17 @@ BEGIN
         (family_b,wb,'F','Family B',gen_random_uuid(),gen_random_uuid(),'AMBIENT','ACTIVE',now(),now());
     INSERT INTO product_variant (variant_id,product_family_id,code,name,status,created_at,updated_at) VALUES
         (variant_a,family_a,'V','Variant A','ACTIVE',now(),now()),(variant_b,family_b,'V','Variant B','ACTIVE',now(),now());
-    INSERT INTO sku (sku_id,product_id,product_family_id,variant_id,code,name,unit_of_measure,temperature_band,status,created_at,updated_at) VALUES
-        (sku_a,product_a,family_a,variant_a,'SKU','SKU A','UNIT','AMBIENT','ACTIVE',now(),now()),
-        (sku_b,product_b,family_b,variant_b,'SKU','SKU B','UNIT','AMBIENT','ACTIVE',now(),now());
+    INSERT INTO sku (sku_id,product_id,product_family_id,code,name,unit_of_measure,temperature_band,status,created_at,updated_at) VALUES
+        (sku_a,product_a,family_a,'SKU','SKU A','UNIT','AMBIENT','ACTIVE',now(),now()),
+        (sku_b,product_b,family_b,'SKU','SKU B','UNIT','AMBIENT','ACTIVE',now(),now());
+    INSERT INTO sku_variant_assignment (sku_id,variant_id) VALUES (sku_a,variant_a),(sku_b,variant_b);
     BEGIN
         INSERT INTO sku (sku_id,product_id,product_family_id,code,name,unit_of_measure,temperature_band,status,created_at,updated_at)
         VALUES (gen_random_uuid(),product_a,family_b,'BAD','Invalid','UNIT','AMBIENT','ACTIVE',now(),now());
         RAISE EXCEPTION 'Cross-scope SKU family was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     BEGIN
-        UPDATE sku SET variant_id=variant_b WHERE sku_id=sku_a;
+        UPDATE sku_variant_assignment SET variant_id=variant_b WHERE sku_id=sku_a;
         RAISE EXCEPTION 'Cross-family SKU variant was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     INSERT INTO price_list (price_list_id,workspace_id,code,name,currency,status,created_at,updated_at)
@@ -87,6 +88,53 @@ BEGIN
         INSERT INTO promotion_sku (promotion_sku_id,promotion_id,sku_id,discount_kind,discount_value)
             VALUES (gen_random_uuid(),promotion_a,sku_b,'PERCENT',5);
         RAISE EXCEPTION 'Cross-scope promotion SKU was accepted';
+    EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+
+    -- Optional commercial associations store only their two identities.
+    INSERT INTO customer_terms (terms_id,workspace_id,customer_account_id,credit_days,currency,valid_from,created_at)
+        VALUES (gen_random_uuid(),wa,account_a,0,'PEN',now(),now()),
+               (gen_random_uuid(),wb,account_b,0,'PEN',now(),now());
+    INSERT INTO customer_terms_price_list (terms_id,price_list_id)
+        SELECT terms_id,list_a FROM customer_terms WHERE workspace_id=wa;
+    BEGIN
+        INSERT INTO customer_terms_price_list (terms_id,price_list_id)
+            SELECT terms_id,list_a FROM customer_terms WHERE workspace_id=wb;
+        RAISE EXCEPTION 'Cross-scope customer terms price list was accepted';
+    EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+
+    INSERT INTO purchase_request (purchase_request_id,workspace_id,buyer_relationship_id,status,submitted_at,expires_at,created_at,updated_at)
+        VALUES (gen_random_uuid(),wa,relationship_a,'SUBMITTED',now(),now()+interval '1 day',now(),now());
+    INSERT INTO commercial_commitment (commitment_id,workspace_id,origin_type,buyer_relationship_id,status,committed_at)
+        VALUES (gen_random_uuid(),wa,'PURCHASE_REQUEST',relationship_a,'ESTABLISHED',now()),
+               (gen_random_uuid(),wa,'DIRECT_ORDER',relationship_a,'CONFIRMED',now());
+    INSERT INTO commercial_commitment_purchase_request (commitment_id,purchase_request_id)
+        SELECT c.commitment_id,r.purchase_request_id FROM commercial_commitment c CROSS JOIN purchase_request r
+        WHERE c.origin_type='PURCHASE_REQUEST';
+    BEGIN
+        INSERT INTO commercial_commitment_purchase_request (commitment_id,purchase_request_id)
+            SELECT c.commitment_id,r.purchase_request_id FROM commercial_commitment c CROSS JOIN purchase_request r
+            WHERE c.origin_type='DIRECT_ORDER';
+        RAISE EXCEPTION 'Direct Order accepted a Purchase Request association';
+    EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO commercial_commitment (commitment_id,workspace_id,origin_type,buyer_relationship_id,status,committed_at)
+            VALUES (gen_random_uuid(),wa,'PURCHASE_REQUEST',relationship_a,'ESTABLISHED',now());
+        SET CONSTRAINTS require_commitment_origin_root IMMEDIATE;
+        RAISE EXCEPTION 'Approval-required commitment without a Purchase Request was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    SET CONSTRAINTS require_commitment_origin_root DEFERRED;
+
+    INSERT INTO notification_template (template_id,workspace_id,event_type,channel,version,content_snapshot,status,created_at)
+        VALUES (gen_random_uuid(),wa,'ORDER_CONFIRMED','IN_APP',1,'{}','PUBLISHED',now());
+    INSERT INTO notification (notification_id,workspace_id,event_id,event_type,status,scheduled_at)
+        VALUES (gen_random_uuid(),wa,gen_random_uuid(),'ORDER_CONFIRMED','SCHEDULED',now()),
+               (gen_random_uuid(),wb,gen_random_uuid(),'ORDER_CONFIRMED','SCHEDULED',now());
+    INSERT INTO notification_template_binding (notification_id,template_id)
+        SELECT n.notification_id,t.template_id FROM notification n CROSS JOIN notification_template t WHERE n.workspace_id=wa;
+    BEGIN
+        INSERT INTO notification_template_binding (notification_id,template_id)
+            SELECT n.notification_id,t.template_id FROM notification n CROSS JOIN notification_template t WHERE n.workspace_id=wb;
+        RAISE EXCEPTION 'Cross-scope notification template was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
 
     INSERT INTO warehouse (warehouse_id,workspace_id,code,name,status,timezone,created_at,updated_at) VALUES
@@ -255,11 +303,6 @@ BEGIN
         ), valid_foreign_keys AS (
             SELECT fk.* FROM pg_constraint fk JOIN relations r ON r.oid=fk.conrelid
             WHERE fk.contype='f' AND fk.convalidated
-              AND NOT EXISTS (
-                  SELECT 1 FROM unnest(fk.conkey) AS local_column(attnum)
-                  JOIN pg_attribute a ON a.attrelid=fk.conrelid AND a.attnum=local_column.attnum
-                  WHERE NOT a.attnotnull
-              )
         ), dependencies AS (
             SELECT f.conrelid AS relation_id,
                    ARRAY(SELECT local_column FROM unnest(f.conkey,f.confkey) AS pairs(local_column,remote_column)

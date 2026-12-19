@@ -53,7 +53,6 @@ CREATE TABLE sku (
 sku_id uuid PRIMARY KEY,
     product_id uuid NOT NULL REFERENCES product (product_id),
     product_family_id uuid NOT NULL REFERENCES product_family (product_family_id),
-    variant_id uuid,
     code varchar(80) NOT NULL,
     name varchar(200) NOT NULL,
     gtin varchar(14),
@@ -64,9 +63,12 @@ sku_id uuid PRIMARY KEY,
     updated_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
     UNIQUE (product_id, code),
-    FOREIGN KEY (variant_id, product_family_id)
-        REFERENCES product_variant (variant_id, product_family_id),
     CHECK (gtin IS NULL OR gtin ~ '^[0-9]{8,14}$')
+);
+
+CREATE TABLE sku_variant_assignment (
+    sku_id uuid PRIMARY KEY REFERENCES sku (sku_id) ON DELETE CASCADE,
+    variant_id uuid NOT NULL REFERENCES product_variant (variant_id)
 );
 
 CREATE TABLE catalog_media (
@@ -123,16 +125,18 @@ CREATE TABLE customer_terms (
     terms_id uuid PRIMARY KEY,
     workspace_id uuid NOT NULL,
     customer_account_id uuid NOT NULL,
-    price_list_id uuid,
     credit_days integer NOT NULL DEFAULT 0 CHECK (credit_days >= 0),
     currency char(3) NOT NULL,
     valid_from timestamptz NOT NULL,
     valid_to timestamptz,
     created_at timestamptz NOT NULL,
     version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (price_list_id, workspace_id)
-        REFERENCES price_list (price_list_id, workspace_id),
     CHECK (valid_to IS NULL OR valid_to > valid_from)
+);
+
+CREATE TABLE customer_terms_price_list (
+    terms_id uuid PRIMARY KEY REFERENCES customer_terms (terms_id) ON DELETE CASCADE,
+    price_list_id uuid NOT NULL REFERENCES price_list (price_list_id)
 );
 
 CREATE TABLE promotion (
@@ -163,7 +167,8 @@ promotion_sku_id uuid PRIMARY KEY,
 
 CREATE INDEX ix_sku_product_status ON sku (product_id, status);
 CREATE INDEX ix_product_variant_family ON product_variant (product_family_id, status, name, variant_id);
-CREATE INDEX ix_sku_family_variant ON sku (product_family_id, variant_id, status, code, sku_id);
+CREATE INDEX ix_sku_family_status ON sku (product_family_id, status, code, sku_id);
+CREATE INDEX ix_sku_variant_assignment ON sku_variant_assignment (variant_id, sku_id);
 CREATE INDEX ix_sku_gtin_resolution ON sku (gtin, sku_id) WHERE status = 'ACTIVE';
 CREATE INDEX ix_price_list_item_sku ON price_list_item (sku_id);
 CREATE INDEX ix_base_price_sku_validity ON base_price (sku_id, valid_from, valid_to);
@@ -182,6 +187,32 @@ END;
 $$;
 CREATE TRIGGER validate_sku_family_scope BEFORE INSERT OR UPDATE OF product_id, product_family_id ON sku
 FOR EACH ROW EXECUTE FUNCTION validate_sku_family_scope();
+
+CREATE FUNCTION validate_sku_variant_family()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM sku s JOIN product_variant v ON v.product_family_id=s.product_family_id
+        WHERE s.sku_id=NEW.sku_id AND v.variant_id=NEW.variant_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='SKU and variant must share a family';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_sku_variant_family BEFORE INSERT OR UPDATE ON sku_variant_assignment
+FOR EACH ROW EXECUTE FUNCTION validate_sku_variant_family();
+
+CREATE FUNCTION validate_customer_terms_price_list_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM customer_terms t JOIN price_list p ON p.workspace_id=t.workspace_id
+        WHERE t.terms_id=NEW.terms_id AND p.price_list_id=NEW.price_list_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Customer terms and price list must share scope';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_customer_terms_price_list_scope BEFORE INSERT OR UPDATE ON customer_terms_price_list
+FOR EACH ROW EXECUTE FUNCTION validate_customer_terms_price_list_scope();
 
 CREATE FUNCTION validate_price_list_item_scope()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
@@ -242,4 +273,8 @@ EXECUTE FUNCTION reject_catalog_scope_move();
 
 CREATE TRIGGER keep_promotion_scope BEFORE UPDATE OF promotion_id, workspace_id ON promotion
 FOR EACH ROW WHEN ((OLD.promotion_id, OLD.workspace_id) IS DISTINCT FROM (NEW.promotion_id, NEW.workspace_id))
+EXECUTE FUNCTION reject_catalog_scope_move();
+
+CREATE TRIGGER keep_customer_terms_scope BEFORE UPDATE OF terms_id, workspace_id ON customer_terms
+FOR EACH ROW WHEN ((OLD.terms_id, OLD.workspace_id) IS DISTINCT FROM (NEW.terms_id, NEW.workspace_id))
 EXECUTE FUNCTION reject_catalog_scope_move();

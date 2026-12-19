@@ -40,3 +40,8 @@ does not create a Scanner, QR or Device aggregate. See [product participation](.
 Family manages controlled Variant options; a sellable SKU may reference a
 Variant in that family. This target relational lens encodes the relationship;
 implementation and verification remain separate gates.
+
+The optional SKU Variant and Customer Terms Price List are represented by
+`sku_variant_assignment` and `customer_terms_price_list`, respectively. A row
+links the two native identities and rejects a mismatched family or Workspace;
+absence preserves the original optional association.

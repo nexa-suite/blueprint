@@ -13,7 +13,7 @@ El DDL canónico se cargó completo en PostgreSQL 18.4 desechable. La revisión 
 | Modelo observado | Relaciones | Relaciones con al menos una dependencia funcional demostrada de determinante que no es superclave | Dependencias detectadas |
 | --- | ---: | ---: | ---: |
 | TARGET canónico anterior | 97 | 15 | 24 |
-| TARGET normalizado | 99 | 0 | 0 |
+| TARGET normalizado | 103 | 0 | 0 |
 | Base central de la fixture | 223 | 161 | 316 |
 | Cada base comercial de la fixture | 187 | 159 | 286 |
 
@@ -153,7 +153,7 @@ La cabecera y la recepción de devoluciones conservan columnas de alcance para l
 
 ## Normalización del TARGET lógico
 
-El DDL de 99 relaciones se cargó completo en PostgreSQL 18.4 desechable.
+El DDL de 103 relaciones se cargó completo en PostgreSQL 18.4 desechable.
 La auditoría de claves no anulables y FK validadas devolvió cero hallazgos.
 Las nuevas relaciones de clave de numeración documental y comando de
 entrega conservan las unicidades originales. Las validaciones de identidad,
@@ -170,8 +170,13 @@ La unicidad por Tenant se mantiene por Workspace bajo la cardinalidad 1:1 de V1.
 Seis relaciones técnicas y de trazabilidad que admitían Workspace opcional
 conservan ahora Tenant y `scope_kind`, con reconstrucción de Workspace cuando
 corresponde y comprobaciones que rechazan alcance de sistema implícito o
-alcance comercial sin Tenant. Las referencias anulables de negocio requieren
-revisar sus restantes dependencias condicionales.
+alcance comercial sin Tenant. La auditoría ampliada a FK anulables identificó cuatro dependencias
+condicionales adicionales. Las asociaciones `sku_variant_assignment`,
+`customer_terms_price_list`, `commercial_commitment_purchase_request` y
+`notification_template_binding` conservan la relación opcional sin copiar el
+alcance ni la familia del otro agregado. Se comprobaron sus enlaces nativos,
+la denegación de combinaciones cruzadas y el origen obligatorio de compromiso.
+La consulta ampliada de claves foráneas devolvió cero hallazgos.
 Las relaciones dependientes obtienen scope por su raíz y la integridad
 entre raíces se verifica por claves nativas y comprobaciones de scope.
 Los snapshots históricos conservan los atributos que documentan un hecho
@@ -208,7 +213,10 @@ que no se expresan mediante las claves revisadas.
 | BC-03 | `promotion` | `promotion_id` / `code, workspace_id` | — |
 | BC-03 | `promotion_sku` | `promotion_sku_id` / `promotion_id, sku_id` | — |
 | BC-03 | `sku` | `sku_id` / `code, product_id` | — |
+| BC-03 | `sku_variant_assignment` | `sku_id` | — |
+| BC-03 | `customer_terms_price_list` | `terms_id` | — |
 | BC-04 | `commercial_commitment` | `commitment_id` | — |
+| BC-04 | `commercial_commitment_purchase_request` | `commitment_id` / `purchase_request_id` | — |
 | BC-04 | `commercial_commitment_line` | `line_id` / `commitment_id, sku_id` | — |
 | BC-04 | `commitment_owner_transfer` | `transfer_id` | — |
 | BC-04 | `material_change_proposal` | `proposal_id` | — |
@@ -269,6 +277,7 @@ que no se expresan mediante las claves revisadas.
 | BC-09 | `document_snapshot_line` | `line_id` | — |
 | BC-09 | `object_storage_reference` | `object_key` / `object_reference_id` / `content_hash, document_id` | — |
 | BC-10 | `notification` | `notification_id` | — |
+| BC-10 | `notification_template_binding` | `notification_id` | — |
 | BC-10 | `notification_attempt` | `attempt_id` | — |
 | BC-10 | `notification_preference` | `preference_id` / `channel, event_type, recipient_key, workspace_id` | — |
 | BC-10 | `notification_recipient` | `recipient_id` / `notification_id, recipient_key` | — |

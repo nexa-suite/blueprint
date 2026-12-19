@@ -20,14 +20,14 @@ integrity.
 |---|---|
 | BC-01 | `tenant`, `workspace`, `human_identity`, `company_onboarding_request`, `workforce_membership`, `role_definition`, `capability_definition`, `membership_role`, `role_capability`, `membership_capability_override` |
 | BC-02 | `customer_account`, `customer_contact`, `customer_address`, `buyer_relationship`, `buyer_relationship_history` |
-| BC-03 | `product`, `sku` (optional GTIN), `catalog_media`, `price_list`, `price_list_item`, `base_price`, `customer_terms`, `promotion`, `promotion_sku` |
-| BC-04 | `request_draft`, `request_draft_line`, `purchase_request`, `purchase_request_line`, `material_change_proposal`, `commercial_commitment`, `commercial_commitment_line`, `sales_order`, `sales_order_line`, `commitment_owner_transfer`, `sales_commitment_adjustment` |
+| BC-03 | `product`, `product_family`, `product_variant`, `sku` (optional GTIN), `sku_variant_assignment`, `catalog_media`, `price_list`, `price_list_item`, `base_price`, `customer_terms`, `customer_terms_price_list`, `promotion`, `promotion_sku` |
+| BC-04 | `request_draft`, `request_draft_line`, `purchase_request`, `purchase_request_line`, `material_change_proposal`, `commercial_commitment`, `commercial_commitment_purchase_request`, `commercial_commitment_line`, `sales_order`, `sales_order_line`, `commitment_owner_transfer`, `sales_commitment_adjustment` |
 | BC-05 | `warehouse`, `inventory_lot`, `inventory_position`, `inventory_movement`, `safety_stock_policy`, `inventory_backing`, `inventory_backing_line`, `physical_allocation`, `physical_allocation_line`, `inventory_adjustment`, `warehouse_transfer`, `warehouse_transfer_line`, `lot_disposition` |
 | BC-06 | `fulfillment`, `fulfillment_line`, `picking_result`, `picking_discrepancy`, `delivery`, `delivery_assignment`, `delivery_attempt`, `delivery_attempt_line`, `delivery_quantity_outcome`, `delivery_handoff_token`, `delivery_handoff_command`, `buyer_receipt_fact`, `proof_of_delivery`, `proof_of_delivery_addendum`, `temperature_evidence`, `temperature_excursion`, `continuation_delivery` |
 | BC-07 | `credit_account`, `credit_reservation`, `receivable`, `receivable_application`, `financial_adjustment`, `financial_ledger_entry` |
 | BC-08 | `payment`, `payment_attempt`, `payment_provider_event`, `payment_refund`, `payment_correction`, `payment_reconciliation_case` |
 | BC-09 | `document_number_series`, `business_document`, `business_document_number_key`, `document_snapshot_line`, `document_revision`, `object_storage_reference`, `document_generation_request` |
-| BC-10 | `notification_template`, `notification`, `notification_recipient`, `notification_preference`, `push_subscription`, `notification_attempt` |
+| BC-10 | `notification_template`, `notification`, `notification_template_binding`, `notification_recipient`, `notification_preference`, `push_subscription`, `notification_attempt` |
 | BC-11 | `business_traceability_record`, `traceability_evidence_reference` |
 | Shared Technical Infrastructure | `outbox_event`, `inbox_deduplication`, `idempotency_record`, `worker_lease`, `security_audit_event` |
 
@@ -47,9 +47,9 @@ not financial authority. BC-07 stores `payment_id` on financial application
 records without owning Payment.
 
 BC-04 `commercial_commitment.origin_type` is either `PURCHASE_REQUEST` or
-`DIRECT_ORDER`. Only the approval-required origin carries the nullable
-`purchase_request_id` FK, constrained to be present for that origin and absent
-for Direct Order. Direct Order persists its confirmed `sales_order` through the
+`DIRECT_ORDER`. Only the approval-required origin has a row in `commercial_commitment_purchase_request`;
+a deferred constraint requires that association at commit. Direct Order
+has no association and persists its confirmed `sales_order` through the
 same Commitment boundary; no polymorphic FK or synthetic Purchase Request is
 needed.
 
@@ -61,7 +61,7 @@ needed.
 - Mutable roots use `version`/`revision` only where concurrent mutation is
   meaningful; each tactical model names its concrete SQL CAS or expected-state
   guard.
-- A relation between independently scoped local roots preserves native identity FKs and validates that their scopes match. Parent scope and referenced identities are immutable while links remain. Where a scoped key spans roots, a separate key relation preserves its uniqueness. Cross-BC IDs remain stable references.
+- A relation between independently scoped local roots preserves native identity FKs and validates that their scopes match. Parent scope and referenced identities are immutable while links remain. Optional associations with independent parent authority are represented by a row containing the two native keys; their absence represents an unassigned relationship. Where a scoped key spans roots, a separate key relation preserves its uniqueness. Cross-BC IDs remain stable references.
 - Immutable facts use `occurred_at`, `created_at` or `issued_at`; no meaningless
   update timestamp is added to append-only records.
 - `jsonb` appears only for immutable snapshots, provider payload preservation or

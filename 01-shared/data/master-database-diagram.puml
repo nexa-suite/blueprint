@@ -214,7 +214,6 @@ entity "sku" as t_sku {
   * sku_id : uuid <<PK>>
   * product_id : uuid <<FK, required>>
   * product_family_id : uuid <<FK, required>>
-    variant_id : uuid <<FK>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
     gtin : varchar(14)
@@ -224,6 +223,11 @@ entity "sku" as t_sku {
   * created_at : timestamptz <<required>>
   * updated_at : timestamptz <<required>>
   * version : integer <<required>>
+}
+
+entity "sku_variant_assignment" as t_sku_variant_assignment {
+  * sku_id : uuid <<PK, FK>>
+  * variant_id : uuid <<FK, required>>
 }
 
 entity "catalog_media" as t_catalog_media {
@@ -272,15 +276,19 @@ entity "base_price" as t_base_price {
 
 entity "customer_terms" as t_customer_terms {
   * terms_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
+  * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
-    price_list_id : uuid <<FK>>
   * credit_days : integer <<required>>
   * currency : char(3) <<required>>
   * valid_from : timestamptz <<required>>
     valid_to : timestamptz
   * created_at : timestamptz <<required>>
   * version : integer <<required>>
+}
+
+entity "customer_terms_price_list" as t_customer_terms_price_list {
+  * terms_id : uuid <<PK, FK>>
+  * price_list_id : uuid <<FK, required>>
 }
 
 entity "promotion" as t_promotion {
@@ -359,15 +367,18 @@ entity "material_change_proposal" as t_material_change_proposal {
 
 entity "commercial_commitment" as t_commercial_commitment {
   * commitment_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
+  * workspace_id : uuid <<required>>
   * origin_type : varchar(32) <<required>>
-    purchase_request_id : uuid <<FK>>
   * buyer_relationship_id : uuid <<required>>
   * status : varchar(32) <<required>>
   * committed_at : timestamptz <<required>>
     cancelled_at : timestamptz
   * revision : integer <<required>>
-    OR : value
+}
+
+entity "commercial_commitment_purchase_request" as t_commercial_commitment_purchase_request {
+  * commitment_id : uuid <<PK, FK>>
+  * purchase_request_id : uuid <<FK, required>>
 }
 
 entity "commercial_commitment_line" as t_commercial_commitment_line {
@@ -940,14 +951,18 @@ entity "notification_template" as t_notification_template {
 
 entity "notification" as t_notification {
   * notification_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
-    template_id : uuid <<FK>>
+  * workspace_id : uuid <<required>>
   * event_id : uuid <<required>>
   * event_type : varchar(160) <<required>>
   * status : varchar(32) <<required>>
   * scheduled_at : timestamptz <<required>>
     delivered_at : timestamptz
   * version : integer <<required>>
+}
+
+entity "notification_template_binding" as t_notification_template_binding {
+  * notification_id : uuid <<PK, FK>>
+  * template_id : uuid <<FK, required>>
 }
 
 entity "notification_recipient" as t_notification_recipient {
@@ -1122,18 +1137,21 @@ t_buyer_relationship_history }o--|| t_buyer_relationship : relationship_id
 t_product_variant }o--|| t_product_family : product_family_id
 t_sku }o--|| t_product : product_id
 t_sku }o--|| t_product_family : product_family_id
-t_sku }o--|| t_product_variant : variant_id, product_family_id
+t_sku_variant_assignment }o--|| t_sku : sku_id
+t_sku_variant_assignment }o--|| t_product_variant : variant_id
 t_catalog_media }o--|| t_product : product_id
 t_price_list_item }o--|| t_price_list : price_list_id
 t_price_list_item }o--|| t_sku : sku_id
 t_base_price }o--|| t_sku : sku_id
-t_customer_terms }o--|| t_price_list : price_list_id, workspace_id
+t_customer_terms_price_list }o--|| t_customer_terms : terms_id
+t_customer_terms_price_list }o--|| t_price_list : price_list_id
 t_promotion_sku }o--|| t_promotion : promotion_id
 t_promotion_sku }o--|| t_sku : sku_id
 t_request_draft_line }o--|| t_request_draft : draft_id
 t_purchase_request_line }o--|| t_purchase_request : purchase_request_id
 t_material_change_proposal }o--|| t_purchase_request : purchase_request_id
-t_commercial_commitment }o--|| t_purchase_request : purchase_request_id, workspace_id
+t_commercial_commitment_purchase_request }o--|| t_commercial_commitment : commitment_id
+t_commercial_commitment_purchase_request }o--|| t_purchase_request : purchase_request_id
 t_commercial_commitment_line }o--|| t_commercial_commitment : commitment_id
 t_sales_order }o--|| t_commercial_commitment : commitment_id, workspace_id
 t_sales_order_line }o--|| t_sales_order : sales_order_id
@@ -1194,7 +1212,8 @@ t_document_revision }o--|| t_business_document : document_id
 t_object_storage_reference }o--|| t_business_document : document_id
 t_document_generation_request }o--|| t_business_document : document_id
 t_document_generation_request }o--|| t_object_storage_reference : object_reference_id
-t_notification }o--|| t_notification_template : template_id, workspace_id
+t_notification_template_binding }o--|| t_notification : notification_id
+t_notification_template_binding }o--|| t_notification_template : template_id
 t_notification_recipient }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification : notification_id
 t_notification_attempt }o--|| t_notification_recipient : recipient_id

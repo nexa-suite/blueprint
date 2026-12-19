@@ -53,7 +53,6 @@ entity "sku" as t_sku {
   * sku_id : uuid <<PK>>
   * product_id : uuid <<FK, required>>
   * product_family_id : uuid <<FK, required>>
-    variant_id : uuid <<FK>>
   * code : varchar(80) <<required>>
   * name : varchar(200) <<required>>
     gtin : varchar(14)
@@ -63,6 +62,11 @@ entity "sku" as t_sku {
   * created_at : timestamptz <<required>>
   * updated_at : timestamptz <<required>>
   * version : integer <<required>>
+}
+
+entity "sku_variant_assignment" as t_sku_variant_assignment {
+  * sku_id : uuid <<PK, FK>>
+  * variant_id : uuid <<FK, required>>
 }
 
 entity "catalog_media" as t_catalog_media {
@@ -111,15 +115,19 @@ entity "base_price" as t_base_price {
 
 entity "customer_terms" as t_customer_terms {
   * terms_id : uuid <<PK>>
-  * workspace_id : uuid <<FK, required>>
+  * workspace_id : uuid <<required>>
   * customer_account_id : uuid <<required>>
-    price_list_id : uuid <<FK>>
   * credit_days : integer <<required>>
   * currency : char(3) <<required>>
   * valid_from : timestamptz <<required>>
     valid_to : timestamptz
   * created_at : timestamptz <<required>>
   * version : integer <<required>>
+}
+
+entity "customer_terms_price_list" as t_customer_terms_price_list {
+  * terms_id : uuid <<PK, FK>>
+  * price_list_id : uuid <<FK, required>>
 }
 
 entity "promotion" as t_promotion {
@@ -147,12 +155,14 @@ entity "promotion_sku" as t_promotion_sku {
 t_product_variant }o--|| t_product_family : product_family_id
 t_sku }o--|| t_product : product_id
 t_sku }o--|| t_product_family : product_family_id
-t_sku }o--|| t_product_variant : variant_id, product_family_id
+t_sku_variant_assignment }o--|| t_sku : sku_id
+t_sku_variant_assignment }o--|| t_product_variant : variant_id
 t_catalog_media }o--|| t_product : product_id
 t_price_list_item }o--|| t_price_list : price_list_id
 t_price_list_item }o--|| t_sku : sku_id
 t_base_price }o--|| t_sku : sku_id
-t_customer_terms }o--|| t_price_list : price_list_id, workspace_id
+t_customer_terms_price_list }o--|| t_customer_terms : terms_id
+t_customer_terms_price_list }o--|| t_price_list : price_list_id
 t_promotion_sku }o--|| t_promotion : promotion_id
 t_promotion_sku }o--|| t_sku : sku_id
 

@@ -14,7 +14,8 @@ Visual ERD: [PlantUML](database-diagram.puml) · [SVG](database-diagram.svg) · 
 | Table | PK / local FK | Integrity |
 |---|---|---|
 | `notification_template` | `template_id` | scoped candidate key; immutable content version |
-| `notification` | `notification_id`; composite template scope FK | event ID external; template must share tenant/workspace; delivery state/version |
+| `notification` | `notification_id` | event ID external; delivery state/version |
+| `notification_template_binding` | `notification_id`; template FK | optional association; template must match Workspace and event type |
 | `notification_recipient` | `recipient_id`; notification FK | recipient pair unique; address/status checks |
 | `notification_preference` | `preference_id` | scoped recipient/event/channel unique |
 | `push_subscription` | `push_subscription_id` | installation-scoped provider-token hash and lifecycle |

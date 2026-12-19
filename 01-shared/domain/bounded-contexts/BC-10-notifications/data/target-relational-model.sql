@@ -17,15 +17,17 @@ CREATE TABLE notification_template (
 CREATE TABLE notification (
     notification_id uuid PRIMARY KEY,
     workspace_id uuid NOT NULL,
-    template_id uuid,
     event_id uuid NOT NULL,
     event_type varchar(160) NOT NULL,
     status varchar(32) NOT NULL CHECK (status IN ('SCHEDULED','PROCESSING','DELIVERED','PARTIAL','FAILED','CANCELLED')),
     scheduled_at timestamptz NOT NULL,
     delivered_at timestamptz,
-    version integer NOT NULL DEFAULT 0 CHECK (version >= 0),
-    FOREIGN KEY (template_id, workspace_id)
-        REFERENCES notification_template (template_id, workspace_id)
+    version integer NOT NULL DEFAULT 0 CHECK (version >= 0)
+);
+
+CREATE TABLE notification_template_binding (
+    notification_id uuid PRIMARY KEY REFERENCES notification (notification_id) ON DELETE CASCADE,
+    template_id uuid NOT NULL REFERENCES notification_template (template_id)
 );
 
 CREATE TABLE notification_recipient (
@@ -81,3 +83,30 @@ CREATE INDEX ix_notification_scope_status ON notification (workspace_id, status,
 CREATE INDEX ix_notification_recipient_status ON notification_recipient (notification_id, status);
 CREATE INDEX ix_push_subscription_recipient ON push_subscription (workspace_id, recipient_key, status);
 CREATE INDEX ix_notification_attempt_retry ON notification_attempt (notification_id, attempted_at);
+
+CREATE FUNCTION validate_notification_template_scope()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM notification n JOIN notification_template t
+        ON (t.workspace_id,t.event_type)=(n.workspace_id,n.event_type)
+        WHERE n.notification_id=NEW.notification_id AND t.template_id=NEW.template_id) THEN
+        RAISE EXCEPTION USING ERRCODE='23503', MESSAGE='Notification and template must share scope and event type';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER validate_notification_template_scope BEFORE INSERT OR UPDATE ON notification_template_binding
+FOR EACH ROW EXECUTE FUNCTION validate_notification_template_scope();
+
+CREATE FUNCTION reject_notification_scope_move()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE='23514', MESSAGE='Notification scope and event type are immutable';
+END;
+$$;
+CREATE TRIGGER keep_notification_scope BEFORE UPDATE OF notification_id, workspace_id, event_type ON notification
+FOR EACH ROW WHEN ((OLD.notification_id, OLD.workspace_id, OLD.event_type) IS DISTINCT FROM (NEW.notification_id, NEW.workspace_id, NEW.event_type))
+EXECUTE FUNCTION reject_notification_scope_move();
+CREATE TRIGGER keep_notification_template_scope BEFORE UPDATE OF template_id, workspace_id, event_type ON notification_template
+FOR EACH ROW WHEN ((OLD.template_id, OLD.workspace_id, OLD.event_type) IS DISTINCT FROM (NEW.template_id, NEW.workspace_id, NEW.event_type))
+EXECUTE FUNCTION reject_notification_scope_move();
