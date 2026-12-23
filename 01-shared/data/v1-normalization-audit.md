@@ -93,6 +93,8 @@ confirmó que Flyway completó el reintento. La auditoría conserva los recuento
 
 | V64 | `payments.payment_attempt_record` y `payment_event_record` derivan el alcance de Payment. | Se conservaron los intentos y los eventos históricos. Las claves mantienen la secuencia por pago y la idempotencia de los eventos. Se verificaron los permisos restringidos del worker, el rechazo de accesos cruzados, la concurrencia y la emisión de recibos. Pasaron 51 pruebas. |
 
+| V65 (candidata publicada) | `notifications.push_delivery_claim_record` y `push_delivery_attempt_record` derivan el alcance de la suscripción. | El ensayo histórico conservó las reclamaciones e intentos, las claves por suscripción, evento y secuencia, la deduplicación y los permisos restringidos del worker. Pasaron 53 pruebas de migración, permisos, propiedad SQL, reintentos concurrentes, dead letter, registro push móvil y aprovisionamiento. |
+
 El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. La variante y sus códigos ya se normalizaron en V58 y la pertenencia a la familia conserva integridad. El alcance duplicado en la raíz SKU y las dependencias restantes mantienen abierta la certificación estricta del modelo.
 
 ## Revisión posterior a las migraciones de la candidata
@@ -109,6 +111,10 @@ de catálogo verificó también que las 29 relaciones normalizadas seleccionadas
 carecen de tales dependencias. El [SQL de auditoría de API](https://github.com/nexa-suite/api/blob/main/ops/database/audit-normalization.sql)
 permite repetir el análisis sin leer filas comerciales. La medición anterior
 de 187 relaciones y 286 dependencias corresponde al corte histórico previo.
+En la candidata V65 se observaron nuevamente 190 relaciones comerciales,
+130 con dependencias funcionales demostradas y 224 dependencias distintas.
+Las dos relaciones push normalizadas pasaron la consulta de catálogo, junto
+con las 29 relaciones seleccionadas anteriormente.
 Esta medición no certifica todas las dependencias de dominio.
 
 ### Inventario físico pendiente por esquema
