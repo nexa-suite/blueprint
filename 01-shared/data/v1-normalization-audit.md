@@ -95,6 +95,14 @@ confirmó que Flyway completó el reintento. La auditoría conserva los recuento
 
 | V65 (candidata publicada) | `notifications.push_delivery_claim_record` y `push_delivery_attempt_record` derivan el alcance de la suscripción. | El ensayo histórico conservó las reclamaciones e intentos, las claves por suscripción, evento y secuencia, la deduplicación y los permisos restringidos del worker. Pasaron 53 pruebas de migración, permisos, propiedad SQL, reintentos concurrentes, dead letter, registro push móvil y aprovisionamiento. |
 
+| V66 (candidata publicada) | `catalog_management.product_price_record` deriva el alcance de Product. | El ensayo histórico comparó precios vigentes y cancelados, moneda, vigencias, fuente y versión. PostgreSQL rechazó solapamientos y vínculos cruzados y conservó la cancelación y sustitución de precios. Pasaron 64 pruebas de catálogo, concurrencia, migración, propiedad SQL y aprovisionamiento. |
+
+| V67 (candidata publicada) | `catalog_management.product_asset_reference_record` deriva el alcance de Product. | Se preservaron rutas, nombres, texto alternativo y orden. Se rechazó una ruta duplicada por producto y una inscripción fuera del Workspace. Tras corregir la validación de la FK en la transacción, pasaron las integraciones históricas y de aprovisionamiento. El conjunto de 65 pruebas dirigidas también cubrió importación, catálogo y concurrencia. |
+
+| V68 (candidata publicada) | `sales.commercial_commitment_line_record` deriva el alcance del compromiso comercial. | Se reconstruyeron cantidades, precios, monedas y referencias históricas. PostgreSQL rechazó SKU y compromisos fuera de alcance y duplicados por compromiso y SKU. Pasaron 55 pruebas de aprovisionamiento, propiedad SQL, venta y solicitudes de compra. |
+
+| V69 (candidata publicada) | `sales.manual_sales_order_draft_line_record` y `purchase_request_draft_line_record` derivan el alcance del borrador propietario. | Se conservaron cantidades, precios base y efectivos, descuentos, promociones, moneda, disponibilidad y demás snapshots; se denegaron enlaces cruzados a familias y SKU. Pasaron 57 pruebas de borradores, conversión, migración y propiedad SQL; 27 verificaciones adicionales de aprovisionamiento, notificaciones, catálogo y permisos pasaron sobre el mismo conjunto V69. |
+
 El linaje comercial actual utiliza `document_number` y versionado por sujeto, tipo y formato. La serie fiscal `document_number_series` que aparece en TARGET sigue siendo un diseño pendiente. La variante y sus códigos ya se normalizaron en V58 y la pertenencia a la familia conserva integridad. El alcance duplicado en la raíz SKU y las dependencias restantes mantienen abierta la certificación estricta del modelo.
 
 ## Revisión posterior a las migraciones de la candidata
@@ -115,6 +123,14 @@ En la candidata V65 se observaron nuevamente 190 relaciones comerciales,
 130 con dependencias funcionales demostradas y 224 dependencias distintas.
 Las dos relaciones push normalizadas pasaron la consulta de catálogo, junto
 con las 29 relaciones seleccionadas anteriormente.
+En la candidata V66, las 190 relaciones comerciales incluyen 129
+con dependencias funcionales demostradas y 223 dependencias distintas.
+V67 conserva 190 relaciones comerciales; 128 tienen dependencias funcionales
+demostradas y se contabilizan 222 dependencias distintas.
+En V68 se observaron 190 relaciones comerciales, 127 con dependencias
+funcionales demostradas y 219 dependencias distintas.
+En V69 se observaron 190 relaciones comerciales, 125 con dependencias
+funcionales demostradas y 214 dependencias distintas.
 Esta medición no certifica todas las dependencias de dominio.
 
 ### Inventario físico pendiente por esquema
